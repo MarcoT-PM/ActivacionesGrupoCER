@@ -4,11 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestión de Proyectos & Activaciones | Grupo CER</title>
-  <!-- Supabase JS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- SheetJS para leer archivos .xls / .xlsx de Seekop -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Tipografía -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -155,7 +152,7 @@
     input:focus, select:focus, textarea:focus { background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
     .locked-input { background: rgba(241, 245, 249, 0.75) !important; border-color: var(--border-subtle) !important; color: var(--text-muted) !important; cursor: not-allowed; }
 
-    /* SELECTOR DE SEDE (DENTRO / FUERA) */
+    /* SELECTOR DE SEDE */
     .sede-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-bottom: 12px; }
     .sede-card {
       background: rgba(255, 255, 255, 0.7); border: 2px solid var(--border-subtle); border-radius: var(--radius-md);
@@ -174,7 +171,6 @@
     }
     .btn-add-line:hover { background: var(--primary); color: #ffffff; }
 
-    /* ARCHIVOS */
     .file-drop-box {
       border: 2px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 14px;
       text-align: center; background: rgba(248, 250, 252, 0.7); cursor: pointer; transition: all 0.2s;
@@ -198,14 +194,25 @@
     .st-cerrado     { background: #0f172a; color: #ffffff; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
 
-    .auth-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
-    .auth-si { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-    .auth-no { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .auth-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 6px; display: inline-block; }
+    .auth-si  { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .auth-no  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .auth-rec { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     .folio-pill {
       display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
       background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
     }
+
+    /* CHIPS DE CALENDARIO EN MODAL RESPONSABLES */
+    .cal-dias-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .dia-chip {
+      padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .dia-chip:hover { border-color: var(--accent); color: var(--primary); }
+    .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
     /* TABLAS */
     .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.75); }
@@ -230,7 +237,7 @@
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
     .modal-box {
       background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px);
-      border-radius: var(--radius-lg); width: 94%; max-width: 760px; max-height: 90vh;
+      border-radius: var(--radius-lg); width: 94%; max-width: 780px; max-height: 90vh;
       overflow-y: auto; padding: 26px; box-shadow: var(--shadow-elevated);
       border: 1px solid var(--border-glass);
     }
@@ -259,9 +266,6 @@
   </style>
 
   <script>
-    // =========================================================================
-    // CONFIGURA AQUÍ LAS LLAVES DE TU NUEVO PROYECTO EN SUPABASE
-    // =========================================================================
     const SUPABASE_URL = "https://bynaffffcjbduedsaypb.supabase.co";
     const SUPABASE_ANON = "sb_publishable_G8fduU0yMfZksGdUt3Qauw_5Vo-q1xw";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
@@ -269,6 +273,7 @@
     let usuarioActual = null;
     let proyectosEnMemoria = [];
     let usuariosEnMemoria = [];
+    let filtroMisProyectosActivo = false;
 
     function cambiarVista(vista) {
       document.getElementById("viewPreproyecto").classList.toggle("hidden", vista !== 'preproyecto');
@@ -307,20 +312,80 @@
   </div>
 </div>
 
-<!-- MODAL 1: RESPONSABLES DEL EVENTO -->
-<div class="modal-overlay" id="modalResponsables">
-  <div class="modal-box" style="max-width: 540px;">
+<!-- MODAL 1: DICTAMEN DIRECTIVO (AUTORIZAR O RECHAZAR CON COMENTARIO) -->
+<div class="modal-overlay" id="modalRevisionDirectiva">
+  <div class="modal-box" style="max-width: 480px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-      <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;">Responsables y Guardia del Evento</h3>
+      <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;" id="revTituloProyecto">Dictamen de Proyecto</h3>
+      <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalRevisionDirectiva')">✕</button>
+    </div>
+
+    <input type="hidden" id="revProyectoId">
+    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">
+      Selecciona la resolución para esta solicitud. Si se rechaza, el creador podrá editarla y volver a enviarla.
+    </p>
+
+    <div class="form-grid">
+      <div class="col-12 form-group">
+        <label class="form-label">Resolución / Decisión *</label>
+        <select id="revDecisionSelect" onchange="actualizarEstiloModalRevision()">
+          <option value="Autorizar">✅ Autorizar Proyecto (Habilita alta en Claxcar / Seekop)</option>
+          <option value="Rechazar">🚫 Rechazar / Solicitar Ajustes (Regresa a edición)</option>
+        </select>
+      </div>
+      <div class="col-12 form-group">
+        <label class="form-label" id="lblRevComentario">Comentarios o Indicaciones *</label>
+        <textarea id="revComentarioInput" placeholder="Escribe observaciones, condiciones de presupuesto o motivos de rechazo..."></textarea>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+      <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalRevisionDirectiva')">Cancelar</button>
+      <button type="button" class="btn-submit" id="btnConfirmarDictamen" style="background: var(--success); height: 38px; width: auto; padding: 0 18px; margin: 0;" onclick="guardarDictamenDirectivo()">
+        <span>✓</span> Confirmar Dictamen
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: RESPONSABLES Y GUARDIA CON CALENDARIO DEL EVENTO -->
+<div class="modal-overlay" id="modalResponsables">
+  <div class="modal-box" style="max-width: 580px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <div>
+        <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;">Responsables y Guardia del Evento</h3>
+        <span style="font-size: 10px; color: var(--text-muted);" id="respSubtituloFechas"></span>
+      </div>
       <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalResponsables')">✕</button>
     </div>
     <input type="hidden" id="respProyectoId">
-    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Registra al personal ejecutivo o asesor que cubrirá el evento y los días asignados.</p>
 
-    <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
-      <input type="text" id="inpRespNombre" placeholder="Nombre del responsable / asesor" style="flex: 2; height: 38px;">
-      <input type="text" id="inpRespDias" placeholder="Días (ej. Vie 12 y Sáb 13)" style="flex: 1.5; height: 38px;">
-      <button type="button" class="btn-submit" style="width: auto; height: 38px; padding: 0 14px; margin: 0; font-size: 11px;" onclick="agregarResponsableLista()">➕</button>
+    <div style="background: var(--primary-soft); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 14px;">
+      <div class="form-grid">
+        <div class="col-6 form-group">
+          <label class="form-label">Nombre del Responsable / Asesor *</label>
+          <input type="text" id="inpRespNombre" placeholder="Ej. Carlos Méndez" style="height: 38px;">
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Modalidad de Asistencia *</label>
+          <select id="selRespModalidad" style="height: 38px;" onchange="toggleCalendarioDiasResp(this.value)">
+            <option value="Todos los días">Todos los días del evento</option>
+            <option value="Días en específico">Días en específico (Seleccionar)</option>
+          </select>
+        </div>
+
+        <!-- SELECTOR VISUAL DE DÍAS DENTRO DEL RANGO DEL EVENTO -->
+        <div class="col-12 hidden" id="boxCalendarioDiasResp">
+          <label class="form-label" style="color: var(--accent);">Haz clic en los días que cubrirá (Rango del proyecto):</label>
+          <div class="cal-dias-grid" id="contenedorChipsDias"></div>
+        </div>
+
+        <div class="col-12" style="display: flex; justify-content: flex-end;">
+          <button type="button" class="btn-submit" style="width: auto; height: 34px; padding: 0 14px; margin: 0; font-size: 11px;" onclick="agregarResponsableLista()">
+            ➕ Agregar a la Guardia
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="table-container" style="margin-bottom: 16px;">
@@ -328,7 +393,7 @@
         <thead>
           <tr>
             <th>Responsable</th>
-            <th>Días Asignados</th>
+            <th>Cobertura / Días Asignados</th>
             <th style="width: 40px; text-align: center;"></th>
           </tr>
         </thead>
@@ -337,7 +402,7 @@
     </div>
 
     <div style="display: flex; justify-content: flex-end; gap: 8px;">
-      <button type="button" class="btn-submit" style="background: #64748b; height: 36px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalResponsables')">Cerrar</button>
+      <button type="button" class="btn-submit" style="background: #64748b; height: 36px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalResponsables')">Cancelar</button>
       <button type="button" class="btn-submit" id="btnGuardarResponsables" style="height: 36px; width: auto; padding: 0 18px; margin: 0;" onclick="guardarResponsablesBD()">
         <span>💾</span> Guardar Guardia
       </button>
@@ -345,7 +410,74 @@
   </div>
 </div>
 
-<!-- MODAL 2: SUBIR CIERRE SEEKOP + CAPTURA DE VENTAS Y ROI -->
+<!-- MODAL 3: EDITAR PROYECTO EXISTENTE (CON CONTROL DE CAMBIO DE COSTOS) -->
+<div class="modal-overlay" id="modalEditarProyecto">
+  <div class="modal-box" style="max-width: 720px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
+      <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;">Editar Información del Proyecto</h3>
+      <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalEditarProyecto')">✕</button>
+    </div>
+
+    <form id="formEditarProyecto" onsubmit="event.preventDefault(); guardarEdicionProyecto();">
+      <input type="hidden" id="editProyId">
+      <div class="form-grid">
+        <div class="col-12 form-group">
+          <label class="form-label">Nombre del Proyecto *</label>
+          <input type="text" id="editProyNombre" required>
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Fecha de Inicio *</label>
+          <input type="date" id="editProyFechaInicio" required>
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Fecha de Fin *</label>
+          <input type="date" id="editProyFechaFin" required>
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Tipo de Sede *</label>
+          <select id="editProyTipoSede">
+            <option value="Dentro de Agencia">Dentro de Agencia</option>
+            <option value="Fuera de Agencia">Fuera de Agencia</option>
+          </select>
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Agencia o Lugar Específico *</label>
+          <input type="text" id="editProyLugar" required>
+        </div>
+        <div class="col-12 form-group">
+          <label class="form-label">Objetivo Descriptivo *</label>
+          <textarea id="editProyObjetivo" required></textarea>
+        </div>
+        <div class="col-12 form-group">
+          <label class="form-label">Contexto Extendido / Estrategia *</label>
+          <textarea id="editProyEstrategia" required></textarea>
+        </div>
+
+        <div class="col-12">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label class="form-label" style="margin: 0;">Requerimientos y Presupuesto</label>
+            <span style="font-size: 11px; font-weight: 800; color: var(--primary);">Total: <span id="lblEditInversionTotal">$0.00</span></span>
+          </div>
+          <div id="editContenedorRequerimientos"></div>
+          <button type="button" class="btn-add-line" style="margin-top: 4px;" onclick="agregarFilaRequerimientoEdit()">➕ Agregar Partida</button>
+        </div>
+
+        <div id="boxAlertaRecotizacion" class="col-12 hidden" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px; font-size: 11px; color: #b45309;">
+          ⚠️ <strong>Aviso de Control Presupuestal:</strong> Este proyecto ya se encuentra autorizado. Si modificas los costos, el proyecto regresará automáticamente a estado <strong>Pendiente de Autorización</strong> para revisión directiva.
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
+        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalEditarProyecto')">Cancelar</button>
+        <button type="submit" class="btn-submit" id="btnGuardarEdicionProy" style="height: 38px; width: auto; padding: 0 18px; margin: 0;">
+          <span>💾</span> Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 4: SUBIR CIERRE SEEKOP + VENTAS Y ROI -->
 <div class="modal-overlay" id="modalCierreSeekop">
   <div class="modal-box" style="max-width: 840px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -358,7 +490,6 @@
 
     <input type="hidden" id="cierreProyectoId">
 
-    <!-- CARGA DE ARCHIVO SEEKOP -->
     <div class="file-drop-box" style="margin-bottom: 16px;" onclick="document.getElementById('fileSeekopExcel').click()">
       <div style="font-size: 22px;">📊</div>
       <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-top: 4px;">Seleccionar Exportación de Seekop (.xls / .xlsx)</div>
@@ -366,7 +497,6 @@
       <input type="file" id="fileSeekopExcel" accept=".xls,.xlsx,.csv" style="display:none;" onchange="procesarExcelSeekop(this)">
     </div>
 
-    <!-- RESUMEN DE CLASIFICACIÓN (HOMOLOGADO CON TABLA DINÁMICA) -->
     <div id="boxResumenSeekop" class="hidden">
       <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 14px;">
         <div class="kpi-card" style="padding: 10px 12px;">
@@ -395,7 +525,6 @@
         </div>
       </div>
 
-      <!-- TABLA DE VENTAS PARA LLENAR MODELO Y UTILIDAD (AUTO-GUARDADO) -->
       <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Desglose de Ventas Cerradas</span>
@@ -436,7 +565,7 @@
   </div>
 </div>
 
-<!-- MODAL 3: VISOR COMPLETO DE PROYECTO (EL OJO) -->
+<!-- MODAL 5: VISOR COMPLETO DE PROYECTO (EL OJO) -->
 <div class="modal-overlay" id="modalDetalleProyecto">
   <div class="modal-box" style="max-width: 680px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -451,6 +580,12 @@
       <span id="detBadgeEstatus" class="status-badge"></span>
       <span id="detBadgeAuth" class="auth-pill"></span>
       <span id="detBadgeSede" class="folio-pill"></span>
+    </div>
+
+    <!-- COMENTARIO DE REVISIÓN / RECHAZO SI EXISTE -->
+    <div id="detBoxComentarioRevision" class="hidden" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px;">
+      <strong id="detTituloRevision" style="text-transform: uppercase;">Observación de Revisión:</strong>
+      <div id="detTextoRevision" style="margin-top: 3px;"></div>
     </div>
 
     <div style="background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px; color: #1e40af;">
@@ -468,7 +603,6 @@
       </div>
     </div>
 
-    <!-- REQUERIMIENTOS Y PRESUPUESTO -->
     <div style="margin-bottom: 12px;">
       <div class="form-label" style="margin-bottom: 6px;">Desglose de Requerimientos e Inversión</div>
       <div class="table-container" style="margin-top: 0;">
@@ -484,10 +618,11 @@
       </div>
     </div>
 
-    <!-- ARCHIVOS ADJUNTOS -->
+    <!-- GUARDIA / RESPONSABLES EN FICHA -->
+    <div id="detBoxResponsables" style="margin-bottom: 12px; font-size: 11px;"></div>
+
     <div id="detBoxArchivos" style="margin-bottom: 12px; font-size: 11px;"></div>
 
-    <!-- RESULTADOS FINANCIEROS Y ROI (SI TIENE CIERRE) -->
     <div id="detBoxResultados" class="hidden" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px;">
       <div style="font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase; margin-bottom: 6px;">Resultados Comerciales & ROI</div>
       <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 11px;">
@@ -498,13 +633,16 @@
       </div>
     </div>
 
-    <div style="display: flex; justify-content: flex-end;">
+    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+      <button type="button" id="btnDetAbrirEditar" class="btn-submit hidden" style="background: var(--accent); height: 34px; width: auto; padding: 0 16px; margin: 0; font-size: 11px;">
+        ✏️ Editar Proyecto
+      </button>
       <button type="button" class="btn-submit" style="background:#64748b; height:34px; width:auto; padding:0 18px; margin:0; font-size:11px;" onclick="cerrarModal('modalDetalleProyecto')">Cerrar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL 4: ALTA / EDICIÓN DE USUARIO (SOLO ADMIN) -->
+<!-- MODAL 6: ALTA / EDICIÓN DE USUARIO (SOLO ADMIN) -->
 <div class="modal-overlay" id="modalUsuarioPadron">
   <div class="modal-box" style="max-width: 500px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -560,8 +698,8 @@
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
-        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin:0;" onclick="cerrarModal('modalUsuarioPadron')">Cancelar</button>
-        <button type="submit" class="btn-submit" id="btnGuardarUsuario" style="height: 38px; width: auto; padding: 0 18px; margin:0;">
+        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalUsuarioPadron')">Cancelar</button>
+        <button type="submit" class="btn-submit" id="btnGuardarUsuario" style="height: 38px; width: auto; padding: 0 18px; margin: 0;">
           <span>💾</span> Guardar Acceso
         </button>
       </div>
@@ -616,7 +754,6 @@
       </div>
 
       <form id="formPreproyecto" onsubmit="event.preventDefault(); guardarNuevoPreproyecto();">
-        <!-- SECCIÓN 1: DATOS GENERALES Y VIGENCIA -->
         <div class="section-card" style="padding-top:0; margin-top:0; border-top:none;">
           <div class="section-header">
             <div class="section-num">1</div>
@@ -642,7 +779,6 @@
           </div>
         </div>
 
-        <!-- SECCIÓN 2: SEDE (DENTRO O FUERA DE AGENCIA) -->
         <div class="section-card">
           <div class="section-header">
             <div class="section-num">2</div>
@@ -668,20 +804,17 @@
             </div>
           </div>
 
-          <!-- SELECTOR DE AGENCIA (FILTRADO POR DISTRIBUIDORA DEL USUARIO) -->
           <div id="boxSedeDentro" class="form-group">
             <label class="form-label">Seleccione la Agencia Sede *</label>
             <select id="proySelectAgencia"></select>
           </div>
 
-          <!-- TEXTO LIBRE SI ES FUERA DE AGENCIA -->
           <div id="boxSedeFuera" class="form-group hidden">
             <label class="form-label">Especifique la Sede / Ubicación Externa *</label>
             <input type="text" id="proyLugarExterno" placeholder="Ej. Plaza Altabrisa, Centro de Convenciones Siglo XXI...">
           </div>
         </div>
 
-        <!-- SECCIÓN 3: OBJETIVO Y ESTRATEGIA -->
         <div class="section-card">
           <div class="section-header">
             <div class="section-num">3</div>
@@ -699,7 +832,6 @@
           </div>
         </div>
 
-        <!-- SECCIÓN 4: REQUERIMIENTOS CON COSTO Y ARCHIVOS OPCIONALES -->
         <div class="section-card">
           <div class="section-header" style="justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -743,14 +875,14 @@
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Cartera de Proyectos y Resultados</h1>
-          <p>Autorización directiva, asignación de responsables y cierre con exportación Seekop.</p>
+          <p id="subtituloCarteraPerfil">Autorización directiva, asignación de responsables y cierre con exportación Seekop.</p>
         </div>
         <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
           🔄 Actualizar
         </button>
       </div>
 
-      <!-- KPIS -->
+      <!-- KPIS DINÁMICOS SEGÚN VISIBILIDAD DEL PERFIL -->
       <div class="kpi-container">
         <div class="kpi-card">
           <span class="kpi-title">Total Proyectos</span>
@@ -774,8 +906,13 @@
         </div>
       </div>
 
-      <!-- FILTROS -->
-      <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+      <!-- BARRA DE FILTROS -->
+      <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center;">
+        <button type="button" id="btnFiltroMisProyectos" class="btn-submit" style="width: auto; height: 38px; padding: 0 14px; margin: 0; font-size: 11px; background: #ffffff; color: var(--primary); border: 1px solid var(--border-strong);" onclick="toggleMisProyectos()">
+          👤 Solo ver mis proyectos
+        </button>
+
+        <!-- VISIBLE SOLO PARA CORPORATIVO (GrupoCER) -->
         <select id="filProyDist" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODAS">Distribuidora: Todas</option>
           <option value="Automaya">Automaya</option>
@@ -784,6 +921,7 @@
           <option value="Millenium">Millenium</option>
           <option value="GrupoCER">GrupoCER</option>
         </select>
+
         <select id="filProyEstatus" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODOS">Estatus: Todos</option>
           <option value="Sin empezar">Sin empezar</option>
@@ -791,7 +929,8 @@
           <option value="Concluido">Concluido</option>
           <option value="Cerrado">Cerrado</option>
         </select>
-        <input type="text" id="filProyTexto" placeholder="🔍 Buscar por nombre de proyecto, sede o solicitante..." style="flex: 2; min-width: 220px; height: 38px;" oninput="filtrarCarteraProyectos()">
+
+        <input type="text" id="filProyTexto" placeholder="🔍 Buscar por nombre, sede o solicitante..." style="flex: 2; min-width: 200px; height: 38px;" oninput="filtrarCarteraProyectos()">
       </div>
 
       <!-- TABLA MAESTRA DE PROYECTOS -->
@@ -866,10 +1005,12 @@
 </main>
 
 <script>
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB máximo por archivo
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 let responsablesTemp = [];
 let ventasCierreTemp = [];
 let proyectoCierreActual = null;
+let inversionOriginalEdicion = 0;
+let proyectoEdicionActual = null;
 
 window.onload = function() {
   agregarFilaRequerimiento();
@@ -954,13 +1095,21 @@ function aplicarPerfilEnInterfaz() {
   document.getElementById("sbRolPill").innerText = `ROL: ${usuarioActual.rol_interfaz}`;
 
   const rol = usuarioActual.rol_interfaz;
+  const distUser = usuarioActual.distribuidoras;
   const esAdmin = (rol === 'Admin');
+  const esCorporativo = (distUser === 'GrupoCER' || esAdmin);
 
+  // Pestaña 3 exclusiva Admin
   document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
 
+  // Filtro de distribuidora en Cartera visible SOLO para GrupoCER / Admin
+  document.getElementById("filProyDist").classList.toggle("hidden", !esCorporativo);
+  document.getElementById("subtituloCarteraPerfil").innerText = esCorporativo 
+    ? "Vista Corporativa Global: Todas las distribuidoras de Grupo CER." 
+    : `Vista de Distribuidora: Proyectos activos de ${distUser}.`;
+
   // Configurar distribuidora y agencias permitidas en Pestaña 1
-  const distUser = usuarioActual.distribuidoras;
   document.getElementById("proyDistDisplay").value = distUser;
   poblarAgenciasPorDistribuidoraUsuario(distUser);
 
@@ -1018,7 +1167,7 @@ function agregarFilaRequerimiento() {
 
 function recalcularInversionTotal() {
   let suma = 0;
-  document.querySelectorAll(".req-costo").forEach(inp => {
+  document.querySelectorAll("#contenedorRequerimientos .req-costo").forEach(inp => {
     suma += parseFloat(inp.value) || 0;
   });
   document.getElementById("lblInversionTotalForm").innerText = `$${suma.toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN`;
@@ -1069,9 +1218,8 @@ async function guardarNuevoPreproyecto() {
     if (!agenciaOLugar) { alert("Escribe la ubicación externa del evento."); return; }
   }
 
-  // Recopilar requerimientos
   const reqs = [];
-  document.querySelectorAll(".req-row").forEach(row => {
+  document.querySelectorAll("#contenedorRequerimientos .req-row").forEach(row => {
     const c = row.querySelector(".req-concepto").value.trim();
     const m = parseFloat(row.querySelector(".req-costo").value) || 0;
     if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
@@ -1135,7 +1283,14 @@ async function cargarCarteraProyectos() {
   try {
     const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('created_at', { ascending: false });
     if (error) throw error;
-    proyectosEnMemoria = data || [];
+
+    const todos = data || [];
+    const distUser = usuarioActual.distribuidoras;
+    const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+
+    // Filtrado estricto por distribuidora para alimentación de KPIs y tabla
+    proyectosEnMemoria = esCorporativo ? todos : todos.filter(p => p.distribuidora === distUser);
+
     actualizarKpisCartera();
     filtrarCarteraProyectos();
   } catch (err) {
@@ -1169,6 +1324,21 @@ function actualizarKpisCartera() {
   document.getElementById("kpiProyUtilidadAcum").innerText = `Utilidad: $${sumaUtilidad.toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
 }
 
+function toggleMisProyectos() {
+  filtroMisProyectosActivo = !filtroMisProyectosActivo;
+  const btn = document.getElementById("btnFiltroMisProyectos");
+  if (filtroMisProyectosActivo) {
+    btn.style.background = "var(--primary)";
+    btn.style.color = "#ffffff";
+    btn.innerText = "✓ Viendo Mis Proyectos";
+  } else {
+    btn.style.background = "#ffffff";
+    btn.style.color = "var(--primary)";
+    btn.innerText = "👤 Solo ver mis proyectos";
+  }
+  filtrarCarteraProyectos();
+}
+
 function filtrarCarteraProyectos() {
   const fDist = document.getElementById("filProyDist").value;
   const fEst = document.getElementById("filProyEstatus").value;
@@ -1178,12 +1348,12 @@ function filtrarCarteraProyectos() {
 
   let lista = proyectosEnMemoria;
 
-  // Si es Operativo de una distribuidora específica, ve los suyos o de su distribuidora; Directivo/Admin ven todos
-  if (usuarioActual.rol_interfaz === 'Operativo' && usuarioActual.distribuidoras !== 'GrupoCER') {
-    lista = lista.filter(p => p.distribuidora === usuarioActual.distribuidoras);
+  if (filtroMisProyectosActivo) {
+    lista = lista.filter(p => p.creado_por_email === usuarioActual.email_corporativo);
   }
-
-  if (fDist !== "TODAS") lista = lista.filter(p => p.distribuidora === fDist);
+  if (!document.getElementById("filProyDist").classList.contains("hidden") && fDist !== "TODAS") {
+    lista = lista.filter(p => p.distribuidora === fDist);
+  }
   if (fEst !== "TODOS") lista = lista.filter(p => p.estatus_calculado === fEst);
   if (fTxt) {
     lista = lista.filter(p => 
@@ -1198,7 +1368,8 @@ function filtrarCarteraProyectos() {
     return;
   }
 
-  const esDirectivoOAdmin = (usuarioActual.rol_interfaz === 'Directivo' || usuarioActual.rol_interfaz === 'Admin');
+  const esAdmin = (usuarioActual.rol_interfaz === 'Admin');
+  const esDirectivoOAdmin = (usuarioActual.rol_interfaz === 'Directivo' || esAdmin);
 
   lista.forEach(p => {
     let stClass = "st-sin-empezar";
@@ -1209,26 +1380,40 @@ function filtrarCarteraProyectos() {
     const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
     const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
 
-    const authBadge = p.autorizado 
-      ? `<span class="auth-pill auth-si">✓ Autorizado</span>` 
-      : `<span class="auth-pill auth-no">Pendiente</span>`;
+    let authBadge = `<span class="auth-pill auth-no">Pendiente</span>`;
+    if (p.autorizado) authBadge = `<span class="auth-pill auth-si">✓ Autorizado</span>`;
+    else if (p.rechazado) authBadge = `<span class="auth-pill auth-rec">🚫 Rechazado</span>`;
 
     const roiTxt = p.estatus_calculado === 'Cerrado' 
       ? `<strong style="color: ${p.roi_porcentaje >= 0 ? 'var(--success)' : 'var(--danger)'};">${p.roi_porcentaje}%</strong>` 
       : '<span style="color: var(--text-soft);">--</span>';
 
-    // Acciones por fila
-    let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Detalle Completo" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
-    accionesHtml += ` <button type="button" class="btn-action-icon" title="Responsables / Guardia" onclick="abrirModalResponsables('${p.id}')">👥</button>`;
+    const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
 
-    // Autorizar (solo Directivo / Admin si aún no está autorizado)
-    if (esDirectivoOAdmin && !p.autorizado) {
-      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--success); border-color: #a7f3d0;" title="Autorizar Proyecto y Notificar" onclick="autorizarProyecto('${p.id}')">✅</button>`;
+    // Acciones por fila
+    let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Ficha Completa" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
+
+    // Editar proyecto (Creador o Admin si no está Cerrado)
+    if ((esCreador || esAdmin) && p.estatus_calculado !== 'Cerrado') {
+      accionesHtml += ` <button type="button" class="btn-action-icon" title="Editar Proyecto" onclick="abrirModalEditarProyecto('${p.id}')">✏️</button>`;
     }
 
-    // Subir Cierre Seekop (Operativo / Admin / Directivo cuando ya fue autorizado)
+    // Responsables / Guardia
+    accionesHtml += ` <button type="button" class="btn-action-icon" title="Responsables / Guardia" onclick="abrirModalResponsables('${p.id}')">👥</button>`;
+
+    // Dictamen Directivo (Autorizar o Rechazar)
+    if (esDirectivoOAdmin && !p.autorizado && p.estatus_calculado !== 'Cerrado') {
+      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--warning); border-color: #fde68a;" title="Dictaminar (Autorizar / Rechazar)" onclick="abrirModalRevisionDirectiva('${p.id}')">⚖️</button>`;
+    }
+
+    // Subir Cierre Seekop (cuando ya fue autorizado)
     if (p.autorizado) {
       accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--accent);" title="Subir Cierre Seekop / ROI" onclick="abrirModalCierreSeekop('${p.id}')">📈</button>`;
+    }
+
+    // Borrar Proyecto (Admin borra cualquiera; Creador borra el suyo solo si NO está aprobado)
+    if (esAdmin || (esCreador && !p.autorizado)) {
+      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--danger);" title="Eliminar Proyecto" onclick="borrarProyecto('${p.id}', '${p.nombre_proyecto}')">🗑️</button>`;
     }
 
     tb.innerHTML += `<tr>
@@ -1244,64 +1429,301 @@ function filtrarCarteraProyectos() {
   });
 }
 
-// 2.1 AUTORIZACIÓN DIRECTIVA + CORREO AUTOMÁTICO
-async function autorizarProyecto(id) {
+// 2.1 DICTAMEN DIRECTIVO (AUTORIZAR O RECHAZAR CON COMENTARIO)
+function abrirModalRevisionDirectiva(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
+  document.getElementById("revProyectoId").value = id;
+  document.getElementById("revTituloProyecto").innerText = `Dictamen: ${p.nombre_proyecto}`;
+  document.getElementById("revDecisionSelect").value = "Autorizar";
+  document.getElementById("revComentarioInput").value = "";
+  actualizarEstiloModalRevision();
+  document.getElementById("modalRevisionDirectiva").classList.add("open");
+}
 
-  if (!confirm(`¿Autorizas formalmente el proyecto "${p.nombre_proyecto}"?\nSe notificará al solicitante para que proceda a darlo de alta en Claxcar y Seekop.`)) return;
-
-  try {
-    const { error } = await sb.from('proyectos_activaciones').update({
-      autorizado: true,
-      autorizado_por: usuarioActual.nombre_completo,
-      fecha_autorizacion: new Date().toISOString()
-    }).eq('id', id);
-
-    if (error) throw error;
-
-    // Disparar correo automático al creador
-    const asunto = encodeURIComponent(`✅ PROYECTO AUTORIZADO: ${p.nombre_proyecto} (${p.distribuidora})`);
-    const cuerpo = encodeURIComponent(
-      `Hola ${p.creado_por_nombre}:\n\n` +
-      `Te informamos que tu pre-proyecto "${p.nombre_proyecto}" (${p.agencia_o_lugar}) ha sido AUTORIZADO por ${usuarioActual.nombre_completo}.\n\n` +
-      `--- SIGUIENTES PASOS OPERATIVOS ---\n` +
-      `1. Crea la campaña/evento en nuestro nuevo CRM Claxcar.\n` +
-      `2. Da de alta la subcampaña correspondiente en Seekop para capturar los leads del evento.\n` +
-      `3. Al concluir el evento, descarga el reporte de Seekop y súbelo en el Portal de Proyectos para registrar las ventas y calcular el ROI.\n\n` +
-      `Vigencia autorizada: ${p.fecha_inicio} al ${p.fecha_fin}\n` +
-      `Inversión aprobada: $${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN`
-    );
-
-    window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
-
-    mostrarToast("Proyecto Autorizado", "Se preparó el correo de notificación al creador.");
-    cargarCarteraProyectos();
-  } catch (err) {
-    alert("Error al autorizar: " + err.message);
+function actualizarEstiloModalRevision() {
+  const dec = document.getElementById("revDecisionSelect").value;
+  const btn = document.getElementById("btnConfirmarDictamen");
+  const lbl = document.getElementById("lblRevComentario");
+  if (dec === "Autorizar") {
+    btn.style.background = "var(--success)";
+    btn.innerHTML = "<span>✅</span> Autorizar y Notificar";
+    lbl.innerText = "Indicaciones de Autorización (Opcional)";
+  } else {
+    btn.style.background = "var(--danger)";
+    btn.innerHTML = "<span>🚫</span> Rechazar y Devolver a Edición";
+    lbl.innerText = "Motivo del Rechazo / Ajustes Requeridos *";
   }
 }
 
-// 2.2 RESPONSABLES / GUARDIA DEL EVENTO
+async function guardarDictamenDirectivo() {
+  const id = document.getElementById("revProyectoId").value;
+  const p = proyectosEnMemoria.find(item => item.id === id);
+  const decision = document.getElementById("revDecisionSelect").value;
+  const comentario = document.getElementById("revComentarioInput").value.trim();
+
+  if (decision === "Rechazar" && !comentario) {
+    alert("Debes escribir el motivo del rechazo para que el creador sepa qué ajustar.");
+    return;
+  }
+
+  const btn = document.getElementById("btnConfirmarDictamen");
+  btn.disabled = true;
+
+  try {
+    if (decision === "Autorizar") {
+      const { error } = await sb.from('proyectos_activaciones').update({
+        autorizado: true,
+        rechazado: false,
+        autorizado_por: usuarioActual.nombre_completo,
+        fecha_autorizacion: new Date().toISOString(),
+        comentario_revision: comentario || "Aprobado sin observaciones."
+      }).eq('id', id);
+      if (error) throw error;
+
+      // Correo de autorización al creador
+      const asunto = encodeURIComponent(`✅ PROYECTO AUTORIZADO: ${p.nombre_proyecto} (${p.distribuidora})`);
+      const cuerpo = encodeURIComponent(
+        `Hola ${p.creado_por_nombre}:\n\n` +
+        `Tu pre-proyecto "${p.nombre_proyecto}" (${p.agencia_o_lugar}) ha sido AUTORIZADO por ${usuarioActual.nombre_completo}.\n` +
+        (comentario ? `Comentarios: "${comentario}"\n\n` : `\n`) +
+        `--- SIGUIENTES PASOS ---\n` +
+        `1. Da de alta la campaña en Claxcar.\n` +
+        `2. Crea la subcampaña correspondiente en Seekop.\n` +
+        `3. Al concluir el evento, sube el Excel de Seekop en el portal para registrar las ventas y calcular el ROI.`
+      );
+      window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
+      mostrarToast("Proyecto Autorizado", "Se notificó al creador.");
+    } else {
+      const { error } = await sb.from('proyectos_activaciones').update({
+        autorizado: false,
+        rechazado: true,
+        revisado_por: usuarioActual.nombre_completo,
+        comentario_revision: comentario
+      }).eq('id', id);
+      if (error) throw error;
+
+      const asunto = encodeURIComponent(`⚠️ AJUSTES REQUERIDOS EN PROYECTO: ${p.nombre_proyecto}`);
+      const cuerpo = encodeURIComponent(
+        `Hola ${p.creado_por_nombre}:\n\n` +
+        `Tu solicitud "${p.nombre_proyecto}" fue revisada por ${usuarioActual.nombre_completo} y requiere los siguientes ajustes antes de su aprobación:\n\n` +
+        `"${comentario}"\n\n` +
+        `Ingresa al Portal de Proyectos, haz clic en el botón Editar (✏️) sobre tu proyecto, realiza las correcciones y guárdalo para volver a enviarlo a revisión.`
+      );
+      window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
+      mostrarToast("Proyecto Devuelto", "El creador ya puede editarlo y reenviarlo.");
+    }
+
+    cerrarModal("modalRevisionDirectiva");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error al guardar dictamen: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 2.2 EDICIÓN DE PROYECTO Y CANDADO POR CAMBIO DE COSTOS
+function abrirModalEditarProyecto(id) {
+  const p = proyectosEnMemoria.find(item => item.id === id);
+  if (!p) return;
+
+  proyectoEdicionActual = p;
+  inversionOriginalEdicion = parseFloat(p.inversion_total) || 0;
+
+  document.getElementById("editProyId").value = p.id;
+  document.getElementById("editProyNombre").value = p.nombre_proyecto;
+  document.getElementById("editProyFechaInicio").value = p.fecha_inicio;
+  document.getElementById("editProyFechaFin").value = p.fecha_fin;
+  document.getElementById("editProyTipoSede").value = p.tipo_sede;
+  document.getElementById("editProyLugar").value = p.agencia_o_lugar;
+  document.getElementById("editProyObjetivo").value = p.objetivo;
+  document.getElementById("editProyEstrategia").value = p.estrategia;
+
+  const cont = document.getElementById("editContenedorRequerimientos");
+  cont.innerHTML = "";
+  const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
+  if (reqs.length === 0) {
+    agregarFilaRequerimientoEdit();
+  } else {
+    reqs.forEach(r => agregarFilaRequerimientoEdit(r.concepto, r.costo));
+  }
+  recalcularInversionEdit();
+
+  // Mostrar alerta si el proyecto ya está aprobado
+  document.getElementById("boxAlertaRecotizacion").classList.toggle("hidden", !p.autorizado);
+
+  document.getElementById("modalEditarProyecto").classList.add("open");
+}
+
+function agregarFilaRequerimientoEdit(concepto = "", costo = "") {
+  const cont = document.getElementById("editContenedorRequerimientos");
+  const row = document.createElement("div");
+  row.className = "req-row";
+  row.innerHTML = `
+    <input type="text" class="edit-req-concepto" value="${concepto}" placeholder="Concepto" style="flex: 2; height: 38px;">
+    <input type="number" class="edit-req-costo" value="${costo}" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; height: 38px;" oninput="recalcularInversionEdit()">
+    <button type="button" class="btn-action-icon" style="color: var(--danger); height: 38px; width: 38px;" onclick="this.parentElement.remove(); recalcularInversionEdit();">✕</button>
+  `;
+  cont.appendChild(row);
+}
+
+function recalcularInversionEdit() {
+  let suma = 0;
+  document.querySelectorAll("#editContenedorRequerimientos .edit-req-costo").forEach(inp => {
+    suma += parseFloat(inp.value) || 0;
+  });
+  document.getElementById("lblEditInversionTotal").innerText = `$${suma.toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN`;
+  return suma;
+}
+
+async function guardarEdicionProyecto() {
+  const id = document.getElementById("editProyId").value;
+  const fInicio = document.getElementById("editProyFechaInicio").value;
+  const fFin = document.getElementById("editProyFechaFin").value;
+  if (fFin < fInicio) {
+    alert("La fecha de fin no puede ser anterior a la fecha de inicio.");
+    return;
+  }
+
+  const reqs = [];
+  document.querySelectorAll("#editContenedorRequerimientos .req-row").forEach(row => {
+    const c = row.querySelector(".edit-req-concepto").value.trim();
+    const m = parseFloat(row.querySelector(".edit-req-costo").value) || 0;
+    if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
+  });
+  const nuevaInversion = recalcularInversionEdit();
+
+  let payload = {
+    nombre_proyecto: document.getElementById("editProyNombre").value.trim(),
+    fecha_inicio: fInicio,
+    fecha_fin: fFin,
+    tipo_sede: document.getElementById("editProyTipoSede").value,
+    agencia_o_lugar: document.getElementById("editProyLugar").value.trim(),
+    objetivo: document.getElementById("editProyObjetivo").value.trim(),
+    estrategia: document.getElementById("editProyEstrategia").value.trim(),
+    requerimientos: reqs,
+    inversion_total: nuevaInversion,
+    rechazado: false // Al editar y reenviar se limpia bandera de rechazo
+  };
+
+  // Lógica de control de costos: si estaba autorizado y cambió el monto, regresa a revisión
+  const cambioDeCosto = Math.abs(nuevaInversion - inversionOriginalEdicion) > 0.01;
+  if (proyectoEdicionActual.autorizado && cambioDeCosto) {
+    payload.autorizado = false;
+    payload.autorizado_por = null;
+    payload.comentario_revision = `Re-enviado a aprobación por modificación de presupuesto (De $${inversionOriginalEdicion.toFixed(2)} a $${nuevaInversion.toFixed(2)} MXN).`;
+  }
+
+  const btn = document.getElementById("btnGuardarEdicionProy");
+  btn.disabled = true;
+
+  try {
+    const { error } = await sb.from('proyectos_activaciones').update(payload).eq('id', id);
+    if (error) throw error;
+
+    if (proyectoEdicionActual.autorizado && cambioDeCosto) {
+      mostrarToast("Enviado a Re-aprobación", "Por el cambio de costos, el proyecto regresó a revisión directiva.");
+    } else {
+      mostrarToast("Proyecto Actualizado", "Los cambios se guardaron correctamente.");
+    }
+
+    cerrarModal("modalEditarProyecto");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error al actualizar: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 2.3 BORRAR PROYECTO (CON CONFIRMACIÓN)
+async function borrarProyecto(id, nombre) {
+  if (!confirm(`⚠️ CONFIRMACIÓN DE ELIMINACIÓN\n¿Estás seguro de eliminar definitivamente el proyecto "${nombre}"?\nEsta acción no se puede deshacer.`)) return;
+
+  try {
+    const { error } = await sb.from('proyectos_activaciones').delete().eq('id', id);
+    if (error) throw error;
+    mostrarToast("Proyecto Eliminado", "El registro fue borrado del sistema.");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error al eliminar proyecto: " + err.message);
+  }
+}
+
+// 2.4 RESPONSABLES / GUARDIA CON CALENDARIO INTERACTIVO DEL RANGO
+function generarDiasEntreFechas(fIniStr, fFinStr) {
+  const dias = [];
+  let actual = new Date(fIniStr + "T00:00:00");
+  const fin = new Date(fFinStr + "T00:00:00");
+  const opcionesFormato = { weekday: 'short', day: '2-digit', month: 'short' };
+
+  while (actual <= fin) {
+    const iso = actual.toISOString().split('T')[0];
+    const legible = actual.toLocaleDateString('es-MX', opcionesFormato);
+    dias.push({ iso, legible });
+    actual.setDate(actual.getDate() + 1);
+  }
+  return dias;
+}
+
 function abrirModalResponsables(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
+
   document.getElementById("respProyectoId").value = id;
+  document.getElementById("respSubtituloFechas").innerText = `Vigencia del evento: ${p.fecha_inicio} al ${p.fecha_fin}`;
+  document.getElementById("inpRespNombre").value = "";
+  document.getElementById("selRespModalidad").value = "Todos los días";
+  document.getElementById("boxCalendarioDiasResp").classList.add("hidden");
+
+  // Construir chips de calendario con las fechas exactas del evento
+  const contChips = document.getElementById("contenedorChipsDias");
+  contChips.innerHTML = "";
+  const rangoDias = generarDiasEntreFechas(p.fecha_inicio, p.fecha_fin);
+  rangoDias.forEach(d => {
+    const chip = document.createElement("div");
+    chip.className = "dia-chip";
+    chip.setAttribute("data-fecha", d.legible);
+    chip.innerText = `📅 ${d.legible}`;
+    chip.onclick = () => chip.classList.toggle("selected");
+    contChips.appendChild(chip);
+  });
+
   responsablesTemp = Array.isArray(p.responsables) ? [...p.responsables] : [];
   renderTablaResponsables();
   document.getElementById("modalResponsables").classList.add("open");
 }
 
+function toggleCalendarioDiasResp(modalidad) {
+  const box = document.getElementById("boxCalendarioDiasResp");
+  box.classList.toggle("hidden", modalidad !== "Días en específico");
+}
+
 function agregarResponsableLista() {
   const nom = document.getElementById("inpRespNombre").value.trim();
-  const dias = document.getElementById("inpRespDias").value.trim();
-  if (!nom || !dias) {
-    alert("Escribe el nombre del responsable y los días que asistirá.");
+  const modalidad = document.getElementById("selRespModalidad").value;
+
+  if (!nom) {
+    alert("Escribe el nombre del responsable o asesor.");
     return;
   }
-  responsablesTemp.push({ nombre: nom, dias: dias });
+
+  let coberturaTexto = "Todos los días del evento";
+  if (modalidad === "Días en específico") {
+    const seleccionados = Array.from(document.querySelectorAll("#contenedorChipsDias .dia-chip.selected"))
+      .map(el => el.getAttribute("data-fecha"));
+
+    if (seleccionados.length === 0) {
+      alert("Selecciona al menos 1 día en el calendario del evento.");
+      return;
+    }
+    coberturaTexto = seleccionados.join(", ");
+  }
+
+  responsablesTemp.push({ nombre: nom, dias: coberturaTexto });
   document.getElementById("inpRespNombre").value = "";
-  document.getElementById("inpRespDias").value = "";
+  document.querySelectorAll("#contenedorChipsDias .dia-chip").forEach(c => c.classList.remove("selected"));
   renderTablaResponsables();
 }
 
@@ -1325,20 +1747,32 @@ async function guardarResponsablesBD() {
   const id = document.getElementById("respProyectoId").value;
   const btn = document.getElementById("btnGuardarResponsables");
   btn.disabled = true;
+  btn.innerText = "Guardando...";
+
   try {
-    const { error } = await sb.from('proyectos_activaciones').update({ responsables: responsablesTemp }).eq('id', id);
+    const { data, error } = await sb
+      .from('proyectos_activaciones')
+      .update({ responsables: responsablesTemp })
+      .eq('id', id)
+      .select();
+
     if (error) throw error;
-    mostrarToast("Guardia Actualizada", "Se guardaron los responsables del evento.");
+
+    // Actualizar memoria local
+    const idx = proyectosEnMemoria.findIndex(p => p.id === id);
+    if (idx !== -1) proyectosEnMemoria[idx].responsables = responsablesTemp;
+
+    mostrarToast("Guardia Guardada", `Se registraron ${responsablesTemp.length} responsable(s).`);
     cerrarModal("modalResponsables");
-    cargarCarteraProyectos();
   } catch (err) {
-    alert("Error: " + err.message);
+    alert("Error al guardar guardia: " + err.message);
   } finally {
     btn.disabled = false;
+    btn.innerText = "💾 Guardar Guardia";
   }
 }
 
-// 2.3 SUBIR CIERRE SEEKOP + CLASIFICACIÓN + VENTAS Y ROI (PERSISTENTE)
+// 2.5 SUBIR CIERRE SEEKOP + VENTAS Y ROI
 function clasificarStatusSeekop(statusRaw) {
   const st = (statusRaw || "").toString().trim().toLowerCase();
   if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
@@ -1357,7 +1791,6 @@ async function abrirModalCierreSeekop(id) {
   document.getElementById("cierreTituloProyecto").innerText = `Cierre: ${proyectoCierreActual.nombre_proyecto}`;
   document.getElementById("fileSeekopExcel").value = "";
 
-  // Cargar ventas previas guardadas en Supabase si ya había avanzado antes
   const { data: ventasGuardadas } = await sb
     .from('proyectos_ventas_detalle')
     .select('*')
@@ -1404,7 +1837,6 @@ function procesarExcelSeekop(input) {
       const filasVentaDetectadas = [];
 
       rows.forEach(r => {
-        // Ignorar fila de totales si existe
         const idProsp = (r['IdProspecto'] || r['ID'] || "").toString().trim();
         const statusRaw = (r['Status'] || r['Estatus'] || "").toString().trim();
         if (!idProsp && !statusRaw) return;
@@ -1429,10 +1861,8 @@ function procesarExcelSeekop(input) {
         else if (clasif === 'Rechazo') conteo.rechazo++;
       });
 
-      // Guardar resumen en proyectos_activaciones
       await sb.from('proyectos_activaciones').update({ resumen_seekop: conteo }).eq('id', proyectoCierreActual.id);
 
-      // Upsert filas de venta en proyectos_ventas_detalle sin perder modelos/utilidades ya capturados
       if (filasVentaDetectadas.length > 0) {
         await sb.from('proyectos_ventas_detalle').upsert(filasVentaDetectadas, { onConflict: 'proyecto_id,id_prospecto', ignoreDuplicates: true });
       }
@@ -1547,7 +1977,7 @@ async function marcarProyectoCerradoDefinitivo() {
   }
 }
 
-// 2.4 VISOR DETALLE COMPLETO (EL OJO)
+// 2.6 VISOR DETALLE COMPLETO (EL OJO)
 function abrirModalDetalleProyecto(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -1565,10 +1995,32 @@ function abrirModalDetalleProyecto(id) {
   stEl.className = `status-badge ${stClass}`;
 
   const authEl = document.getElementById("detBadgeAuth");
-  authEl.innerText = p.autorizado ? `✓ Autorizado por ${p.autorizado_por}` : 'Pendiente de Autorización';
-  authEl.className = `auth-pill ${p.autorizado ? 'auth-si' : 'auth-no'}`;
+  if (p.autorizado) {
+    authEl.innerText = `✓ Autorizado por ${p.autorizado_por}`;
+    authEl.className = "auth-pill auth-si";
+  } else if (p.rechazado) {
+    authEl.innerText = `🚫 Rechazado por ${p.revisado_por || 'Dirección'}`;
+    authEl.className = "auth-pill auth-rec";
+  } else {
+    authEl.innerText = "Pendiente de Autorización";
+    authEl.className = "auth-pill auth-no";
+  }
 
   document.getElementById("detBadgeSede").innerText = p.tipo_sede;
+
+  // Mostrar comentario de revisión o rechazo si existe
+  const boxRev = document.getElementById("detBoxComentarioRevision");
+  if (p.comentario_revision) {
+    boxRev.classList.remove("hidden");
+    boxRev.style.background = p.rechazado ? "#fef2f2" : "#ecfdf5";
+    boxRev.style.borderColor = p.rechazado ? "#fecaca" : "#a7f3d0";
+    boxRev.style.color = p.rechazado ? "#991b1b" : "#065f46";
+    document.getElementById("detTituloRevision").innerText = p.rechazado ? "Motivo de Rechazo / Ajustes Solicitados:" : "Notas de Autorización:";
+    document.getElementById("detTextoRevision").innerText = p.comentario_revision;
+  } else {
+    boxRev.classList.add("hidden");
+  }
+
   document.getElementById("detCreador").innerText = `${p.creado_por_nombre} (${p.creado_por_area || ''})`;
   document.getElementById("detFechas").innerText = `${p.fecha_inicio} al ${p.fecha_fin}`;
   document.getElementById("detObjetivo").innerText = p.objetivo;
@@ -1583,6 +2035,15 @@ function abrirModalDetalleProyecto(id) {
   });
   tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})} MXN</strong></td></tr>`;
 
+  // Responsables asignados
+  const boxResp = document.getElementById("detBoxResponsables");
+  const resps = Array.isArray(p.responsables) ? p.responsables : [];
+  if (resps.length > 0) {
+    boxResp.innerHTML = `<strong>Guardia / Responsables:</strong> ` + resps.map(r => `<span class="folio-pill" style="margin-right:4px;">👤 ${r.nombre} (${r.dias})</span>`).join("");
+  } else {
+    boxResp.innerHTML = `<span style="color:var(--text-soft); font-style:italic;">Sin responsables de guardia registrados.</span>`;
+  }
+
   // Archivos adjuntos
   const boxArch = document.getElementById("detBoxArchivos");
   let links = [];
@@ -1590,7 +2051,7 @@ function abrirModalDetalleProyecto(id) {
   if (p.archivo_2_url) links.push(`<a href="${p.archivo_2_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_2_nombre || 'Archivo 2'}</a>`);
   boxArch.innerHTML = links.length > 0 ? `<strong>Material Adjunto:</strong> ${links.join("  |  ")}` : '';
 
-  // Resultados Seekop si existen
+  // Resultados Seekop
   const boxRes = document.getElementById("detBoxResultados");
   if (p.estatus_calculado === 'Cerrado' || (p.resumen_seekop && p.resumen_seekop.total)) {
     boxRes.classList.remove("hidden");
@@ -1601,6 +2062,20 @@ function abrirModalDetalleProyecto(id) {
     document.getElementById("detResRoi").innerText = `${p.roi_porcentaje || 0}%`;
   } else {
     boxRes.classList.add("hidden");
+  }
+
+  // Botón directo a editar dentro del detalle
+  const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
+  const esAdmin = (usuarioActual.rol_interfaz === 'Admin');
+  const btnEd = document.getElementById("btnDetAbrirEditar");
+  if ((esCreador || esAdmin) && p.estatus_calculado !== 'Cerrado') {
+    btnEd.classList.remove("hidden");
+    btnEd.onclick = () => {
+      cerrarModal("modalDetalleProyecto");
+      abrirModalEditarProyecto(p.id);
+    };
+  } else {
+    btnEd.classList.add("hidden");
   }
 
   document.getElementById("modalDetalleProyecto").classList.add("open");
