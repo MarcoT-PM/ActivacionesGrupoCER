@@ -1,1 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Proyectos & Activaciones | Grupo CER</title>
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- SheetJS para leer archivos .xls / .xlsx de Seekop -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <style>
+    :root {
+      --primary: #0b1e42;
+      --primary-hover: #071329;
+      --primary-soft: #edf2f9;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --surface-glass: rgba(255, 255, 255, 0.86);
+      --surface-card: rgba(255, 255, 255, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.85);
+      --border-subtle: rgba(226, 232, 240, 0.9);
+      --border-strong: rgba(203, 213, 225, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #94a3b8;
+
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+
+      --sidebar-w: 260px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 4px 10px rgba(11, 30, 66, 0.04);
+      --shadow-card: 0 16px 36px -10px rgba(11, 30, 66, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+      --shadow-elevated: 0 24px 48px -12px rgba(11, 30, 66, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    body {
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(11, 30, 66, 0.16) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    /* SIDEBAR */
+    .app-sidebar {
+      width: var(--sidebar-w);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 100;
+      box-shadow: 4px 0 20px rgba(11, 30, 66, 0.03);
+    }
+    .sidebar-brand { padding: 22px 18px; border-bottom: 1px solid var(--border-subtle); text-align: center; }
+    .sidebar-brand img { height: 42px; margin-bottom: 6px; }
+    .sidebar-brand h2 { font-size: 13px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .sidebar-user {
+      padding: 12px 14px; margin: 12px 12px 6px 12px; background: rgba(237, 242, 249, 0.85);
+      border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .user-name { font-size: 12px; font-weight: 800; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    .sidebar-nav { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-label { font-size: 9px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; padding: 10px 8px 4px 8px; letter-spacing: 0.5px; }
+    .nav-btn {
+      height: 42px; padding: 0 12px; border-radius: var(--radius-sm); border: none; background: transparent;
+      color: var(--text-muted); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-align: left; transition: all 0.2s ease; width: 100%;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.9); color: var(--primary); transform: translateX(2px); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(11, 30, 66, 0.25);
+    }
+    
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .btn-logout { background: none; border: none; font-size: 11px; color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+    /* MAIN */
+    .app-main { margin-left: var(--sidebar-w); flex: 1; padding: 32px; max-width: calc(100vw - var(--sidebar-w)); }
+    .glass-canvas {
+      max-width: 1180px; margin: 0 auto;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-glass);
+    }
+
+    .header-branding { text-align: center; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
+    .header-branding img { height: 42px; margin-bottom: 10px; }
+    .header-branding h1 { color: var(--primary); font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .header-branding p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* KPIS */
+    .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--surface-card); border-radius: var(--radius-md); padding: 16px 18px;
+      border: 1px solid var(--border-glass); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .kpi-subtext { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    /* FORMULARIOS */
+    .section-card { padding-top: 22px; margin-top: 22px; border-top: 1px solid var(--border-subtle); }
+    .section-card:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .section-num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+      box-shadow: 0 4px 10px rgba(11, 30, 66, 0.25);
+    }
+    .section-title { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .form-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+    .col-12 { flex: 0 0 100%; width: 100%; }
+    .col-6  { flex: 0 0 calc(50% - 7px); width: calc(50% - 7px); }
+    .col-4  { flex: 0 0 calc(33.333% - 9.333%); width: calc(33.333% - 9.333%); }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input[type="text"], input[type="email"], input[type="date"], input[type="number"], select, textarea {
+      height: 44px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
+      font-size: 12px; color: var(--text-main); background: rgba(255, 255, 255, 0.88); outline: none; transition: all 0.2s ease; width: 100%;
+    }
+    textarea { height: auto; min-height: 85px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
+    .locked-input { background: rgba(241, 245, 249, 0.75) !important; border-color: var(--border-subtle) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+
+    /* SELECTOR DE SEDE (DENTRO / FUERA) */
+    .sede-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-bottom: 12px; }
+    .sede-card {
+      background: rgba(255, 255, 255, 0.7); border: 2px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px;
+    }
+    .sede-card:hover { background: #ffffff; transform: translateY(-2px); }
+    .sede-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .sede-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+    /* REQUERIMIENTOS DINÁMICOS */
+    .req-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .btn-add-line {
+      background: var(--primary-soft); color: var(--primary); border: 1px dashed var(--primary);
+      padding: 8px 14px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .btn-add-line:hover { background: var(--primary); color: #ffffff; }
+
+    /* ARCHIVOS */
+    .file-drop-box {
+      border: 2px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 14px;
+      text-align: center; background: rgba(248, 250, 252, 0.7); cursor: pointer; transition: all 0.2s;
+    }
+    .file-drop-box:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .btn-submit {
+      height: 46px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+      color: #ffffff; border: none; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 20px;
+      box-shadow: 0 8px 20px rgba(11, 30, 66, 0.25); transition: all 0.2s ease;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11, 30, 66, 0.35); filter: brightness(1.05); }
+
+    /* ESTATUS Y BADGES */
+    .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .st-sin-empezar { background: #fef3c7; color: #b45309; }
+    .st-en-vivo     { background: #dcfce7; color: #15803d; animation: pulse 1.8s infinite; }
+    .st-concluido   { background: #e0e7ff; color: #4338ca; }
+    .st-cerrado     { background: #0f172a; color: #ffffff; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    .auth-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .auth-si { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .auth-no { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .folio-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
+      background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
+    }
+
+    /* TABLAS */
+    .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.75); }
+    .modern-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .modern-table th { background: rgba(248, 250, 252, 0.95); color: var(--primary); font-weight: 800; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    .modern-table td { padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; background: rgba(255, 255, 255, 0.75); }
+
+    .btn-action-icon {
+      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer;
+      font-size: 12px; padding: 4px 7px; display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-action-icon:hover { background: var(--surface-glass); border-color: var(--accent); transform: translateY(-1px); }
+
+    /* MODALES */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 30, 66, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; z-index: 10000;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg); width: 94%; max-width: 760px; max-height: 90vh;
+      overflow-y: auto; padding: 26px; box-shadow: var(--shadow-elevated);
+      border: 1px solid var(--border-glass);
+    }
+
+    #toastContainer { position: fixed; top: 18px; right: 18px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      min-width: 260px; padding: 12px 16px; border-radius: var(--radius-sm); background: #ffffff;
+      box-shadow: var(--shadow-elevated); border-left: 4px solid var(--primary); font-size: 11px;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .app-sidebar {
+        position: fixed; bottom: 0; top: auto; left: 0; right: 0; width: 100%; height: 60px;
+        flex-direction: row; border-right: none; border-top: 1px solid var(--border-subtle); background: #ffffff; z-index: 1000;
+      }
+      .sidebar-brand, .sidebar-user, .sidebar-footer, .nav-label { display: none; }
+      .sidebar-nav { flex-direction: row; padding: 4px; justify-content: space-around; width: 100%; }
+      .nav-btn { height: 100%; flex-direction: column; justify-content: center; align-items: center; font-size: 9px; gap: 2px; padding: 2px; }
+      .app-main { margin-left: 0; padding: 12px 10px 80px 10px; max-width: 100vw; }
+      .glass-canvas { padding: 18px 12px; border-radius: var(--radius-md); }
+      .col-6, .col-4 { flex: 0 0 100% !important; width: 100% !important; }
+      .sede-toggle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    // =========================================================================
+    // CONFIGURA AQUÍ LAS LLAVES DE TU NUEVO PROYECTO EN SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = "https://bynaffffcjbduedsaypb.supabase.co";
+    const SUPABASE_ANON = "sb_publishable_G8fduU0yMfZksGdUt3Qauw_5Vo-q1xw";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+    let usuarioActual = null;
+    let proyectosEnMemoria = [];
+    let usuariosEnMemoria = [];
+
+    function cambiarVista(vista) {
+      document.getElementById("viewPreproyecto").classList.toggle("hidden", vista !== 'preproyecto');
+      document.getElementById("viewCartera").classList.toggle("hidden", vista !== 'cartera');
+      document.getElementById("viewAccesos").classList.toggle("hidden", vista !== 'accesos');
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("active");
+        if (b.getAttribute("data-view") === vista) b.classList.add("active");
+      });
+
+      if (vista === 'cartera') cargarCarteraProyectos();
+      if (vista === 'accesos') cargarPadronUsuarios();
+    }
+  </script>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- MODAL 0: IDENTIFICACIÓN POR PADRÓN -->
+<div class="modal-overlay" id="modalLogin">
+  <div class="modal-box" style="max-width: 420px; text-align: center;">
+    <img src="logo-grupocer.png" alt="Grupo CER" style="height: 48px; margin-bottom: 12px;" onerror="this.style.display='none'">
+    <h3 style="font-size: 16px; color: var(--primary); text-transform: uppercase; margin-bottom: 4px;">Portal de Proyectos & Activaciones</h3>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px;">Ingresa tu correo institucional registrado en el padrón.</p>
+
+    <div class="form-group" style="text-align: left; margin-bottom: 14px;">
+      <label class="form-label">Correo Corporativo *</label>
+      <input type="text" id="loginEmail" placeholder="ejemplo@avasa.com.mx / grupocer..." onkeypress="if(event.key==='Enter') verificarIdentidadCorreo()">
+    </div>
+
+    <button type="button" class="btn-submit" id="btnLoginValidar" onclick="verificarIdentidadCorreo()">
+      <span>🔐</span> Ingresar al Portal
+    </button>
+  </div>
+</div>
+
+<!-- MODAL 1: RESPONSABLES DEL EVENTO -->
+<div class="modal-overlay" id="modalResponsables">
+  <div class="modal-box" style="max-width: 540px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;">Responsables y Guardia del Evento</h3>
+      <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalResponsables')">✕</button>
+    </div>
+    <input type="hidden" id="respProyectoId">
+    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Registra al personal ejecutivo o asesor que cubrirá el evento y los días asignados.</p>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+      <input type="text" id="inpRespNombre" placeholder="Nombre del responsable / asesor" style="flex: 2; height: 38px;">
+      <input type="text" id="inpRespDias" placeholder="Días (ej. Vie 12 y Sáb 13)" style="flex: 1.5; height: 38px;">
+      <button type="button" class="btn-submit" style="width: auto; height: 38px; padding: 0 14px; margin: 0; font-size: 11px;" onclick="agregarResponsableLista()">➕</button>
+    </div>
+
+    <div class="table-container" style="margin-bottom: 16px;">
+      <table class="modern-table" id="tblResponsablesModal">
+        <thead>
+          <tr>
+            <th>Responsable</th>
+            <th>Días Asignados</th>
+            <th style="width: 40px; text-align: center;"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+      <button type="button" class="btn-submit" style="background: #64748b; height: 36px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalResponsables')">Cerrar</button>
+      <button type="button" class="btn-submit" id="btnGuardarResponsables" style="height: 36px; width: auto; padding: 0 18px; margin: 0;" onclick="guardarResponsablesBD()">
+        <span>💾</span> Guardar Guardia
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: SUBIR CIERRE SEEKOP + CAPTURA DE VENTAS Y ROI -->
+<div class="modal-overlay" id="modalCierreSeekop">
+  <div class="modal-box" style="max-width: 840px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
+      <div>
+        <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="cierreTituloProyecto">Cierre de Resultados Seekop & ROI</h3>
+        <span style="font-size: 11px; color: var(--text-muted);">Carga el reporte descargado de Seekop (.xls / .xlsx) para clasificar leads y calcular utilidad.</span>
+      </div>
+      <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalCierreSeekop')">✕</button>
+    </div>
+
+    <input type="hidden" id="cierreProyectoId">
+
+    <!-- CARGA DE ARCHIVO SEEKOP -->
+    <div class="file-drop-box" style="margin-bottom: 16px;" onclick="document.getElementById('fileSeekopExcel').click()">
+      <div style="font-size: 22px;">📊</div>
+      <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-top: 4px;">Seleccionar Exportación de Seekop (.xls / .xlsx)</div>
+      <div style="font-size: 10px; color: var(--text-muted);">Clasificará automáticamente Ventas, Prospectos Activos, Solicitudes de Crédito, Dudas y Rechazos.</div>
+      <input type="file" id="fileSeekopExcel" accept=".xls,.xlsx,.csv" style="display:none;" onchange="procesarExcelSeekop(this)">
+    </div>
+
+    <!-- RESUMEN DE CLASIFICACIÓN (HOMOLOGADO CON TABLA DINÁMICA) -->
+    <div id="boxResumenSeekop" class="hidden">
+      <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 14px;">
+        <div class="kpi-card" style="padding: 10px 12px;">
+          <span class="kpi-title">Total Leads</span>
+          <span class="kpi-value" id="skTotalLeads" style="font-size: 18px;">0</span>
+        </div>
+        <div class="kpi-card" style="padding: 10px 12px; border-left: 3px solid var(--success);">
+          <span class="kpi-title" style="color: var(--success);">Ventas</span>
+          <span class="kpi-value" id="skVentas" style="font-size: 18px; color: var(--success);">0</span>
+        </div>
+        <div class="kpi-card" style="padding: 10px 12px;">
+          <span class="kpi-title">Prospecto Activo</span>
+          <span class="kpi-value" id="skActivos" style="font-size: 18px;">0</span>
+        </div>
+        <div class="kpi-card" style="padding: 10px 12px;">
+          <span class="kpi-title">Soli de Cred</span>
+          <span class="kpi-value" id="skSoliCred" style="font-size: 18px;">0</span>
+        </div>
+        <div class="kpi-card" style="padding: 10px 12px;">
+          <span class="kpi-title">Duda / BDC</span>
+          <span class="kpi-value" id="skDuda" style="font-size: 18px;">0</span>
+        </div>
+        <div class="kpi-card" style="padding: 10px 12px;">
+          <span class="kpi-title">Rechazo</span>
+          <span class="kpi-value" id="skRechazo" style="font-size: 18px; color: var(--danger);">0</span>
+        </div>
+      </div>
+
+      <!-- TABLA DE VENTAS PARA LLENAR MODELO Y UTILIDAD (AUTO-GUARDADO) -->
+      <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Desglose de Ventas Cerradas</span>
+          <p style="font-size: 10px; color: var(--text-muted);">Completa el Modelo y la Utilidad Bruta. Cada cambio se guarda automáticamente.</p>
+        </div>
+        <div style="text-align: right; font-size: 11px;">
+          Inversión: <strong id="skInversionLbl">$0.00</strong> | Utilidad: <strong id="skUtilidadLbl" style="color: var(--success);">$0.00</strong><br>
+          <span style="font-size: 13px; font-weight: 800; color: var(--primary);">ROI Calculado: <span id="skRoiLbl">0.0%</span></span>
+        </div>
+      </div>
+
+      <div class="table-container" style="max-height: 300px; overflow-y: auto; margin-bottom: 16px;">
+        <table class="modern-table" id="tblVentasCierre">
+          <thead>
+            <tr>
+              <th>IdProspecto</th>
+              <th>Cliente</th>
+              <th>Status Seekop</th>
+              <th>Ejecutivo</th>
+              <th style="width: 170px;">Modelo Vendido *</th>
+              <th style="width: 140px;">Utilidad (MXN) *</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span style="font-size: 10px; color: var(--text-muted); font-style: italic;">* Puedes cerrar esta ventana en cualquier momento; tus avances ya están guardados.</span>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalCierreSeekop')">Guardar Avance y Salir</button>
+        <button type="button" class="btn-submit" id="btnCerrarProyectoDefinitivo" style="background: var(--success); height: 38px; width: auto; padding: 0 18px; margin: 0;" onclick="marcarProyectoCerradoDefinitivo()">
+          <span>🏁</span> Concluir y Cerrar Proyecto
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: VISOR COMPLETO DE PROYECTO (EL OJO) -->
+<div class="modal-overlay" id="modalDetalleProyecto">
+  <div class="modal-box" style="max-width: 680px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
+      <div>
+        <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="detNombreProyecto">Ficha de Proyecto</h3>
+        <span style="font-size: 11px; color: var(--text-muted);" id="detSubtitulo"></span>
+      </div>
+      <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalDetalleProyecto')">✕</button>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+      <span id="detBadgeEstatus" class="status-badge"></span>
+      <span id="detBadgeAuth" class="auth-pill"></span>
+      <span id="detBadgeSede" class="folio-pill"></span>
+    </div>
+
+    <div style="background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px; color: #1e40af;">
+      <strong>Solicitante:</strong> <span id="detCreador">--</span> | <strong>Vigencia:</strong> <span id="detFechas">--</span>
+    </div>
+
+    <div class="form-grid" style="margin-bottom: 12px;">
+      <div class="col-6" style="background: rgba(248, 250, 252, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px;">
+        <div class="form-label" style="margin-bottom: 4px;">Objetivo del Proyecto</div>
+        <div style="font-size: 11px; line-height: 1.4;" id="detObjetivo"></div>
+      </div>
+      <div class="col-6" style="background: rgba(248, 250, 252, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px;">
+        <div class="form-label" style="margin-bottom: 4px;">Contexto Extendido / Estrategia</div>
+        <div style="font-size: 11px; line-height: 1.4;" id="detEstrategia"></div>
+      </div>
+    </div>
+
+    <!-- REQUERIMIENTOS Y PRESUPUESTO -->
+    <div style="margin-bottom: 12px;">
+      <div class="form-label" style="margin-bottom: 6px;">Desglose de Requerimientos e Inversión</div>
+      <div class="table-container" style="margin-top: 0;">
+        <table class="modern-table" id="tblDetRequerimientos">
+          <thead>
+            <tr>
+              <th>Concepto / Requerimiento</th>
+              <th style="text-align: right;">Costo Estimado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ARCHIVOS ADJUNTOS -->
+    <div id="detBoxArchivos" style="margin-bottom: 12px; font-size: 11px;"></div>
+
+    <!-- RESULTADOS FINANCIEROS Y ROI (SI TIENE CIERRE) -->
+    <div id="detBoxResultados" class="hidden" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px;">
+      <div style="font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase; margin-bottom: 6px;">Resultados Comerciales & ROI</div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 11px;">
+        <div>Leads Totales: <strong id="detResLeads">0</strong></div>
+        <div>Ventas: <strong id="detResVentas">0</strong></div>
+        <div>Utilidad: <strong id="detResUtilidad">$0.00</strong></div>
+        <div>ROI: <strong id="detResRoi" style="font-size: 13px;">0%</strong></div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end;">
+      <button type="button" class="btn-submit" style="background:#64748b; height:34px; width:auto; padding:0 18px; margin:0; font-size:11px;" onclick="cerrarModal('modalDetalleProyecto')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: ALTA / EDICIÓN DE USUARIO (SOLO ADMIN) -->
+<div class="modal-overlay" id="modalUsuarioPadron">
+  <div class="modal-box" style="max-width: 500px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;" id="modalUsuarioTitulo">Registrar Nuevo Acceso</h3>
+      <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalUsuarioPadron')">✕</button>
+    </div>
+
+    <form id="formUsuarioPadron" onsubmit="event.preventDefault(); guardarUsuarioPadron();">
+      <input type="hidden" id="usrEditId">
+      <div class="form-grid">
+        <div class="col-12 form-group">
+          <label class="form-label">Nombre Completo *</label>
+          <input type="text" id="usrNombre" required placeholder="Ej. Roberto Gómez">
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Correo Corporativo *</label>
+          <input type="email" id="usrEmail" required placeholder="ejemplo@avasa.com.mx">
+        </div>
+        <div class="col-6 form-group">
+          <label class="form-label">Teléfono (Opcional)</label>
+          <input type="text" id="usrTelefono" placeholder="9990000000">
+        </div>
+        <div class="col-4 form-group">
+          <label class="form-label">Área *</label>
+          <select id="usrArea" required>
+            <option value="">Seleccione...</option>
+            <option value="Coorp">Coorp</option>
+            <option value="Ventas">Ventas</option>
+            <option value="Marketing">Marketing</option>
+            <option value="BDC">BDC</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="col-4 form-group">
+          <label class="form-label">Distribuidora *</label>
+          <select id="usrDist" required>
+            <option value="">Seleccione...</option>
+            <option value="GrupoCER">GrupoCER</option>
+            <option value="Automaya">Automaya</option>
+            <option value="Caribe">Caribe</option>
+            <option value="Chetumal">Chetumal</option>
+            <option value="Millenium">Millenium</option>
+          </select>
+        </div>
+        <div class="col-4 form-group">
+          <label class="form-label">Rol Interfaz *</label>
+          <select id="usrRol" required>
+            <option value="Operativo">Operativo</option>
+            <option value="Directivo">Directivo</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
+        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin:0;" onclick="cerrarModal('modalUsuarioPadron')">Cancelar</button>
+        <button type="submit" class="btn-submit" id="btnGuardarUsuario" style="height: 38px; width: auto; padding: 0 18px; margin:0;">
+          <span>💾</span> Guardar Acceso
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SIDEBAR IZQUIERDA (3 PESTAÑAS) -->
+<aside class="app-sidebar">
+  <div class="sidebar-brand">
+    <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
+    <h2>Proyectos Grupo CER</h2>
+  </div>
+
+  <div class="sidebar-user">
+    <span class="user-name" id="sbNombreUsuario">Cargando...</span>
+    <span class="user-meta" id="sbAreaUsuario">Puesto</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Gestión de Activaciones</div>
+    <button type="button" class="nav-btn active" data-view="preproyecto" onclick="cambiarVista('preproyecto')">
+      <span>🚀</span> Lanzar Pre-Proyecto
+    </button>
+    <button type="button" class="nav-btn" data-view="cartera" onclick="cambiarVista('cartera')">
+      <span>📊</span> Cartera y Cierres
+    </button>
+
+    <div class="nav-label" id="lblNavAdmin" style="margin-top: 8px;">Administración</div>
+    <button type="button" class="nav-btn hidden" id="btnNavAccesos" data-view="accesos" onclick="cambiarVista('accesos')">
+      <span>🔐</span> Padrón de Accesos
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span id="sbRolPill" style="font-size: 10px; font-weight: 800; color: var(--accent);">--</span>
+    <button type="button" class="btn-logout" onclick="cerrarSesionLocal()">Salir</button>
+  </div>
+</aside>
+
+<main class="app-main">
+
+  <!-- ========================================== -->
+  <!-- PESTAÑA 1: LANZAR PRE-PROYECTO             -->
+  <!-- ========================================== -->
+  <div id="viewPreproyecto" class="view-section">
+    <div class="glass-canvas">
+      <div class="header-branding">
+        <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
+        <h1>Solicitud Formal de Pre-Proyecto</h1>
+        <p>Registra la iniciativa para autorización directiva antes de crear la campaña en Claxcar y Seekop.</p>
+      </div>
+
+      <form id="formPreproyecto" onsubmit="event.preventDefault(); guardarNuevoPreproyecto();">
+        <!-- SECCIÓN 1: DATOS GENERALES Y VIGENCIA -->
+        <div class="section-card" style="padding-top:0; margin-top:0; border-top:none;">
+          <div class="section-header">
+            <div class="section-num">1</div>
+            <div class="section-title">Datos Generales y Fechas del Evento</div>
+          </div>
+          <div class="form-grid">
+            <div class="col-6 form-group">
+              <label class="form-label">Nombre del Proyecto / Activación *</label>
+              <input type="text" id="proyNombre" required placeholder="Ej. Salón del Automóvil 2026 / Venta Nocturna...">
+            </div>
+            <div class="col-6 form-group">
+              <label class="form-label">Distribuidora Asignada (Por Padrón)</label>
+              <input type="text" id="proyDistDisplay" class="locked-input" readonly>
+            </div>
+            <div class="col-6 form-group">
+              <label class="form-label">Fecha de Inicio *</label>
+              <input type="date" id="proyFechaInicio" required>
+            </div>
+            <div class="col-6 form-group">
+              <label class="form-label">Fecha de Fin *</label>
+              <input type="date" id="proyFechaFin" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: SEDE (DENTRO O FUERA DE AGENCIA) -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-num">2</div>
+            <div class="section-title">Ubicación / Sede del Evento</div>
+          </div>
+
+          <input type="hidden" id="proyTipoSede" value="Dentro de Agencia">
+
+          <div class="sede-toggle-grid">
+            <div class="sede-card selected" id="cardSedeDentro" onclick="seleccionarTipoSede('Dentro de Agencia')">
+              <div class="sede-icon">🏢</div>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--primary);">Dentro de Agencia</div>
+                <div style="font-size: 10px; color: var(--text-muted);">Showroom o instalaciones de la distribuidora</div>
+              </div>
+            </div>
+            <div class="sede-card" id="cardSedeFuera" onclick="seleccionarTipoSede('Fuera de Agencia')">
+              <div class="sede-icon">📍</div>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--primary);">Fuera de Agencia</div>
+                <div style="font-size: 10px; color: var(--text-muted);">Centro comercial, plaza pública, expo o sede externa</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECTOR DE AGENCIA (FILTRADO POR DISTRIBUIDORA DEL USUARIO) -->
+          <div id="boxSedeDentro" class="form-group">
+            <label class="form-label">Seleccione la Agencia Sede *</label>
+            <select id="proySelectAgencia"></select>
+          </div>
+
+          <!-- TEXTO LIBRE SI ES FUERA DE AGENCIA -->
+          <div id="boxSedeFuera" class="form-group hidden">
+            <label class="form-label">Especifique la Sede / Ubicación Externa *</label>
+            <input type="text" id="proyLugarExterno" placeholder="Ej. Plaza Altabrisa, Centro de Convenciones Siglo XXI...">
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: OBJETIVO Y ESTRATEGIA -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-num">3</div>
+            <div class="section-title">Objetivo y Estrategia Comercial</div>
+          </div>
+          <div class="form-grid">
+            <div class="col-12 form-group">
+              <label class="form-label">Objetivo Descriptivo del Proyecto *</label>
+              <textarea id="proyObjetivo" required placeholder="Describe qué se busca lograr (ej. generación de 150 leads perfilados, 12 cierres de unidad...)"></textarea>
+            </div>
+            <div class="col-12 form-group">
+              <label class="form-label">Contexto Extendido / Estrategia para que la Activación Funcione *</label>
+              <textarea id="proyEstrategia" required placeholder="Detalla la mecánica, pauta digital, inventario a exhibir, promociones o guardias de asesores..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 4: REQUERIMIENTOS CON COSTO Y ARCHIVOS OPCIONALES -->
+        <div class="section-card">
+          <div class="section-header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="section-num">4</div>
+              <div class="section-title">Requerimientos con Costo & Material Adjunto</div>
+            </div>
+            <div style="font-size: 12px; font-weight: 800; color: var(--primary);">
+              Inversión Estimada: <span id="lblInversionTotalForm" style="color: var(--accent);">$0.00 MXN</span>
+            </div>
+          </div>
+
+          <div id="contenedorRequerimientos"></div>
+          <button type="button" class="btn-add-line" onclick="agregarFilaRequerimiento()">➕ Agregar Requerimiento / Partida</button>
+
+          <div class="form-grid" style="margin-top: 18px;">
+            <div class="col-6 file-drop-box" onclick="document.getElementById('fileProy1').click()">
+              <div style="font-size: 11px; font-weight: 800; color: var(--primary);">📎 Archivo Adjunto 1 (Opcional - Máx 5MB)</div>
+              <div id="lblFileProy1" style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Brochure, cotización o plano PDF/Imagen</div>
+              <input type="file" id="fileProy1" style="display:none;" onchange="validarArchivoPeso(this, 'lblFileProy1')">
+            </div>
+            <div class="col-6 file-drop-box" onclick="document.getElementById('fileProy2').click()">
+              <div style="font-size: 11px; font-weight: 800; color: var(--primary);">📎 Archivo Adjunto 2 (Opcional - Máx 5MB)</div>
+              <div id="lblFileProy2" style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Presentación o arte promocional</div>
+              <input type="file" id="fileProy2" style="display:none;" onchange="validarArchivoPeso(this, 'lblFileProy2')">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnGuardarPreproyecto">
+          <span>🚀</span> Enviar Pre-Proyecto para Autorización
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PESTAÑA 2: CARTERA DE PROYECTOS Y CIERRES  -->
+  <!-- ========================================== -->
+  <div id="viewCartera" class="view-section hidden">
+    <div class="glass-canvas">
+      <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h1>Cartera de Proyectos y Resultados</h1>
+          <p>Autorización directiva, asignación de responsables y cierre con exportación Seekop.</p>
+        </div>
+        <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
+          🔄 Actualizar
+        </button>
+      </div>
+
+      <!-- KPIS -->
+      <div class="kpi-container">
+        <div class="kpi-card">
+          <span class="kpi-title">Total Proyectos</span>
+          <span class="kpi-value" id="kpiProyTotal">0</span>
+          <span class="kpi-subtext" id="kpiProyAutorizados">0 autorizados</span>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--success);">
+          <span class="kpi-title">En Vivo (Activos Hoy)</span>
+          <span class="kpi-value" id="kpiProyEnVivo" style="color: var(--success);">0</span>
+          <span class="kpi-subtext">En ejecución</span>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--accent);">
+          <span class="kpi-title">Concluidos (Por Cerrar)</span>
+          <span class="kpi-value" id="kpiProyConcluidos" style="color: var(--accent);">0</span>
+          <span class="kpi-subtext">Pendientes de Excel Seekop</span>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--primary);">
+          <span class="kpi-title">ROI Promedio Cerrados</span>
+          <span class="kpi-value" id="kpiProyRoiProm">0.0%</span>
+          <span class="kpi-subtext" id="kpiProyUtilidadAcum">Utilidad: $0.00</span>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+        <select id="filProyDist" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
+          <option value="TODAS">Distribuidora: Todas</option>
+          <option value="Automaya">Automaya</option>
+          <option value="Caribe">Caribe</option>
+          <option value="Chetumal">Chetumal</option>
+          <option value="Millenium">Millenium</option>
+          <option value="GrupoCER">GrupoCER</option>
+        </select>
+        <select id="filProyEstatus" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
+          <option value="TODOS">Estatus: Todos</option>
+          <option value="Sin empezar">Sin empezar</option>
+          <option value="En vivo">En vivo</option>
+          <option value="Concluido">Concluido</option>
+          <option value="Cerrado">Cerrado</option>
+        </select>
+        <input type="text" id="filProyTexto" placeholder="🔍 Buscar por nombre de proyecto, sede o solicitante..." style="flex: 2; min-width: 220px; height: 38px;" oninput="filtrarCarteraProyectos()">
+      </div>
+
+      <!-- TABLA MAESTRA DE PROYECTOS -->
+      <div class="table-container">
+        <table class="modern-table" id="tblProyectos">
+          <thead>
+            <tr>
+              <th>Proyecto</th>
+              <th>Distribuidora / Sede</th>
+              <th>Fechas</th>
+              <th>Estatus</th>
+              <th>Autorización</th>
+              <th style="text-align: right;">Inversión</th>
+              <th style="text-align: right;">ROI</th>
+              <th style="text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">Cargando proyectos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PESTAÑA 3: PADRÓN DE ACCESOS (SOLO ADMIN)  -->
+  <!-- ========================================== -->
+  <div id="viewAccesos" class="view-section hidden">
+    <div class="glass-canvas">
+      <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h1>Padrón de Usuarios y Accesos</h1>
+          <p>Administración de permisos por distribuidora y rol (Operativo, Directivo, Admin).</p>
+        </div>
+        <button type="button" class="btn-submit" style="width: auto; height: 38px; padding: 0 16px; font-size: 12px; margin: 0;" onclick="abrirModalNuevoUsuario()">
+          ➕ Agregar Usuario
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+        <select id="filUsrDist" style="max-width: 240px; height: 38px;" onchange="filtrarTablaUsuarios()">
+          <option value="TODAS">Distribuidora: Todas</option>
+          <option value="GrupoCER">GrupoCER</option>
+          <option value="Automaya">Automaya</option>
+          <option value="Caribe">Caribe</option>
+          <option value="Chetumal">Chetumal</option>
+          <option value="Millenium">Millenium</option>
+        </select>
+        <input type="text" id="filUsrTexto" placeholder="🔍 Buscar por nombre o correo..." style="flex: 1; height: 38px;" oninput="filtrarTablaUsuarios()">
+      </div>
+
+      <div class="table-container">
+        <table class="modern-table" id="tblUsuariosPadron">
+          <thead>
+            <tr>
+              <th>nombre_completo</th>
+              <th>email_corporativo</th>
+              <th>telefono</th>
+              <th>area</th>
+              <th>distribuidoras</th>
+              <th>rol_interfaz</th>
+              <th style="width: 85px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB máximo por archivo
+let responsablesTemp = [];
+let ventasCierreTemp = [];
+let proyectoCierreActual = null;
+
+window.onload = function() {
+  agregarFilaRequerimiento();
+  verificarSesion();
+};
+
+function mostrarToast(titulo, mensaje) {
+  const cont = document.getElementById("toastContainer");
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = `<div><div style="font-weight:800; color:var(--primary);">${titulo}</div><div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${mensaje}</div></div>`;
+  cont.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+// ==========================================
+// 0. SESIÓN Y PERMISOS POR DISTRIBUIDORA
+// ==========================================
+function verificarSesion() {
+  const guardado = localStorage.getItem("grupocer_proyectos_user");
+  if (guardado) {
+    usuarioActual = JSON.parse(guardado);
+    aplicarPerfilEnInterfaz();
+  } else {
+    document.getElementById("modalLogin").classList.add("open");
+  }
+}
+
+async function verificarIdentidadCorreo() {
+  const emailInput = document.getElementById("loginEmail").value.trim().toLowerCase();
+  if (!emailInput) {
+    alert("Ingresa tu correo institucional.");
+    return;
+  }
+
+  const btn = document.getElementById("btnLoginValidar");
+  btn.disabled = true;
+  btn.innerText = "Verificando...";
+
+  try {
+    const { data, error } = await sb
+      .from('usuarios_proyectos')
+      .select('*')
+      .ilike('email_corporativo', emailInput)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      alert("El correo " + emailInput + " no está registrado en el padrón.\nContacta al Administrador.");
+      btn.disabled = false;
+      btn.innerText = "Ingresar al Portal";
+      return;
+    }
+
+    usuarioActual = data;
+    localStorage.setItem("grupocer_proyectos_user", JSON.stringify(data));
+    cerrarModal("modalLogin");
+    aplicarPerfilEnInterfaz();
+    mostrarToast("Bienvenido", `Hola, ${data.nombre_completo}`);
+  } catch (err) {
+    alert("Error de conexión: " + err.message);
+    btn.disabled = false;
+    btn.innerText = "Ingresar al Portal";
+  }
+}
+
+function cerrarSesionLocal() {
+  if (confirm("¿Cerrar sesión en este dispositivo?")) {
+    localStorage.removeItem("grupocer_proyectos_user");
+    location.reload();
+  }
+}
+
+function aplicarPerfilEnInterfaz() {
+  document.getElementById("sbNombreUsuario").innerText = usuarioActual.nombre_completo;
+  document.getElementById("sbAreaUsuario").innerText = `${usuarioActual.area} - ${usuarioActual.distribuidoras}`;
+  document.getElementById("sbRolPill").innerText = `ROL: ${usuarioActual.rol_interfaz}`;
+
+  const rol = usuarioActual.rol_interfaz;
+  const esAdmin = (rol === 'Admin');
+
+  document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
+  document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
+
+  // Configurar distribuidora y agencias permitidas en Pestaña 1
+  const distUser = usuarioActual.distribuidoras;
+  document.getElementById("proyDistDisplay").value = distUser;
+  poblarAgenciasPorDistribuidoraUsuario(distUser);
+
+  cambiarVista('preproyecto');
+}
+
+function poblarAgenciasPorDistribuidoraUsuario(dist) {
+  const sel = document.getElementById("proySelectAgencia");
+  sel.innerHTML = '<option value="">Seleccione Agencia...</option>';
+
+  const mapa = {
+    'Automaya': ['Automaya - Montejo', 'Automaya - Itzáes', 'Automaya - Valladolid'],
+    'Caribe': ['Automotriz Caribe - Cancún', 'Automotriz Caribe - Playa del Carmen'],
+    'Chetumal': ['Chetumal Automotores (Matriz)'],
+    'Millenium': ['Millenium Motors (Mitsubishi Mérida)'],
+    'GrupoCER': [
+      'Automaya - Montejo', 'Automaya - Itzáes', 'Automaya - Valladolid',
+      'Automotriz Caribe - Cancún', 'Automotriz Caribe - Playa del Carmen',
+      'Chetumal Automotores (Matriz)', 'Millenium Motors (Mitsubishi Mérida)',
+      'Oficinas Corporativas Grupo CER'
+    ]
+  };
+
+  const opciones = mapa[dist] || mapa['GrupoCER'];
+  opciones.forEach(ag => {
+    sel.innerHTML += `<option value="${ag}">${ag}</option>`;
+  });
+}
+
+// ==========================================
+// 1. PESTAÑA 1: LANZAR PRE-PROYECTO
+// ==========================================
+function seleccionarTipoSede(tipo) {
+  document.getElementById("proyTipoSede").value = tipo;
+  const esDentro = (tipo === 'Dentro de Agencia');
+
+  document.getElementById("cardSedeDentro").classList.toggle("selected", esDentro);
+  document.getElementById("cardSedeFuera").classList.toggle("selected", !esDentro);
+
+  document.getElementById("boxSedeDentro").classList.toggle("hidden", !esDentro);
+  document.getElementById("boxSedeFuera").classList.toggle("hidden", esDentro);
+}
+
+function agregarFilaRequerimiento() {
+  const cont = document.getElementById("contenedorRequerimientos");
+  const row = document.createElement("div");
+  row.className = "req-row";
+  row.innerHTML = `
+    <input type="text" class="req-concepto" placeholder="Concepto (ej. Carpa, Pauta Meta, Catering, Edecanes...)" style="flex: 2; height: 40px;">
+    <input type="number" class="req-costo" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; height: 40px;" oninput="recalcularInversionTotal()">
+    <button type="button" class="btn-action-icon" style="color: var(--danger); height: 40px; width: 40px;" onclick="this.parentElement.remove(); recalcularInversionTotal();">✕</button>
+  `;
+  cont.appendChild(row);
+}
+
+function recalcularInversionTotal() {
+  let suma = 0;
+  document.querySelectorAll(".req-costo").forEach(inp => {
+    suma += parseFloat(inp.value) || 0;
+  });
+  document.getElementById("lblInversionTotalForm").innerText = `$${suma.toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN`;
+  return suma;
+}
+
+function validarArchivoPeso(input, lblId) {
+  const lbl = document.getElementById(lblId);
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file.size > MAX_FILE_BYTES) {
+      alert(`El archivo "${file.name}" pesa ${(file.size / (1024*1024)).toFixed(2)} MB y supera el límite máximo de 5 MB.`);
+      input.value = "";
+      lbl.innerText = "Archivo rechazado (> 5MB)";
+      lbl.style.color = "var(--danger)";
+      return;
+    }
+    lbl.innerText = `✓ ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+    lbl.style.color = "var(--success)";
+  }
+}
+
+async function subirArchivoProyecto(file) {
+  if (!file) return null;
+  const ext = file.name.split('.').pop();
+  const path = `adjuntos/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+  const { error } = await sb.storage.from('proyectos-archivos').upload(path, file);
+  if (error) throw error;
+  const { data } = sb.storage.from('proyectos-archivos').getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function guardarNuevoPreproyecto() {
+  const fInicio = document.getElementById("proyFechaInicio").value;
+  const fFin = document.getElementById("proyFechaFin").value;
+  if (fFin < fInicio) {
+    alert("La fecha de fin no puede ser anterior a la fecha de inicio.");
+    return;
+  }
+
+  const tipoSede = document.getElementById("proyTipoSede").value;
+  let agenciaOLugar = "";
+  if (tipoSede === 'Dentro de Agencia') {
+    agenciaOLugar = document.getElementById("proySelectAgencia").value;
+    if (!agenciaOLugar) { alert("Selecciona la agencia sede."); return; }
+  } else {
+    agenciaOLugar = document.getElementById("proyLugarExterno").value.trim();
+    if (!agenciaOLugar) { alert("Escribe la ubicación externa del evento."); return; }
+  }
+
+  // Recopilar requerimientos
+  const reqs = [];
+  document.querySelectorAll(".req-row").forEach(row => {
+    const c = row.querySelector(".req-concepto").value.trim();
+    const m = parseFloat(row.querySelector(".req-costo").value) || 0;
+    if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
+  });
+  const inversionTotal = recalcularInversionTotal();
+
+  const btn = document.getElementById("btnGuardarPreproyecto");
+  btn.disabled = true;
+  btn.innerText = "Guardando pre-proyecto...";
+
+  try {
+    const f1 = document.getElementById("fileProy1").files[0];
+    const f2 = document.getElementById("fileProy2").files[0];
+    const url1 = f1 ? await subirArchivoProyecto(f1) : null;
+    const url2 = f2 ? await subirArchivoProyecto(f2) : null;
+
+    const { error } = await sb.from('proyectos_activaciones').insert([{
+      nombre_proyecto: document.getElementById("proyNombre").value.trim(),
+      fecha_inicio: fInicio,
+      fecha_fin: fFin,
+      tipo_sede: tipoSede,
+      distribuidora: usuarioActual.distribuidoras,
+      agencia_o_lugar: agenciaOLugar,
+      objetivo: document.getElementById("proyObjetivo").value.trim(),
+      estrategia: document.getElementById("proyEstrategia").value.trim(),
+      requerimientos: reqs,
+      inversion_total: inversionTotal,
+      archivo_1_url: url1,
+      archivo_1_nombre: f1 ? f1.name : null,
+      archivo_2_url: url2,
+      archivo_2_nombre: f2 ? f2.name : null,
+      creado_por_nombre: usuarioActual.nombre_completo,
+      creado_por_email: usuarioActual.email_corporativo,
+      creado_por_area: usuarioActual.area
+    }]);
+
+    if (error) throw error;
+
+    mostrarToast("Pre-Proyecto Enviado", "Quedó registrado en espera de autorización directiva.");
+    document.getElementById("formPreproyecto").reset();
+    document.getElementById("contenedorRequerimientos").innerHTML = "";
+    agregarFilaRequerimiento();
+    recalcularInversionTotal();
+    aplicarPerfilEnInterfaz();
+    cambiarVista('cartera');
+  } catch (err) {
+    alert("Error al guardar: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "🚀 Enviar Pre-Proyecto para Autorización";
+  }
+}
+
+// ==========================================
+// 2. PESTAÑA 2: CARTERA DE PROYECTOS Y CIERRES
+// ==========================================
+async function cargarCarteraProyectos() {
+  const tb = document.querySelector("#tblProyectos tbody");
+  tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">Cargando proyectos...</td></tr>';
+
+  try {
+    const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    proyectosEnMemoria = data || [];
+    actualizarKpisCartera();
+    filtrarCarteraProyectos();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function actualizarKpisCartera() {
+  let total = proyectosEnMemoria.length;
+  let auth = 0, enVivo = 0, concluidos = 0;
+  let sumaRoi = 0, countCerrados = 0, sumaUtilidad = 0;
+
+  proyectosEnMemoria.forEach(p => {
+    if (p.autorizado) auth++;
+    if (p.estatus_calculado === 'En vivo') enVivo++;
+    if (p.estatus_calculado === 'Concluido') concluidos++;
+    if (p.estatus_calculado === 'Cerrado') {
+      countCerrados++;
+      sumaRoi += parseFloat(p.roi_porcentaje) || 0;
+      sumaUtilidad += parseFloat(p.utilidad_total) || 0;
+    }
+  });
+
+  document.getElementById("kpiProyTotal").innerText = total;
+  document.getElementById("kpiProyAutorizados").innerText = `${auth} autorizados`;
+  document.getElementById("kpiProyEnVivo").innerText = enVivo;
+  document.getElementById("kpiProyConcluidos").innerText = concluidos;
+
+  const roiProm = countCerrados > 0 ? (sumaRoi / countCerrados).toFixed(1) : "0.0";
+  document.getElementById("kpiProyRoiProm").innerText = `${roiProm}%`;
+  document.getElementById("kpiProyUtilidadAcum").innerText = `Utilidad: $${sumaUtilidad.toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
+}
+
+function filtrarCarteraProyectos() {
+  const fDist = document.getElementById("filProyDist").value;
+  const fEst = document.getElementById("filProyEstatus").value;
+  const fTxt = document.getElementById("filProyTexto").value.toLowerCase().trim();
+  const tb = document.querySelector("#tblProyectos tbody");
+  tb.innerHTML = "";
+
+  let lista = proyectosEnMemoria;
+
+  // Si es Operativo de una distribuidora específica, ve los suyos o de su distribuidora; Directivo/Admin ven todos
+  if (usuarioActual.rol_interfaz === 'Operativo' && usuarioActual.distribuidoras !== 'GrupoCER') {
+    lista = lista.filter(p => p.distribuidora === usuarioActual.distribuidoras);
+  }
+
+  if (fDist !== "TODAS") lista = lista.filter(p => p.distribuidora === fDist);
+  if (fEst !== "TODOS") lista = lista.filter(p => p.estatus_calculado === fEst);
+  if (fTxt) {
+    lista = lista.filter(p => 
+      p.nombre_proyecto.toLowerCase().includes(fTxt) ||
+      p.agencia_o_lugar.toLowerCase().includes(fTxt) ||
+      p.creado_por_nombre.toLowerCase().includes(fTxt)
+    );
+  }
+
+  if (lista.length === 0) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">No hay proyectos con estos filtros.</td></tr>';
+    return;
+  }
+
+  const esDirectivoOAdmin = (usuarioActual.rol_interfaz === 'Directivo' || usuarioActual.rol_interfaz === 'Admin');
+
+  lista.forEach(p => {
+    let stClass = "st-sin-empezar";
+    if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
+    if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
+    if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
+
+    const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
+    const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
+
+    const authBadge = p.autorizado 
+      ? `<span class="auth-pill auth-si">✓ Autorizado</span>` 
+      : `<span class="auth-pill auth-no">Pendiente</span>`;
+
+    const roiTxt = p.estatus_calculado === 'Cerrado' 
+      ? `<strong style="color: ${p.roi_porcentaje >= 0 ? 'var(--success)' : 'var(--danger)'};">${p.roi_porcentaje}%</strong>` 
+      : '<span style="color: var(--text-soft);">--</span>';
+
+    // Acciones por fila
+    let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Detalle Completo" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
+    accionesHtml += ` <button type="button" class="btn-action-icon" title="Responsables / Guardia" onclick="abrirModalResponsables('${p.id}')">👥</button>`;
+
+    // Autorizar (solo Directivo / Admin si aún no está autorizado)
+    if (esDirectivoOAdmin && !p.autorizado) {
+      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--success); border-color: #a7f3d0;" title="Autorizar Proyecto y Notificar" onclick="autorizarProyecto('${p.id}')">✅</button>`;
+    }
+
+    // Subir Cierre Seekop (Operativo / Admin / Directivo cuando ya fue autorizado)
+    if (p.autorizado) {
+      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--accent);" title="Subir Cierre Seekop / ROI" onclick="abrirModalCierreSeekop('${p.id}')">📈</button>`;
+    }
+
+    tb.innerHTML += `<tr>
+      <td><strong>${p.nombre_proyecto}</strong><br><span style="font-size:10px; color:var(--text-muted);">Por: ${p.creado_por_nombre}</span></td>
+      <td><strong>${p.distribuidora}</strong><br><span style="font-size:10px; color:var(--text-muted);">${p.agencia_o_lugar}</span></td>
+      <td style="white-space:nowrap;">${fIni} al<br>${fFin}</td>
+      <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
+      <td>${authBadge}</td>
+      <td style="text-align:right;">$${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
+      <td style="text-align:right;">${roiTxt}</td>
+      <td style="text-align:center; white-space:nowrap;">${accionesHtml}</td>
+    </tr>`;
+  });
+}
+
+// 2.1 AUTORIZACIÓN DIRECTIVA + CORREO AUTOMÁTICO
+async function autorizarProyecto(id) {
+  const p = proyectosEnMemoria.find(item => item.id === id);
+  if (!p) return;
+
+  if (!confirm(`¿Autorizas formalmente el proyecto "${p.nombre_proyecto}"?\nSe notificará al solicitante para que proceda a darlo de alta en Claxcar y Seekop.`)) return;
+
+  try {
+    const { error } = await sb.from('proyectos_activaciones').update({
+      autorizado: true,
+      autorizado_por: usuarioActual.nombre_completo,
+      fecha_autorizacion: new Date().toISOString()
+    }).eq('id', id);
+
+    if (error) throw error;
+
+    // Disparar correo automático al creador
+    const asunto = encodeURIComponent(`✅ PROYECTO AUTORIZADO: ${p.nombre_proyecto} (${p.distribuidora})`);
+    const cuerpo = encodeURIComponent(
+      `Hola ${p.creado_por_nombre}:\n\n` +
+      `Te informamos que tu pre-proyecto "${p.nombre_proyecto}" (${p.agencia_o_lugar}) ha sido AUTORIZADO por ${usuarioActual.nombre_completo}.\n\n` +
+      `--- SIGUIENTES PASOS OPERATIVOS ---\n` +
+      `1. Crea la campaña/evento en nuestro nuevo CRM Claxcar.\n` +
+      `2. Da de alta la subcampaña correspondiente en Seekop para capturar los leads del evento.\n` +
+      `3. Al concluir el evento, descarga el reporte de Seekop y súbelo en el Portal de Proyectos para registrar las ventas y calcular el ROI.\n\n` +
+      `Vigencia autorizada: ${p.fecha_inicio} al ${p.fecha_fin}\n` +
+      `Inversión aprobada: $${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN`
+    );
+
+    window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
+
+    mostrarToast("Proyecto Autorizado", "Se preparó el correo de notificación al creador.");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error al autorizar: " + err.message);
+  }
+}
+
+// 2.2 RESPONSABLES / GUARDIA DEL EVENTO
+function abrirModalResponsables(id) {
+  const p = proyectosEnMemoria.find(item => item.id === id);
+  if (!p) return;
+  document.getElementById("respProyectoId").value = id;
+  responsablesTemp = Array.isArray(p.responsables) ? [...p.responsables] : [];
+  renderTablaResponsables();
+  document.getElementById("modalResponsables").classList.add("open");
+}
+
+function agregarResponsableLista() {
+  const nom = document.getElementById("inpRespNombre").value.trim();
+  const dias = document.getElementById("inpRespDias").value.trim();
+  if (!nom || !dias) {
+    alert("Escribe el nombre del responsable y los días que asistirá.");
+    return;
+  }
+  responsablesTemp.push({ nombre: nom, dias: dias });
+  document.getElementById("inpRespNombre").value = "";
+  document.getElementById("inpRespDias").value = "";
+  renderTablaResponsables();
+}
+
+function renderTablaResponsables() {
+  const tb = document.querySelector("#tblResponsablesModal tbody");
+  tb.innerHTML = "";
+  if (responsablesTemp.length === 0) {
+    tb.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Sin responsables asignados aún.</td></tr>';
+    return;
+  }
+  responsablesTemp.forEach((r, idx) => {
+    tb.innerHTML += `<tr>
+      <td><strong>${r.nombre}</strong></td>
+      <td>${r.dias}</td>
+      <td style="text-align:center;"><button type="button" class="btn-action-icon" style="color:var(--danger);" onclick="responsablesTemp.splice(${idx}, 1); renderTablaResponsables();">✕</button></td>
+    </tr>`;
+  });
+}
+
+async function guardarResponsablesBD() {
+  const id = document.getElementById("respProyectoId").value;
+  const btn = document.getElementById("btnGuardarResponsables");
+  btn.disabled = true;
+  try {
+    const { error } = await sb.from('proyectos_activaciones').update({ responsables: responsablesTemp }).eq('id', id);
+    if (error) throw error;
+    mostrarToast("Guardia Actualizada", "Se guardaron los responsables del evento.");
+    cerrarModal("modalResponsables");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 2.3 SUBIR CIERRE SEEKOP + CLASIFICACIÓN + VENTAS Y ROI (PERSISTENTE)
+function clasificarStatusSeekop(statusRaw) {
+  const st = (statusRaw || "").toString().trim().toLowerCase();
+  if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
+  if (st === 'calificacion' || st === 'calificación' || st === 'cita' || st === 'p perfilamiento') return 'Prospecto activo';
+  if (st.includes('crédito') || st.includes('credito') || st.includes('arrendamiento')) return 'Soli de cred';
+  if (st === 'contacto bdc') return 'duda';
+  if (st === 'rechazo' || st === 'descartado') return 'Rechazo';
+  return 'Prospecto activo';
+}
+
+async function abrirModalCierreSeekop(id) {
+  proyectoCierreActual = proyectosEnMemoria.find(item => item.id === id);
+  if (!proyectoCierreActual) return;
+
+  document.getElementById("cierreProyectoId").value = id;
+  document.getElementById("cierreTituloProyecto").innerText = `Cierre: ${proyectoCierreActual.nombre_proyecto}`;
+  document.getElementById("fileSeekopExcel").value = "";
+
+  // Cargar ventas previas guardadas en Supabase si ya había avanzado antes
+  const { data: ventasGuardadas } = await sb
+    .from('proyectos_ventas_detalle')
+    .select('*')
+    .eq('proyecto_id', id)
+    .order('nombre_cliente', { ascending: true });
+
+  if (ventasGuardadas && ventasGuardadas.length > 0) {
+    ventasCierreTemp = ventasGuardadas;
+    const res = proyectoCierreActual.resumen_seekop || {};
+    document.getElementById("skTotalLeads").innerText = res.total || ventasGuardadas.length;
+    document.getElementById("skVentas").innerText = res.venta || ventasGuardadas.length;
+    document.getElementById("skActivos").innerText = res.prospecto_activo || 0;
+    document.getElementById("skSoliCred").innerText = res.soli_cred || 0;
+    document.getElementById("skDuda").innerText = res.duda || 0;
+    document.getElementById("skRechazo").innerText = res.rechazo || 0;
+    document.getElementById("boxResumenSeekop").classList.remove("hidden");
+    renderTablaVentasCierre();
+  } else {
+    ventasCierreTemp = [];
+    document.getElementById("boxResumenSeekop").classList.add("hidden");
+  }
+
+  document.getElementById("modalCierreSeekop").classList.add("open");
+}
+
+function procesarExcelSeekop(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+      if (rows.length === 0) {
+        alert("El archivo Excel está vacío.");
+        return;
+      }
+
+      let conteo = { total: 0, venta: 0, prospecto_activo: 0, soli_cred: 0, duda: 0, rechazo: 0 };
+      const filasVentaDetectadas = [];
+
+      rows.forEach(r => {
+        // Ignorar fila de totales si existe
+        const idProsp = (r['IdProspecto'] || r['ID'] || "").toString().trim();
+        const statusRaw = (r['Status'] || r['Estatus'] || "").toString().trim();
+        if (!idProsp && !statusRaw) return;
+        if (statusRaw.toLowerCase().includes('total')) return;
+
+        conteo.total++;
+        const clasif = clasificarStatusSeekop(statusRaw);
+
+        if (clasif === 'Venta') {
+          conteo.venta++;
+          filasVentaDetectadas.push({
+            proyecto_id: proyectoCierreActual.id,
+            id_prospecto: idProsp || `ROW-${conteo.total}`,
+            nombre_cliente: (r['Nombre'] || r['RazonSocial'] || 'Cliente').toString().trim(),
+            estatus_seekop: statusRaw,
+            ejecutivo: (r['Ejecutivo'] || '').toString().trim(),
+            interesado_en: (r['InteresadoEn'] || r['Modelo'] || '').toString().trim()
+          });
+        } else if (clasif === 'Prospecto activo') conteo.prospecto_activo++;
+        else if (clasif === 'Soli de cred') conteo.soli_cred++;
+        else if (clasif === 'duda') conteo.duda++;
+        else if (clasif === 'Rechazo') conteo.rechazo++;
+      });
+
+      // Guardar resumen en proyectos_activaciones
+      await sb.from('proyectos_activaciones').update({ resumen_seekop: conteo }).eq('id', proyectoCierreActual.id);
+
+      // Upsert filas de venta en proyectos_ventas_detalle sin perder modelos/utilidades ya capturados
+      if (filasVentaDetectadas.length > 0) {
+        await sb.from('proyectos_ventas_detalle').upsert(filasVentaDetectadas, { onConflict: 'proyecto_id,id_prospecto', ignoreDuplicates: true });
+      }
+
+      const { data: ventasActualizadas } = await sb
+        .from('proyectos_ventas_detalle')
+        .select('*')
+        .eq('proyecto_id', proyectoCierreActual.id)
+        .order('nombre_cliente', { ascending: true });
+
+      ventasCierreTemp = ventasActualizadas || [];
+
+      document.getElementById("skTotalLeads").innerText = conteo.total;
+      document.getElementById("skVentas").innerText = conteo.venta;
+      document.getElementById("skActivos").innerText = conteo.prospecto_activo;
+      document.getElementById("skSoliCred").innerText = conteo.soli_cred;
+      document.getElementById("skDuda").innerText = conteo.duda;
+      document.getElementById("skRechazo").innerText = conteo.rechazo;
+      document.getElementById("boxResumenSeekop").classList.remove("hidden");
+
+      renderTablaVentasCierre();
+      mostrarToast("Archivo Clasificado", `Se detectaron ${conteo.total} leads y ${conteo.venta} ventas.`);
+    } catch (err) {
+      alert("Error al leer el Excel de Seekop: " + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderTablaVentasCierre() {
+  const tb = document.querySelector("#tblVentasCierre tbody");
+  tb.innerHTML = "";
+
+  if (ventasCierreTemp.length === 0) {
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No se encontraron registros clasificados como Venta.</td></tr>';
+    recalcularRoiEnVivo();
+    return;
+  }
+
+  ventasCierreTemp.forEach((v, idx) => {
+    const modeloSugerido = v.modelo_cerrado || v.interesado_en || "";
+    tb.innerHTML += `<tr>
+      <td><span class="folio-pill">${v.id_prospecto}</span></td>
+      <td><strong>${v.nombre_cliente}</strong></td>
+      <td>${v.estatus_seekop}</td>
+      <td style="font-size:10px;">${v.ejecutivo || '--'}</td>
+      <td>
+        <input type="text" value="${modeloSugerido}" placeholder="Ej. Attitude GT 2026" style="height: 32px; font-size: 11px;"
+               onchange="actualizarFilaVentaBD('${v.id}', 'modelo_cerrado', this.value, ${idx})">
+      </td>
+      <td>
+        <input type="number" value="${v.utilidad_bruta || 0}" min="0" step="0.01" style="height: 32px; font-size: 11px; text-align: right;"
+               oninput="ventasCierreTemp[${idx}].utilidad_bruta = parseFloat(this.value) || 0; recalcularRoiEnVivo();"
+               onchange="actualizarFilaVentaBD('${v.id}', 'utilidad_bruta', parseFloat(this.value) || 0, ${idx})">
+      </td>
+    </tr>`;
+  });
+
+  recalcularRoiEnVivo();
+}
+
+async function actualizarFilaVentaBD(ventaId, campo, valor, idx) {
+  ventasCierreTemp[idx][campo] = valor;
+  try {
+    await sb.from('proyectos_ventas_detalle').update({ [campo]: valor }).eq('id', ventaId);
+    await recalcularRoiEnVivo(true);
+  } catch (err) {
+    console.error("Error auto-guardando:", err);
+  }
+}
+
+async function recalcularRoiEnVivo(persistirEnProyecto = false) {
+  const inversion = parseFloat(proyectoCierreActual.inversion_total) || 0;
+  let utilidadTotal = 0;
+  ventasCierreTemp.forEach(v => {
+    utilidadTotal += parseFloat(v.utilidad_bruta) || 0;
+  });
+
+  let roi = 0;
+  if (inversion > 0) {
+    roi = ((utilidadTotal - inversion) / inversion) * 100;
+  } else if (utilidadTotal > 0) {
+    roi = 100;
+  }
+
+  document.getElementById("skInversionLbl").innerText = `$${inversion.toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
+  document.getElementById("skUtilidadLbl").innerText = `$${utilidadTotal.toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
+  document.getElementById("skRoiLbl").innerText = `${roi.toFixed(1)}%`;
+
+  if (persistirEnProyecto) {
+    await sb.from('proyectos_activaciones').update({
+      utilidad_total: utilidadTotal,
+      roi_porcentaje: parseFloat(roi.toFixed(2))
+    }).eq('id', proyectoCierreActual.id);
+  }
+}
+
+async function marcarProyectoCerradoDefinitivo() {
+  await recalcularRoiEnVivo(true);
+  try {
+    const { error } = await sb.from('proyectos_activaciones').update({
+      cerrado_crm: true,
+      fecha_cierre_crm: new Date().toISOString()
+    }).eq('id', proyectoCierreActual.id);
+
+    if (error) throw error;
+    mostrarToast("Proyecto Cerrado", "El proyecto cambió a estatus Cerrado con su ROI final.");
+    cerrarModal("modalCierreSeekop");
+    cargarCarteraProyectos();
+  } catch (err) {
+    alert("Error al cerrar proyecto: " + err.message);
+  }
+}
+
+// 2.4 VISOR DETALLE COMPLETO (EL OJO)
+function abrirModalDetalleProyecto(id) {
+  const p = proyectosEnMemoria.find(item => item.id === id);
+  if (!p) return;
+
+  document.getElementById("detNombreProyecto").innerText = p.nombre_proyecto;
+  document.getElementById("detSubtitulo").innerText = `${p.distribuidora} | ${p.agencia_o_lugar}`;
+
+  let stClass = "st-sin-empezar";
+  if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
+  if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
+  if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
+
+  const stEl = document.getElementById("detBadgeEstatus");
+  stEl.innerText = p.estatus_calculado;
+  stEl.className = `status-badge ${stClass}`;
+
+  const authEl = document.getElementById("detBadgeAuth");
+  authEl.innerText = p.autorizado ? `✓ Autorizado por ${p.autorizado_por}` : 'Pendiente de Autorización';
+  authEl.className = `auth-pill ${p.autorizado ? 'auth-si' : 'auth-no'}`;
+
+  document.getElementById("detBadgeSede").innerText = p.tipo_sede;
+  document.getElementById("detCreador").innerText = `${p.creado_por_nombre} (${p.creado_por_area || ''})`;
+  document.getElementById("detFechas").innerText = `${p.fecha_inicio} al ${p.fecha_fin}`;
+  document.getElementById("detObjetivo").innerText = p.objetivo;
+  document.getElementById("detEstrategia").innerText = p.estrategia;
+
+  // Tabla de requerimientos
+  const tbReq = document.querySelector("#tblDetRequerimientos tbody");
+  tbReq.innerHTML = "";
+  const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
+  reqs.forEach(r => {
+    tbReq.innerHTML += `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString("es-MX", {minimumFractionDigits:2})}</td></tr>`;
+  });
+  tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})} MXN</strong></td></tr>`;
+
+  // Archivos adjuntos
+  const boxArch = document.getElementById("detBoxArchivos");
+  let links = [];
+  if (p.archivo_1_url) links.push(`<a href="${p.archivo_1_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_1_nombre || 'Archivo 1'}</a>`);
+  if (p.archivo_2_url) links.push(`<a href="${p.archivo_2_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_2_nombre || 'Archivo 2'}</a>`);
+  boxArch.innerHTML = links.length > 0 ? `<strong>Material Adjunto:</strong> ${links.join("  |  ")}` : '';
+
+  // Resultados Seekop si existen
+  const boxRes = document.getElementById("detBoxResultados");
+  if (p.estatus_calculado === 'Cerrado' || (p.resumen_seekop && p.resumen_seekop.total)) {
+    boxRes.classList.remove("hidden");
+    const res = p.resumen_seekop || {};
+    document.getElementById("detResLeads").innerText = res.total || 0;
+    document.getElementById("detResVentas").innerText = res.venta || 0;
+    document.getElementById("detResUtilidad").innerText = `$${(parseFloat(p.utilidad_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})}`;
+    document.getElementById("detResRoi").innerText = `${p.roi_porcentaje || 0}%`;
+  } else {
+    boxRes.classList.add("hidden");
+  }
+
+  document.getElementById("modalDetalleProyecto").classList.add("open");
+}
+
+// ==========================================
+// 3. PADRÓN DE ACCESOS (ALTA, EDICIÓN Y BAJA)
+// ==========================================
+async function cargarPadronUsuarios() {
+  if (!usuarioActual || usuarioActual.rol_interfaz !== 'Admin') return;
+
+  const tb = document.querySelector("#tblUsuariosPadron tbody");
+  tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">Cargando padrón...</td></tr>';
+
+  try {
+    const { data, error } = await sb.from('usuarios_proyectos').select('*').order('nombre_completo', { ascending: true });
+    if (error) throw error;
+    usuariosEnMemoria = data || [];
+    filtrarTablaUsuarios();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function filtrarTablaUsuarios() {
+  const fDist = document.getElementById("filUsrDist").value;
+  const fTxt = document.getElementById("filUsrTexto").value.toLowerCase().trim();
+  const tb = document.querySelector("#tblUsuariosPadron tbody");
+  tb.innerHTML = "";
+
+  let lista = usuariosEnMemoria;
+  if (fDist !== "TODAS") lista = lista.filter(u => u.distribuidoras === fDist);
+  if (fTxt) {
+    lista = lista.filter(u => 
+      u.nombre_completo.toLowerCase().includes(fTxt) || 
+      u.email_corporativo.toLowerCase().includes(fTxt)
+    );
+  }
+
+  if (lista.length === 0) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">No hay usuarios que coincidan.</td></tr>';
+    return;
+  }
+
+  lista.forEach(u => {
+    tb.innerHTML += `<tr>
+      <td><strong>${u.nombre_completo}</strong></td>
+      <td>${u.email_corporativo}</td>
+      <td>${u.telefono || '<span style="color:var(--text-soft);">--</span>'}</td>
+      <td>${u.area}</td>
+      <td><strong>${u.distribuidoras}</strong></td>
+      <td><span class="folio-pill">${u.rol_interfaz}</span></td>
+      <td style="text-align:center; white-space:nowrap;">
+        <button type="button" class="btn-action-icon" title="Editar Acceso" onclick="abrirModalEditarUsuario('${u.id}')">✏️</button>
+        <button type="button" class="btn-action-icon" style="color:var(--danger);" title="Eliminar Acceso" onclick="eliminarUsuarioPadron('${u.id}', '${u.nombre_completo}')">🗑️</button>
+      </td>
+    </tr>`;
+  });
+}
+
+function abrirModalNuevoUsuario() {
+  document.getElementById("formUsuarioPadron").reset();
+  document.getElementById("usrEditId").value = "";
+  document.getElementById("modalUsuarioTitulo").innerText = "Registrar Nuevo Acceso";
+  document.getElementById("modalUsuarioPadron").classList.add("open");
+}
+
+function abrirModalEditarUsuario(id) {
+  const u = usuariosEnMemoria.find(item => item.id === id);
+  if (!u) return;
+
+  document.getElementById("usrEditId").value = u.id;
+  document.getElementById("modalUsuarioTitulo").innerText = "Editar Acceso Existente";
+  document.getElementById("usrNombre").value = u.nombre_completo;
+  document.getElementById("usrEmail").value = u.email_corporativo;
+  document.getElementById("usrTelefono").value = u.telefono || "";
+  document.getElementById("usrArea").value = u.area;
+  document.getElementById("usrDist").value = u.distribuidoras;
+  document.getElementById("usrRol").value = u.rol_interfaz;
+
+  document.getElementById("modalUsuarioPadron").classList.add("open");
+}
+
+async function guardarUsuarioPadron() {
+  const btn = document.getElementById("btnGuardarUsuario");
+  const editId = document.getElementById("usrEditId").value;
+
+  const payload = {
+    nombre_completo: document.getElementById("usrNombre").value.trim(),
+    email_corporativo: document.getElementById("usrEmail").value.trim().toLowerCase(),
+    telefono: document.getElementById("usrTelefono").value.trim() || null,
+    area: document.getElementById("usrArea").value,
+    distribuidoras: document.getElementById("usrDist").value,
+    rol_interfaz: document.getElementById("usrRol").value
+  };
+
+  btn.disabled = true;
+  btn.innerText = "Guardando...";
+
+  try {
+    if (editId) {
+      const { error } = await sb.from('usuarios_proyectos').update(payload).eq('id', editId);
+      if (error) throw error;
+      if (usuarioActual && usuarioActual.id === editId) {
+        usuarioActual = { ...usuarioActual, ...payload };
+        localStorage.setItem("grupocer_proyectos_user", JSON.stringify(usuarioActual));
+        aplicarPerfilEnInterfaz();
+      }
+      mostrarToast("Acceso Actualizado", `Se guardaron los cambios de ${payload.nombre_completo}.`);
+    } else {
+      const { error } = await sb.from('usuarios_proyectos').insert([payload]);
+      if (error) throw error;
+      mostrarToast("Acceso Creado", "El usuario ya puede ingresar con su correo.");
+    }
+
+    cerrarModal("modalUsuarioPadron");
+    cargarPadronUsuarios();
+  } catch (err) {
+    alert("Error al guardar usuario: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "💾 Guardar Acceso";
+  }
+}
+
+async function eliminarUsuarioPadron(id, nombre) {
+  if (!confirm(`¿Revocar definitivamente el acceso de ${nombre}?`)) return;
+  try {
+    const { error } = await sb.from('usuarios_proyectos').delete().eq('id', id);
+    if (error) throw error;
+    mostrarToast("Acceso Eliminado", `Se removió a ${nombre} del padrón.`);
+    cargarPadronUsuarios();
+  } catch (err) {
+    alert("Error al eliminar: " + err.message);
+  }
+}
+</script>
+</body>
+</html>
