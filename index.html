@@ -6,6 +6,7 @@
   <title>Gestión de Proyectos & Activaciones | Grupo CER</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -186,13 +187,19 @@
     }
     .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11, 30, 66, 0.35); filter: brightness(1.05); }
 
-    /* ESTATUS Y BADGES */
+    /* ESTATUS Y SEMAFORIZACIÓN ROI */
     .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
     .st-sin-empezar { background: #fef3c7; color: #b45309; }
     .st-en-vivo     { background: #dcfce7; color: #15803d; animation: pulse 1.8s infinite; }
     .st-concluido   { background: #e0e7ff; color: #4338ca; }
     .st-cerrado     { background: #0f172a; color: #ffffff; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    .roi-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    }
+    .roi-pos { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .roi-neg { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
     .auth-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 6px; display: inline-block; }
     .auth-si  { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
@@ -203,6 +210,13 @@
       display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
       background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
     }
+
+    /* CONTENEDOR GRÁFICA DASHBOARD */
+    .chart-wrapper {
+      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; box-shadow: var(--shadow-sm);
+    }
+    .chart-canvas-box { position: relative; height: 320px; width: 100%; }
 
     /* CHIPS DE CALENDARIO EN MODAL RESPONSABLES */
     .cal-dias-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -285,10 +299,12 @@
     let proyectosEnMemoria = [];
     let usuariosEnMemoria = [];
     let filtroMisProyectosActivo = false;
+    let chartRoiInstance = null;
 
     function cambiarVista(vista) {
       document.getElementById("viewPreproyecto").classList.toggle("hidden", vista !== 'preproyecto');
       document.getElementById("viewCartera").classList.toggle("hidden", vista !== 'cartera');
+      document.getElementById("viewDashboard").classList.toggle("hidden", vista !== 'dashboard');
       document.getElementById("viewAccesos").classList.toggle("hidden", vista !== 'accesos');
 
       document.querySelectorAll(".nav-btn").forEach(b => {
@@ -297,6 +313,7 @@
       });
 
       if (vista === 'cartera') cargarCarteraProyectos();
+      if (vista === 'dashboard') cargarDashboardRoi();
       if (vista === 'accesos') cargarPadronUsuarios();
     }
   </script>
@@ -323,7 +340,7 @@
   </div>
 </div>
 
-<!-- MODAL 1: DICTAMEN DIRECTIVO (AUTORIZAR O RECHAZAR CON COMENTARIO) -->
+<!-- MODAL 1: DICTAMEN DIRECTIVO -->
 <div class="modal-overlay" id="modalRevisionDirectiva">
   <div class="modal-box" style="max-width: 480px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -535,7 +552,6 @@
         </div>
       </div>
 
-      <!-- BARRA DE CUADRÍCULA Y ROI (LIMPIA SIN PLANTILLA) -->
       <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Cuadrícula Editable de Ventas (Modo Lista)</span>
@@ -700,6 +716,7 @@
           <label class="form-label">Rol Interfaz *</label>
           <select id="usrRol" required>
             <option value="Operativo">Operativo</option>
+            <option value="Gerencias">Gerencias</option>
             <option value="Directivo">Directivo</option>
             <option value="Admin">Admin</option>
           </select>
@@ -716,7 +733,7 @@
   </div>
 </div>
 
-<!-- SIDEBAR IZQUIERDA -->
+<!-- SIDEBAR IZQUIERDA (ORDEN DE PESTAÑAS ACTUALIZADO) -->
 <aside class="app-sidebar">
   <div class="sidebar-brand">
     <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
@@ -736,8 +753,13 @@
     <button type="button" class="nav-btn" data-view="cartera" onclick="cambiarVista('cartera')">
       <span>📊</span> Cartera y Cierres
     </button>
+    <!-- 3RA PESTAÑA: DASHBOARD ROI (DIRECTIVO, GERENCIAS Y ADMIN) -->
+    <button type="button" class="nav-btn hidden" id="btnNavDashboard" data-view="dashboard" onclick="cambiarVista('dashboard')">
+      <span>📈</span> Dashboard ROI
+    </button>
 
     <div class="nav-label" id="lblNavAdmin" style="margin-top: 8px;">Administración</div>
+    <!-- 4TA PESTAÑA: PADRÓN DE ACCESOS (SOLO ADMIN) -->
     <button type="button" class="nav-btn hidden" id="btnNavAccesos" data-view="accesos" onclick="cambiarVista('accesos')">
       <span>🔐</span> Padrón de Accesos
     </button>
@@ -962,14 +984,77 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- PESTAÑA 3: PADRÓN DE ACCESOS (SOLO ADMIN)  -->
+  <!-- PESTAÑA 3: DASHBOARD ROI (13 MESES)        -->
+  <!-- ========================================== -->
+  <div id="viewDashboard" class="view-section hidden">
+    <div class="glass-canvas">
+      <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h1>Dashboard Histórico de ROI (Últimos 13 Meses)</h1>
+          <p id="subtituloDashboardRoi">Evolución mensual de retorno de inversión de proyectos cerrados.</p>
+        </div>
+        <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarDashboardRoi()">
+          🔄 Actualizar Gráfica
+        </button>
+      </div>
+
+      <!-- GRÁFICA LÍNEA DE TIEMPO 13 MESES -->
+      <div class="chart-wrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+          <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Tendencia Mensual de ROI Promedio (%)</span>
+          <div style="display: flex; gap: 12px; font-size: 11px; font-weight: 700;">
+            <span style="color: var(--success);">🟢 ROI Positivo (≥ 0%)</span>
+            <span style="color: var(--danger);">🔴 ROI Negativo (< 0%)</span>
+          </div>
+        </div>
+        <div class="chart-canvas-box">
+          <canvas id="canvasRoiTimeline"></canvas>
+        </div>
+      </div>
+
+      <!-- FILTRO POR MES Y DESGLOSE DE ACTIVACIONES DEL MES -->
+      <div class="section-card" style="padding-top: 18px; margin-top: 10px;">
+        <div class="section-header" style="justify-content: space-between; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="section-num">📅</div>
+            <div class="section-title">Detalle de Activaciones por Mes</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label class="form-label" style="margin: 0;">Seleccionar Mes:</label>
+            <select id="filDashMes" style="width: 220px; height: 36px; font-size: 11px;" onchange="filtrarTablaDashboardMes()"></select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="modern-table" id="tblDashboardMes">
+            <thead>
+              <tr>
+                <th>Proyecto</th>
+                <th>Distribuidora / Sede</th>
+                <th>Fechas del Evento</th>
+                <th>Estatus</th>
+                <th style="text-align: right;">Inversión</th>
+                <th style="text-align: right;">Utilidad</th>
+                <th style="text-align: right;">ROI</th>
+                <th style="width: 45px; text-align: center;">Ver</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PESTAÑA 4: PADRÓN DE ACCESOS (SOLO ADMIN)  -->
   <!-- ========================================== -->
   <div id="viewAccesos" class="view-section hidden">
     <div class="glass-canvas">
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Padrón de Usuarios y Accesos</h1>
-          <p>Administración de permisos por distribuidora y rol (Operativo, Directivo, Admin).</p>
+          <p>Administración de permisos por distribuidora y rol (Operativo, Gerencias, Directivo, Admin).</p>
         </div>
         <button type="button" class="btn-submit" style="width: auto; height: 38px; padding: 0 16px; font-size: 12px; margin: 0;" onclick="abrirModalNuevoUsuario()">
           ➕ Agregar Usuario
@@ -1035,8 +1120,14 @@ function cerrarModal(id) {
   document.getElementById(id).classList.remove("open");
 }
 
+function renderBadgeRoi(roiValor) {
+  const val = parseFloat(roiValor) || 0;
+  const clase = val >= 0 ? "roi-pos" : "roi-neg";
+  return `<span class="roi-pill ${clase}">${val.toFixed(1)}%</span>`;
+}
+
 // ==========================================
-// 0. SESIÓN Y PERMISOS POR DISTRIBUIDORA
+// 0. SESIÓN Y PERMISOS POR ROL
 // ==========================================
 function verificarSesion() {
   const guardado = localStorage.getItem("grupocer_proyectos_user");
@@ -1103,7 +1194,12 @@ function aplicarPerfilEnInterfaz() {
   const distUser = usuarioActual.distribuidoras;
   const esAdmin = (rol === 'Admin');
   const esCorporativo = (distUser === 'GrupoCER' || esAdmin);
+  const puedeVerDashboard = (rol === 'Directivo' || rol === 'Gerencias' || esAdmin);
 
+  // Pestaña 3 (Dashboard ROI) visible para Directivo, Gerencias y Admin
+  document.getElementById("btnNavDashboard").classList.toggle("hidden", !puedeVerDashboard);
+
+  // Pestaña 4 (Padrón de Accesos) exclusiva para Admin
   document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
 
@@ -1321,7 +1417,9 @@ function actualizarKpisCartera() {
   document.getElementById("kpiProyConcluidos").innerText = concluidos;
 
   const roiProm = countCerrados > 0 ? (sumaRoi / countCerrados).toFixed(1) : "0.0";
-  document.getElementById("kpiProyRoiProm").innerText = `${roiProm}%`;
+  const elRoiKpi = document.getElementById("kpiProyRoiProm");
+  elRoiKpi.innerText = `${roiProm}%`;
+  elRoiKpi.style.color = parseFloat(roiProm) >= 0 ? "var(--success)" : "var(--danger)";
   document.getElementById("kpiProyUtilidadAcum").innerText = `Utilidad: $${sumaUtilidad.toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
 }
 
@@ -1385,8 +1483,9 @@ function filtrarCarteraProyectos() {
     if (p.autorizado) authBadge = `<span class="auth-pill auth-si">✓ Autorizado</span>`;
     else if (p.rechazado) authBadge = `<span class="auth-pill auth-rec">🚫 Rechazado</span>`;
 
+    // Semaforización en verde o rojo para ROI
     const roiTxt = p.estatus_calculado === 'Cerrado' 
-      ? `<strong style="color: ${p.roi_porcentaje >= 0 ? 'var(--success)' : 'var(--danger)'};">${p.roi_porcentaje}%</strong>` 
+      ? renderBadgeRoi(p.roi_porcentaje)
       : '<span style="color: var(--text-soft);">--</span>';
 
     const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
@@ -1740,7 +1839,7 @@ async function guardarResponsablesBD() {
   }
 }
 
-// 2.5 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS + PEGADO MASIVO
+// 2.5 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS
 function clasificarStatusSeekop(statusRaw) {
   const st = (statusRaw || "").toString().trim().toLowerCase();
   if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
@@ -1802,7 +1901,6 @@ function procesarExcelSeekop(input) {
         return;
       }
 
-      // Consultar registros existentes para preservar utilidades o ediciones manuales previas
       const { data: prevVentas } = await sb
         .from('proyectos_ventas_detalle')
         .select('*')
@@ -2121,7 +2219,7 @@ function abrirModalDetalleProyecto(id) {
     document.getElementById("detResLeads").innerText = res.total || 0;
     document.getElementById("detResVentas").innerText = res.venta || 0;
     document.getElementById("detResUtilidad").innerText = `$${(parseFloat(p.utilidad_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})}`;
-    document.getElementById("detResRoi").innerText = `${p.roi_porcentaje || 0}%`;
+    document.getElementById("detResRoi").innerHTML = renderBadgeRoi(p.roi_porcentaje || 0);
   } else {
     boxRes.classList.add("hidden");
   }
@@ -2143,7 +2241,214 @@ function abrirModalDetalleProyecto(id) {
 }
 
 // ==========================================
-// 3. PADRÓN DE ACCESOS (ALTA, EDICIÓN Y BAJA)
+// 3. PESTAÑA 3: DASHBOARD ROI (13 MESES)
+// ==========================================
+function obtenerUltimos13Meses() {
+  const meses = [];
+  const hoy = new Date();
+  const nombresMes = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const nombresLargos = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  for (let i = 12; i >= 0; i--) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const clave = `${yyyy}-${mm}`; // Ej. "2026-11"
+    meses.push({
+      clave: clave,
+      etiquetaCorta: `${nombresMes[d.getMonth()]} ${String(yyyy).slice(-2)}`,
+      etiquetaLarga: `${nombresLargos[d.getMonth()]} ${yyyy}`
+    });
+  }
+  return meses;
+}
+
+async function cargarDashboardRoi() {
+  try {
+    const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('fecha_inicio', { ascending: false });
+    if (error) throw error;
+
+    const todos = data || [];
+    const distUser = usuarioActual.distribuidoras;
+    const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+
+    proyectosEnMemoria = esCorporativo ? todos : todos.filter(p => p.distribuidora === distUser);
+    document.getElementById("subtituloDashboardRoi").innerText = esCorporativo 
+      ? "Consolidado Corporativo: Evolución mensual de ROI en todas las distribuidoras." 
+      : `Indicadores de Distribuidora: Evolución mensual de ROI en ${distUser}.`;
+
+    const lista13Meses = obtenerUltimos13Meses();
+    const labels = [];
+    const dataRoiProm = [];
+    const conteoProyectos = [];
+    const pointColors = [];
+
+    const selMes = document.getElementById("filDashMes");
+    const valorPrevio = selMes.value;
+    selMes.innerHTML = "";
+
+    lista13Meses.forEach(m => {
+      // Filtrar proyectos cerrados cuya fecha_inicio corresponda al mes YYYY-MM
+      const cerradosMes = proyectosEnMemoria.filter(p => 
+        p.estatus_calculado === 'Cerrado' && p.fecha_inicio && p.fecha_inicio.startsWith(m.clave)
+      );
+      const todosMes = proyectosEnMemoria.filter(p => 
+        p.fecha_inicio && p.fecha_inicio.startsWith(m.clave)
+      );
+
+      let avg = null;
+      if (cerradosMes.length > 0) {
+        const suma = cerradosMes.reduce((acc, item) => acc + (parseFloat(item.roi_porcentaje) || 0), 0);
+        avg = parseFloat((suma / cerradosMes.length).toFixed(2));
+      }
+
+      labels.push(m.etiquetaCorta);
+      dataRoiProm.push(avg);
+      conteoProyectos.push(cerradosMes.length);
+      pointColors.push(avg === null ? '#94a3b8' : (avg >= 0 ? '#059669' : '#dc2626'));
+
+      const opt = document.createElement("option");
+      opt.value = m.clave;
+      opt.text = `${m.etiquetaLarga} (${todosMes.length} activaciones)`;
+      selMes.appendChild(opt);
+    });
+
+    // Seleccionar el mes actual por defecto (último de la lista) si no había selección previa
+    if (valorPrevio && lista13Meses.some(m => m.clave === valorPrevio)) {
+      selMes.value = valorPrevio;
+    } else {
+      selMes.value = lista13Meses[lista13Meses.length - 1].clave;
+    }
+
+    renderizarGraficaRoi(labels, dataRoiProm, conteoProyectos, pointColors);
+    filtrarTablaDashboardMes();
+  } catch (err) {
+    console.error("Error cargando dashboard:", err);
+  }
+}
+
+function renderizarGraficaRoi(labels, dataRoi, conteos, pointColors) {
+  const ctx = document.getElementById("canvasRoiTimeline").getContext("2d");
+  if (chartRoiInstance) {
+    chartRoiInstance.destroy();
+  }
+
+  chartRoiInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'ROI Promedio (%)',
+        data: dataRoi,
+        borderColor: '#0b1e42',
+        backgroundColor: 'rgba(37, 99, 235, 0.08)',
+        borderWidth: 2.5,
+        tension: 0.3,
+        spanGaps: true,
+        fill: true,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        pointBackgroundColor: pointColors,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 12 },
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              const idx = context.dataIndex;
+              const val = context.parsed.y;
+              const cant = conteos[idx];
+              if (val === null || cant === 0) {
+                return ' Sin proyectos cerrados en este mes';
+              }
+              return [
+                ` ROI Promedio: ${val.toFixed(1)}%`,
+                ` Proyectos cerrados: ${cant} activación(es)`
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          grid: {
+            color: function(ctx) {
+              return ctx.tick.value === 0 ? '#64748b' : 'rgba(226, 232, 240, 0.7)';
+            },
+            lineWidth: function(ctx) {
+              return ctx.tick.value === 0 ? 1.5 : 1;
+            }
+          },
+          ticks: {
+            callback: value => value + '%',
+            font: { size: 11, weight: '600' }
+          }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11, weight: '700' } }
+        }
+      }
+    }
+  });
+}
+
+function filtrarTablaDashboardMes() {
+  const mesClave = document.getElementById("filDashMes").value;
+  const tb = document.querySelector("#tblDashboardMes tbody");
+  tb.innerHTML = "";
+
+  const listaMes = proyectosEnMemoria.filter(p => p.fecha_inicio && p.fecha_inicio.startsWith(mesClave));
+
+  if (listaMes.length === 0) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">No se realizaron activaciones en el mes seleccionado.</td></tr>';
+    return;
+  }
+
+  listaMes.forEach(p => {
+    let stClass = "st-sin-empezar";
+    if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
+    if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
+    if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
+
+    const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
+    const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
+
+    const roiHtml = p.estatus_calculado === 'Cerrado' 
+      ? renderBadgeRoi(p.roi_porcentaje) 
+      : '<span style="color: var(--text-soft); font-size:10px;">Sin cierre</span>';
+
+    tb.innerHTML += `<tr>
+      <td><strong>${p.nombre_proyecto}</strong><br><span style="font-size:10px; color:var(--text-muted);">Por: ${p.creado_por_nombre}</span></td>
+      <td><strong>${p.distribuidora}</strong><br><span style="font-size:10px; color:var(--text-muted);">${p.agencia_o_lugar}</span></td>
+      <td style="white-space:nowrap;">${fIni} al ${fFin}</td>
+      <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
+      <td style="text-align:right;">$${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
+      <td style="text-align:right;">$${(parseFloat(p.utilidad_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
+      <td style="text-align:right;">${roiHtml}</td>
+      <td style="text-align:center;">
+        <button type="button" class="btn-action-icon" title="Ver Ficha Completa" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>
+      </td>
+    </tr>`;
+  });
+}
+
+// ==========================================
+// 4. PADRÓN DE ACCESOS (4TA PESTAÑA - ADMIN)
 // ==========================================
 async function cargarPadronUsuarios() {
   if (!usuarioActual || usuarioActual.rol_interfaz !== 'Admin') return;
