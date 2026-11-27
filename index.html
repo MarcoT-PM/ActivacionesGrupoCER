@@ -535,14 +535,11 @@
         </div>
       </div>
 
-      <!-- BARRA DE HERRAMIENTAS DE CUADRÍCULA Y ROI -->
+      <!-- BARRA DE CUADRÍCULA Y ROI (LIMPIA SIN PLANTILLA) -->
       <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Cuadrícula Editable de Ventas (Modo Lista)</span>
-          <p style="font-size: 10px; color: var(--text-muted);">💡 <strong>Tip tipo Excel:</strong> Copia columnas desde Excel y pégalas (<code>Ctrl+V</code>) directo sobre cualquier celda editable.</p>
-          <button type="button" class="btn-add-line" style="margin-top: 6px; padding: 5px 10px; font-size: 10px;" onclick="descargarPlantillaUtilidades()">
-            📥 Descargar Plantilla Excel para Llenar Utilidades
-          </button>
+          <p style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">💡 <strong>Modo Cuadrícula:</strong> Edita directamente o pega columnas (<code>Ctrl+V</code>) desde Excel sobre cualquier celda.</p>
         </div>
         <div style="text-align: right; font-size: 11px;">
           Inversión: <strong id="skInversionLbl">$0.00</strong> | Utilidad: <strong id="skUtilidadLbl" style="color: var(--success);">$0.00</strong><br>
@@ -558,7 +555,7 @@
               <th>Status</th>
               <th>Ejecutivo</th>
               <th style="width: 140px;">Modelo *</th>
-              <th style="width: 155px;">Versión *</th>
+              <th style="width: 175px;">Versión *</th>
               <th style="width: 75px;">Año *</th>
               <th style="width: 125px;">Utilidad (MXN) *</th>
             </tr>
@@ -1427,7 +1424,7 @@ function filtrarCarteraProyectos() {
   });
 }
 
-// 2.1 DICTAMEN DIRECTIVO DENTRO DE LA PLATAFORMA (SIN CORREOS EXTERNOS)
+// 2.1 DICTAMEN DIRECTIVO DENTRO DE LA PLATAFORMA
 function abrirModalRevisionDirectiva(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -1805,6 +1802,17 @@ function procesarExcelSeekop(input) {
         return;
       }
 
+      // Consultar registros existentes para preservar utilidades o ediciones manuales previas
+      const { data: prevVentas } = await sb
+        .from('proyectos_ventas_detalle')
+        .select('*')
+        .eq('proyecto_id', proyectoCierreActual.id);
+
+      const mapaPrevios = {};
+      (prevVentas || []).forEach(pv => {
+        mapaPrevios[pv.id_prospecto] = pv;
+      });
+
       let conteo = { total: 0, venta: 0, prospecto_activo: 0, soli_cred: 0, sin_clasificar: 0, rechazo: 0 };
       const filasVentaDetectadas = [];
 
@@ -1819,16 +1827,24 @@ function procesarExcelSeekop(input) {
 
         if (clasif === 'Venta') {
           conteo.venta++;
+          const keyId = idProsp || `ROW-${conteo.total}`;
+          const previo = mapaPrevios[keyId] || {};
+
+          const excelModelo = (r['InteresadoEn'] || '').toString().trim();
+          const excelVersion = (r['Version'] || '').toString().trim();
+          const excelAnio = (r['Modelo'] || '').toString().trim();
+
           filasVentaDetectadas.push({
             proyecto_id: proyectoCierreActual.id,
-            id_prospecto: idProsp || `ROW-${conteo.total}`,
+            id_prospecto: keyId,
             nombre_cliente: (r['Nombre'] || r['RazonSocial'] || 'Cliente').toString().trim(),
             estatus_seekop: statusRaw,
             ejecutivo: (r['Ejecutivo'] || '').toString().trim(),
-            interesado_en: (r['InteresadoEn'] || '').toString().trim(),
-            modelo_cerrado: (r['InteresadoEn'] || '').toString().trim(),
-            version_cerrada: (r['Version'] || '').toString().trim(),
-            anio_cerrado: (r['Modelo'] || '').toString().trim()
+            interesado_en: excelModelo,
+            modelo_cerrado: previo.modelo_cerrado || excelModelo,
+            version_cerrada: previo.version_cerrada || excelVersion,
+            anio_cerrado: previo.anio_cerrado || excelAnio,
+            utilidad_bruta: previo.utilidad_bruta || 0
           });
         } else if (clasif === 'Prospecto activo') conteo.prospecto_activo++;
         else if (clasif === 'Soli de cred') conteo.soli_cred++;
@@ -1842,7 +1858,7 @@ function procesarExcelSeekop(input) {
       if (idxMem !== -1) proyectosEnMemoria[idxMem].resumen_seekop = conteo;
 
       if (filasVentaDetectadas.length > 0) {
-        await sb.from('proyectos_ventas_detalle').upsert(filasVentaDetectadas, { onConflict: 'proyecto_id,id_prospecto', ignoreDuplicates: true });
+        await sb.from('proyectos_ventas_detalle').upsert(filasVentaDetectadas, { onConflict: 'proyecto_id,id_prospecto', ignoreDuplicates: false });
       }
 
       const { data: ventasActualizadas } = await sb
@@ -1862,7 +1878,7 @@ function procesarExcelSeekop(input) {
       document.getElementById("boxResumenSeekop").classList.remove("hidden");
 
       renderTablaVentasCierre();
-      mostrarToast("Archivo Clasificado", `Se detectaron ${conteo.total} leads y ${conteo.venta} ventas.`);
+      mostrarToast("Archivo Clasificado", `Se detectaron ${conteo.total} leads y ${conteo.venta} ventas con modelo, versión y año.`);
     } catch (err) {
       alert("Error al leer el Excel de Seekop: " + err.message);
     }
@@ -1964,21 +1980,6 @@ async function manejarPegadoCuadricula(event, startRow, startCol) {
     await recalcularRoiEnVivo(true);
     mostrarToast("Pegado Masivo Exitoso", `Se actualizaron ${filasActualizadas} fila(s) desde el portapapeles.`);
   }
-}
-
-function descargarPlantillaUtilidades() {
-  if (ventasCierreTemp.length === 0) return;
-  let csv = "Cliente,Ejecutivo,Modelo,Version,Anio,Utilidad_MXN\n";
-  ventasCierreTemp.forEach(v => {
-    csv += `"${v.nombre_cliente}","${v.ejecutivo || ''}","${v.modelo_cerrado || v.interesado_en || ''}","${v.version_cerrada || ''}","${v.anio_cerrado || ''}","${v.utilidad_bruta || 0}"\n`;
-  });
-  const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Plantilla_Utilidades_${proyectoCierreActual.nombre_proyecto.replace(/\s+/g, '_')}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 async function actualizarFilaVentaBD(ventaId, campo, valor, idx) {
