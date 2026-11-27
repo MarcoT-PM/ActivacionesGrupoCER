@@ -116,7 +116,7 @@
     .header-branding p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
     /* KPIS */
-    .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .kpi-card {
       background: var(--surface-card); border-radius: var(--radius-md); padding: 16px 18px;
       border: 1px solid var(--border-glass); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px;
@@ -214,11 +214,22 @@
     .dia-chip:hover { border-color: var(--accent); color: var(--primary); }
     .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
-    /* TABLAS */
-    .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.75); }
+    /* TABLAS Y MODO CUADRÍCULA MICROSOFT LISTS */
+    .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.85); }
     .modern-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .modern-table th { background: rgba(248, 250, 252, 0.95); color: var(--primary); font-weight: 800; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
-    .modern-table td { padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; background: rgba(255, 255, 255, 0.75); }
+    .modern-table th { background: rgba(248, 250, 252, 0.98); color: var(--primary); font-weight: 800; padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    .modern-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; background: #ffffff; }
+
+    .grid-table th { border-right: 1px solid var(--border-subtle); }
+    .grid-table td { padding: 0 !important; border-right: 1px solid var(--border-subtle); }
+    .grid-table td.readonly-cell { padding: 7px 10px !important; background: #f8fafc; color: var(--text-main); }
+    .grid-input {
+      width: 100% !important; height: 36px !important; border: 2px solid transparent !important;
+      border-radius: 0 !important; padding: 6px 10px !important; font-size: 11px !important;
+      background: #ffffff !important; box-shadow: none !important;
+    }
+    .grid-input:hover { background: #f0f9ff !important; }
+    .grid-input:focus { border-color: var(--accent) !important; background: #ffffff !important; z-index: 2; position: relative; }
 
     .btn-action-icon {
       background: #ffffff; border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer;
@@ -237,7 +248,7 @@
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
     .modal-box {
       background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px);
-      border-radius: var(--radius-lg); width: 94%; max-width: 780px; max-height: 90vh;
+      border-radius: var(--radius-lg); width: 95%; max-width: 780px; max-height: 92vh;
       overflow-y: auto; padding: 26px; box-shadow: var(--shadow-elevated);
       border: 1px solid var(--border-glass);
     }
@@ -334,7 +345,7 @@
         </select>
       </div>
       <div class="col-12 form-group">
-        <label class="form-label" id="lblRevComentario">Comentarios o Indicaciones *</label>
+        <label class="form-label" id="lblRevComentario">Comentarios o Indicaciones</label>
         <textarea id="revComentarioInput" placeholder="Escribe observaciones, condiciones de presupuesto o motivos de rechazo..."></textarea>
       </div>
     </div>
@@ -374,7 +385,6 @@
           </select>
         </div>
 
-        <!-- SELECTOR VISUAL DE DÍAS DENTRO DEL RANGO DEL EVENTO -->
         <div class="col-12 hidden" id="boxCalendarioDiasResp">
           <label class="form-label" style="color: var(--accent);">Haz clic en los días que cubrirá (Rango del proyecto):</label>
           <div class="cal-dias-grid" id="contenedorChipsDias"></div>
@@ -410,7 +420,7 @@
   </div>
 </div>
 
-<!-- MODAL 3: EDITAR PROYECTO EXISTENTE (CON CONTROL DE CAMBIO DE COSTOS) -->
+<!-- MODAL 3: EDITAR PROYECTO EXISTENTE -->
 <div class="modal-overlay" id="modalEditarProyecto">
   <div class="modal-box" style="max-width: 720px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -477,13 +487,13 @@
   </div>
 </div>
 
-<!-- MODAL 4: SUBIR CIERRE SEEKOP + VENTAS Y ROI -->
+<!-- MODAL 4: SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS -->
 <div class="modal-overlay" id="modalCierreSeekop">
-  <div class="modal-box" style="max-width: 840px;">
+  <div class="modal-box" style="max-width: 1020px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <div>
         <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="cierreTituloProyecto">Cierre de Resultados Seekop & ROI</h3>
-        <span style="font-size: 11px; color: var(--text-muted);">Carga el reporte descargado de Seekop (.xls / .xlsx) para clasificar leads y calcular utilidad.</span>
+        <span style="font-size: 11px; color: var(--text-muted);">Carga el Excel de Seekop y edita la cuadrícula de ventas (soporta copiar y pegar desde Excel).</span>
       </div>
       <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalCierreSeekop')">✕</button>
     </div>
@@ -491,14 +501,14 @@
     <input type="hidden" id="cierreProyectoId">
 
     <div class="file-drop-box" style="margin-bottom: 16px;" onclick="document.getElementById('fileSeekopExcel').click()">
-      <div style="font-size: 22px;">📊</div>
-      <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-top: 4px;">Seleccionar Exportación de Seekop (.xls / .xlsx)</div>
-      <div style="font-size: 10px; color: var(--text-muted);">Clasificará automáticamente Ventas, Prospectos Activos, Solicitudes de Crédito, Dudas y Rechazos.</div>
+      <div style="font-size: 20px;">📊</div>
+      <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-top: 4px;">Seleccionar / Actualizar Exportación de Seekop (.xls / .xlsx)</div>
+      <div style="font-size: 10px; color: var(--text-muted);">Clasificará automáticamente Ventas, Prospectos Activos, Solicitudes de Crédito, Sin Clasificar y Rechazos.</div>
       <input type="file" id="fileSeekopExcel" accept=".xls,.xlsx,.csv" style="display:none;" onchange="procesarExcelSeekop(this)">
     </div>
 
     <div id="boxResumenSeekop" class="hidden">
-      <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 14px;">
+      <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 14px;">
         <div class="kpi-card" style="padding: 10px 12px;">
           <span class="kpi-title">Total Leads</span>
           <span class="kpi-value" id="skTotalLeads" style="font-size: 18px;">0</span>
@@ -516,8 +526,8 @@
           <span class="kpi-value" id="skSoliCred" style="font-size: 18px;">0</span>
         </div>
         <div class="kpi-card" style="padding: 10px 12px;">
-          <span class="kpi-title">Duda / BDC</span>
-          <span class="kpi-value" id="skDuda" style="font-size: 18px;">0</span>
+          <span class="kpi-title">Sin Clasificar</span>
+          <span class="kpi-value" id="skSinClasif" style="font-size: 18px; color: var(--warning);">0</span>
         </div>
         <div class="kpi-card" style="padding: 10px 12px;">
           <span class="kpi-title">Rechazo</span>
@@ -525,27 +535,32 @@
         </div>
       </div>
 
-      <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <!-- BARRA DE HERRAMIENTAS DE CUADRÍCULA Y ROI -->
+      <div style="background: var(--primary-soft); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
-          <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Desglose de Ventas Cerradas</span>
-          <p style="font-size: 10px; color: var(--text-muted);">Completa el Modelo y la Utilidad Bruta. Cada cambio se guarda automáticamente.</p>
+          <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Cuadrícula Editable de Ventas (Modo Lista)</span>
+          <p style="font-size: 10px; color: var(--text-muted);">💡 <strong>Tip tipo Excel:</strong> Copia columnas desde Excel y pégalas (<code>Ctrl+V</code>) directo sobre cualquier celda editable.</p>
+          <button type="button" class="btn-add-line" style="margin-top: 6px; padding: 5px 10px; font-size: 10px;" onclick="descargarPlantillaUtilidades()">
+            📥 Descargar Plantilla Excel para Llenar Utilidades
+          </button>
         </div>
         <div style="text-align: right; font-size: 11px;">
           Inversión: <strong id="skInversionLbl">$0.00</strong> | Utilidad: <strong id="skUtilidadLbl" style="color: var(--success);">$0.00</strong><br>
-          <span style="font-size: 13px; font-weight: 800; color: var(--primary);">ROI Calculado: <span id="skRoiLbl">0.0%</span></span>
+          <span style="font-size: 14px; font-weight: 800; color: var(--primary);">ROI Calculado: <span id="skRoiLbl">0.0%</span></span>
         </div>
       </div>
 
-      <div class="table-container" style="max-height: 300px; overflow-y: auto; margin-bottom: 16px;">
-        <table class="modern-table" id="tblVentasCierre">
+      <div class="table-container" style="max-height: 330px; overflow-y: auto; margin-bottom: 16px;">
+        <table class="modern-table grid-table" id="tblVentasCierre">
           <thead>
             <tr>
-              <th>IdProspecto</th>
               <th>Cliente</th>
-              <th>Status Seekop</th>
+              <th>Status</th>
               <th>Ejecutivo</th>
-              <th style="width: 170px;">Modelo Vendido *</th>
-              <th style="width: 140px;">Utilidad (MXN) *</th>
+              <th style="width: 140px;">Modelo *</th>
+              <th style="width: 155px;">Versión *</th>
+              <th style="width: 75px;">Año *</th>
+              <th style="width: 125px;">Utilidad (MXN) *</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -554,7 +569,7 @@
     </div>
 
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <span style="font-size: 10px; color: var(--text-muted); font-style: italic;">* Puedes cerrar esta ventana en cualquier momento; tus avances ya están guardados.</span>
+      <span style="font-size: 10px; color: var(--text-muted); font-style: italic;">* Guardado automático activo. Puedes salir y volver a entrar sin perder cambios.</span>
       <div style="display: flex; gap: 8px;">
         <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalCierreSeekop')">Guardar Avance y Salir</button>
         <button type="button" class="btn-submit" id="btnCerrarProyectoDefinitivo" style="background: var(--success); height: 38px; width: auto; padding: 0 18px; margin: 0;" onclick="marcarProyectoCerradoDefinitivo()">
@@ -582,7 +597,6 @@
       <span id="detBadgeSede" class="folio-pill"></span>
     </div>
 
-    <!-- COMENTARIO DE REVISIÓN / RECHAZO SI EXISTE -->
     <div id="detBoxComentarioRevision" class="hidden" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px;">
       <strong id="detTituloRevision" style="text-transform: uppercase;">Observación de Revisión:</strong>
       <div id="detTextoRevision" style="margin-top: 3px;"></div>
@@ -618,9 +632,7 @@
       </div>
     </div>
 
-    <!-- GUARDIA / RESPONSABLES EN FICHA -->
     <div id="detBoxResponsables" style="margin-bottom: 12px; font-size: 11px;"></div>
-
     <div id="detBoxArchivos" style="margin-bottom: 12px; font-size: 11px;"></div>
 
     <div id="detBoxResultados" class="hidden" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px;">
@@ -707,7 +719,7 @@
   </div>
 </div>
 
-<!-- SIDEBAR IZQUIERDA (3 PESTAÑAS) -->
+<!-- SIDEBAR IZQUIERDA -->
 <aside class="app-sidebar">
   <div class="sidebar-brand">
     <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
@@ -882,7 +894,6 @@
         </button>
       </div>
 
-      <!-- KPIS DINÁMICOS SEGÚN VISIBILIDAD DEL PERFIL -->
       <div class="kpi-container">
         <div class="kpi-card">
           <span class="kpi-title">Total Proyectos</span>
@@ -906,13 +917,11 @@
         </div>
       </div>
 
-      <!-- BARRA DE FILTROS -->
       <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center;">
         <button type="button" id="btnFiltroMisProyectos" class="btn-submit" style="width: auto; height: 38px; padding: 0 14px; margin: 0; font-size: 11px; background: #ffffff; color: var(--primary); border: 1px solid var(--border-strong);" onclick="toggleMisProyectos()">
           👤 Solo ver mis proyectos
         </button>
 
-        <!-- VISIBLE SOLO PARA CORPORATIVO (GrupoCER) -->
         <select id="filProyDist" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODAS">Distribuidora: Todas</option>
           <option value="Automaya">Automaya</option>
@@ -933,7 +942,6 @@
         <input type="text" id="filProyTexto" placeholder="🔍 Buscar por nombre, sede o solicitante..." style="flex: 2; min-width: 200px; height: 38px;" oninput="filtrarCarteraProyectos()">
       </div>
 
-      <!-- TABLA MAESTRA DE PROYECTOS -->
       <div class="table-container">
         <table class="modern-table" id="tblProyectos">
           <thead>
@@ -1099,17 +1107,14 @@ function aplicarPerfilEnInterfaz() {
   const esAdmin = (rol === 'Admin');
   const esCorporativo = (distUser === 'GrupoCER' || esAdmin);
 
-  // Pestaña 3 exclusiva Admin
   document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
 
-  // Filtro de distribuidora en Cartera visible SOLO para GrupoCER / Admin
   document.getElementById("filProyDist").classList.toggle("hidden", !esCorporativo);
   document.getElementById("subtituloCarteraPerfil").innerText = esCorporativo 
     ? "Vista Corporativa Global: Todas las distribuidoras de Grupo CER." 
     : `Vista de Distribuidora: Proyectos activos de ${distUser}.`;
 
-  // Configurar distribuidora y agencias permitidas en Pestaña 1
   document.getElementById("proyDistDisplay").value = distUser;
   poblarAgenciasPorDistribuidoraUsuario(distUser);
 
@@ -1288,7 +1293,6 @@ async function cargarCarteraProyectos() {
     const distUser = usuarioActual.distribuidoras;
     const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
 
-    // Filtrado estricto por distribuidora para alimentación de KPIs y tabla
     proyectosEnMemoria = esCorporativo ? todos : todos.filter(p => p.distribuidora === distUser);
 
     actualizarKpisCartera();
@@ -1390,28 +1394,22 @@ function filtrarCarteraProyectos() {
 
     const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
 
-    // Acciones por fila
     let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Ficha Completa" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
 
-    // Editar proyecto (Creador o Admin si no está Cerrado)
     if ((esCreador || esAdmin) && p.estatus_calculado !== 'Cerrado') {
       accionesHtml += ` <button type="button" class="btn-action-icon" title="Editar Proyecto" onclick="abrirModalEditarProyecto('${p.id}')">✏️</button>`;
     }
 
-    // Responsables / Guardia
     accionesHtml += ` <button type="button" class="btn-action-icon" title="Responsables / Guardia" onclick="abrirModalResponsables('${p.id}')">👥</button>`;
 
-    // Dictamen Directivo (Autorizar o Rechazar)
     if (esDirectivoOAdmin && !p.autorizado && p.estatus_calculado !== 'Cerrado') {
       accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--warning); border-color: #fde68a;" title="Dictaminar (Autorizar / Rechazar)" onclick="abrirModalRevisionDirectiva('${p.id}')">⚖️</button>`;
     }
 
-    // Subir Cierre Seekop (cuando ya fue autorizado)
     if (p.autorizado) {
       accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--accent);" title="Subir Cierre Seekop / ROI" onclick="abrirModalCierreSeekop('${p.id}')">📈</button>`;
     }
 
-    // Borrar Proyecto (Admin borra cualquiera; Creador borra el suyo solo si NO está aprobado)
     if (esAdmin || (esCreador && !p.autorizado)) {
       accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--danger);" title="Eliminar Proyecto" onclick="borrarProyecto('${p.id}', '${p.nombre_proyecto}')">🗑️</button>`;
     }
@@ -1429,7 +1427,7 @@ function filtrarCarteraProyectos() {
   });
 }
 
-// 2.1 DICTAMEN DIRECTIVO (AUTORIZAR O RECHAZAR CON COMENTARIO)
+// 2.1 DICTAMEN DIRECTIVO DENTRO DE LA PLATAFORMA (SIN CORREOS EXTERNOS)
 function abrirModalRevisionDirectiva(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -1447,7 +1445,7 @@ function actualizarEstiloModalRevision() {
   const lbl = document.getElementById("lblRevComentario");
   if (dec === "Autorizar") {
     btn.style.background = "var(--success)";
-    btn.innerHTML = "<span>✅</span> Autorizar y Notificar";
+    btn.innerHTML = "<span>✅</span> Autorizar Proyecto";
     lbl.innerText = "Indicaciones de Autorización (Opcional)";
   } else {
     btn.style.background = "var(--danger)";
@@ -1458,7 +1456,6 @@ function actualizarEstiloModalRevision() {
 
 async function guardarDictamenDirectivo() {
   const id = document.getElementById("revProyectoId").value;
-  const p = proyectosEnMemoria.find(item => item.id === id);
   const decision = document.getElementById("revDecisionSelect").value;
   const comentario = document.getElementById("revComentarioInput").value.trim();
 
@@ -1481,19 +1478,7 @@ async function guardarDictamenDirectivo() {
       }).eq('id', id);
       if (error) throw error;
 
-      // Correo de autorización al creador
-      const asunto = encodeURIComponent(`✅ PROYECTO AUTORIZADO: ${p.nombre_proyecto} (${p.distribuidora})`);
-      const cuerpo = encodeURIComponent(
-        `Hola ${p.creado_por_nombre}:\n\n` +
-        `Tu pre-proyecto "${p.nombre_proyecto}" (${p.agencia_o_lugar}) ha sido AUTORIZADO por ${usuarioActual.nombre_completo}.\n` +
-        (comentario ? `Comentarios: "${comentario}"\n\n` : `\n`) +
-        `--- SIGUIENTES PASOS ---\n` +
-        `1. Da de alta la campaña en Claxcar.\n` +
-        `2. Crea la subcampaña correspondiente en Seekop.\n` +
-        `3. Al concluir el evento, sube el Excel de Seekop en el portal para registrar las ventas y calcular el ROI.`
-      );
-      window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
-      mostrarToast("Proyecto Autorizado", "Se notificó al creador.");
+      mostrarToast("Proyecto Autorizado", "El proyecto ya figura como Autorizado en la plataforma.");
     } else {
       const { error } = await sb.from('proyectos_activaciones').update({
         autorizado: false,
@@ -1503,15 +1488,7 @@ async function guardarDictamenDirectivo() {
       }).eq('id', id);
       if (error) throw error;
 
-      const asunto = encodeURIComponent(`⚠️ AJUSTES REQUERIDOS EN PROYECTO: ${p.nombre_proyecto}`);
-      const cuerpo = encodeURIComponent(
-        `Hola ${p.creado_por_nombre}:\n\n` +
-        `Tu solicitud "${p.nombre_proyecto}" fue revisada por ${usuarioActual.nombre_completo} y requiere los siguientes ajustes antes de su aprobación:\n\n` +
-        `"${comentario}"\n\n` +
-        `Ingresa al Portal de Proyectos, haz clic en el botón Editar (✏️) sobre tu proyecto, realiza las correcciones y guárdalo para volver a enviarlo a revisión.`
-      );
-      window.open(`mailto:${p.creado_por_email}?cc=mtellez@avasa.com.mx&subject=${asunto}&body=${cuerpo}`, '_blank');
-      mostrarToast("Proyecto Devuelto", "El creador ya puede editarlo y reenviarlo.");
+      mostrarToast("Proyecto Devuelto", "El creador verá las observaciones en la plataforma para editarlo.");
     }
 
     cerrarModal("modalRevisionDirectiva");
@@ -1550,9 +1527,7 @@ function abrirModalEditarProyecto(id) {
   }
   recalcularInversionEdit();
 
-  // Mostrar alerta si el proyecto ya está aprobado
   document.getElementById("boxAlertaRecotizacion").classList.toggle("hidden", !p.autorizado);
-
   document.getElementById("modalEditarProyecto").classList.add("open");
 }
 
@@ -1604,10 +1579,9 @@ async function guardarEdicionProyecto() {
     estrategia: document.getElementById("editProyEstrategia").value.trim(),
     requerimientos: reqs,
     inversion_total: nuevaInversion,
-    rechazado: false // Al editar y reenviar se limpia bandera de rechazo
+    rechazado: false
   };
 
-  // Lógica de control de costos: si estaba autorizado y cambió el monto, regresa a revisión
   const cambioDeCosto = Math.abs(nuevaInversion - inversionOriginalEdicion) > 0.01;
   if (proyectoEdicionActual.autorizado && cambioDeCosto) {
     payload.autorizado = false;
@@ -1637,7 +1611,7 @@ async function guardarEdicionProyecto() {
   }
 }
 
-// 2.3 BORRAR PROYECTO (CON CONFIRMACIÓN)
+// 2.3 BORRAR PROYECTO
 async function borrarProyecto(id, nombre) {
   if (!confirm(`⚠️ CONFIRMACIÓN DE ELIMINACIÓN\n¿Estás seguro de eliminar definitivamente el proyecto "${nombre}"?\nEsta acción no se puede deshacer.`)) return;
 
@@ -1651,7 +1625,7 @@ async function borrarProyecto(id, nombre) {
   }
 }
 
-// 2.4 RESPONSABLES / GUARDIA CON CALENDARIO INTERACTIVO DEL RANGO
+// 2.4 RESPONSABLES / GUARDIA CON CALENDARIO DEL RANGO
 function generarDiasEntreFechas(fIniStr, fFinStr) {
   const dias = [];
   let actual = new Date(fIniStr + "T00:00:00");
@@ -1677,7 +1651,6 @@ function abrirModalResponsables(id) {
   document.getElementById("selRespModalidad").value = "Todos los días";
   document.getElementById("boxCalendarioDiasResp").classList.add("hidden");
 
-  // Construir chips de calendario con las fechas exactas del evento
   const contChips = document.getElementById("contenedorChipsDias");
   contChips.innerHTML = "";
   const rangoDias = generarDiasEntreFechas(p.fecha_inicio, p.fecha_fin);
@@ -1750,15 +1723,13 @@ async function guardarResponsablesBD() {
   btn.innerText = "Guardando...";
 
   try {
-    const { data, error } = await sb
+    const { error } = await sb
       .from('proyectos_activaciones')
       .update({ responsables: responsablesTemp })
-      .eq('id', id)
-      .select();
+      .eq('id', id);
 
     if (error) throw error;
 
-    // Actualizar memoria local
     const idx = proyectosEnMemoria.findIndex(p => p.id === id);
     if (idx !== -1) proyectosEnMemoria[idx].responsables = responsablesTemp;
 
@@ -1772,15 +1743,14 @@ async function guardarResponsablesBD() {
   }
 }
 
-// 2.5 SUBIR CIERRE SEEKOP + VENTAS Y ROI
+// 2.5 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS + PEGADO MASIVO
 function clasificarStatusSeekop(statusRaw) {
   const st = (statusRaw || "").toString().trim().toLowerCase();
   if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
   if (st === 'calificacion' || st === 'calificación' || st === 'cita' || st === 'p perfilamiento') return 'Prospecto activo';
   if (st.includes('crédito') || st.includes('credito') || st.includes('arrendamiento')) return 'Soli de cred';
-  if (st === 'contacto bdc') return 'duda';
   if (st === 'rechazo' || st === 'descartado') return 'Rechazo';
-  return 'Prospecto activo';
+  return 'Sin clasificar';
 }
 
 async function abrirModalCierreSeekop(id) {
@@ -1797,14 +1767,16 @@ async function abrirModalCierreSeekop(id) {
     .eq('proyecto_id', id)
     .order('nombre_cliente', { ascending: true });
 
-  if (ventasGuardadas && ventasGuardadas.length > 0) {
-    ventasCierreTemp = ventasGuardadas;
-    const res = proyectoCierreActual.resumen_seekop || {};
-    document.getElementById("skTotalLeads").innerText = res.total || ventasGuardadas.length;
-    document.getElementById("skVentas").innerText = res.venta || ventasGuardadas.length;
+  const res = proyectoCierreActual.resumen_seekop || {};
+  const tieneResumen = (res && typeof res.total === 'number' && res.total > 0);
+
+  if ((ventasGuardadas && ventasGuardadas.length > 0) || tieneResumen) {
+    ventasCierreTemp = ventasGuardadas || [];
+    document.getElementById("skTotalLeads").innerText = res.total || ventasCierreTemp.length;
+    document.getElementById("skVentas").innerText = res.venta || ventasCierreTemp.length;
     document.getElementById("skActivos").innerText = res.prospecto_activo || 0;
     document.getElementById("skSoliCred").innerText = res.soli_cred || 0;
-    document.getElementById("skDuda").innerText = res.duda || 0;
+    document.getElementById("skSinClasif").innerText = res.sin_clasificar || 0;
     document.getElementById("skRechazo").innerText = res.rechazo || 0;
     document.getElementById("boxResumenSeekop").classList.remove("hidden");
     renderTablaVentasCierre();
@@ -1833,7 +1805,7 @@ function procesarExcelSeekop(input) {
         return;
       }
 
-      let conteo = { total: 0, venta: 0, prospecto_activo: 0, soli_cred: 0, duda: 0, rechazo: 0 };
+      let conteo = { total: 0, venta: 0, prospecto_activo: 0, soli_cred: 0, sin_clasificar: 0, rechazo: 0 };
       const filasVentaDetectadas = [];
 
       rows.forEach(r => {
@@ -1853,15 +1825,21 @@ function procesarExcelSeekop(input) {
             nombre_cliente: (r['Nombre'] || r['RazonSocial'] || 'Cliente').toString().trim(),
             estatus_seekop: statusRaw,
             ejecutivo: (r['Ejecutivo'] || '').toString().trim(),
-            interesado_en: (r['InteresadoEn'] || r['Modelo'] || '').toString().trim()
+            interesado_en: (r['InteresadoEn'] || '').toString().trim(),
+            modelo_cerrado: (r['InteresadoEn'] || '').toString().trim(),
+            version_cerrada: (r['Version'] || '').toString().trim(),
+            anio_cerrado: (r['Modelo'] || '').toString().trim()
           });
         } else if (clasif === 'Prospecto activo') conteo.prospecto_activo++;
         else if (clasif === 'Soli de cred') conteo.soli_cred++;
-        else if (clasif === 'duda') conteo.duda++;
+        else if (clasif === 'Sin clasificar') conteo.sin_clasificar++;
         else if (clasif === 'Rechazo') conteo.rechazo++;
       });
 
       await sb.from('proyectos_activaciones').update({ resumen_seekop: conteo }).eq('id', proyectoCierreActual.id);
+      proyectoCierreActual.resumen_seekop = conteo;
+      const idxMem = proyectosEnMemoria.findIndex(p => p.id === proyectoCierreActual.id);
+      if (idxMem !== -1) proyectosEnMemoria[idxMem].resumen_seekop = conteo;
 
       if (filasVentaDetectadas.length > 0) {
         await sb.from('proyectos_ventas_detalle').upsert(filasVentaDetectadas, { onConflict: 'proyecto_id,id_prospecto', ignoreDuplicates: true });
@@ -1879,7 +1857,7 @@ function procesarExcelSeekop(input) {
       document.getElementById("skVentas").innerText = conteo.venta;
       document.getElementById("skActivos").innerText = conteo.prospecto_activo;
       document.getElementById("skSoliCred").innerText = conteo.soli_cred;
-      document.getElementById("skDuda").innerText = conteo.duda;
+      document.getElementById("skSinClasif").innerText = conteo.sin_clasificar;
       document.getElementById("skRechazo").innerText = conteo.rechazo;
       document.getElementById("boxResumenSeekop").classList.remove("hidden");
 
@@ -1897,24 +1875,39 @@ function renderTablaVentasCierre() {
   tb.innerHTML = "";
 
   if (ventasCierreTemp.length === 0) {
-    tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No se encontraron registros clasificados como Venta.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" class="readonly-cell" style="text-align:center; color:var(--text-muted);">No se encontraron registros clasificados como Venta.</td></tr>';
     recalcularRoiEnVivo();
     return;
   }
 
   ventasCierreTemp.forEach((v, idx) => {
-    const modeloSugerido = v.modelo_cerrado || v.interesado_en || "";
+    const modVal = v.modelo_cerrado || v.interesado_en || "";
+    const verVal = v.version_cerrada || "";
+    const anioVal = v.anio_cerrado || "";
+    const utilVal = v.utilidad_bruta || 0;
+
     tb.innerHTML += `<tr>
-      <td><span class="folio-pill">${v.id_prospecto}</span></td>
-      <td><strong>${v.nombre_cliente}</strong></td>
-      <td>${v.estatus_seekop}</td>
-      <td style="font-size:10px;">${v.ejecutivo || '--'}</td>
+      <td class="readonly-cell"><strong>${v.nombre_cliente}</strong></td>
+      <td class="readonly-cell">${v.estatus_seekop}</td>
+      <td class="readonly-cell" style="font-size:10px;">${v.ejecutivo || '--'}</td>
       <td>
-        <input type="text" value="${modeloSugerido}" placeholder="Ej. Attitude GT 2026" style="height: 32px; font-size: 11px;"
+        <input type="text" class="grid-input" data-row="${idx}" data-col="0" value="${modVal}" placeholder="Modelo"
+               onpaste="manejarPegadoCuadricula(event, ${idx}, 0)"
                onchange="actualizarFilaVentaBD('${v.id}', 'modelo_cerrado', this.value, ${idx})">
       </td>
       <td>
-        <input type="number" value="${v.utilidad_bruta || 0}" min="0" step="0.01" style="height: 32px; font-size: 11px; text-align: right;"
+        <input type="text" class="grid-input" data-row="${idx}" data-col="1" value="${verVal}" placeholder="Versión"
+               onpaste="manejarPegadoCuadricula(event, ${idx}, 1)"
+               onchange="actualizarFilaVentaBD('${v.id}', 'version_cerrada', this.value, ${idx})">
+      </td>
+      <td>
+        <input type="text" class="grid-input" data-row="${idx}" data-col="2" value="${anioVal}" placeholder="Año"
+               onpaste="manejarPegadoCuadricula(event, ${idx}, 2)"
+               onchange="actualizarFilaVentaBD('${v.id}', 'anio_cerrado', this.value, ${idx})">
+      </td>
+      <td>
+        <input type="number" class="grid-input" data-row="${idx}" data-col="3" value="${utilVal}" min="0" step="0.01" style="text-align: right; font-weight: 700;"
+               onpaste="manejarPegadoCuadricula(event, ${idx}, 3)"
                oninput="ventasCierreTemp[${idx}].utilidad_bruta = parseFloat(this.value) || 0; recalcularRoiEnVivo();"
                onchange="actualizarFilaVentaBD('${v.id}', 'utilidad_bruta', parseFloat(this.value) || 0, ${idx})">
       </td>
@@ -1922,6 +1915,70 @@ function renderTablaVentasCierre() {
   });
 
   recalcularRoiEnVivo();
+}
+
+async function manejarPegadoCuadricula(event, startRow, startCol) {
+  const clipboardData = event.clipboardData || window.clipboardData;
+  const pastedText = clipboardData.getData('text');
+  if (!pastedText) return;
+
+  if (pastedText.includes('\n') || pastedText.includes('\t')) {
+    event.preventDefault();
+    const lineas = pastedText.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+    const columnasMap = ['modelo_cerrado', 'version_cerrada', 'anio_cerrado', 'utilidad_bruta'];
+
+    let filasActualizadas = 0;
+
+    for (let r = 0; r < lineas.length; r++) {
+      const targetRowIdx = startRow + r;
+      if (targetRowIdx >= ventasCierreTemp.length) break;
+
+      const celdas = lineas[r].split('\t');
+      const ventaObj = ventasCierreTemp[targetRowIdx];
+      const updatePayload = {};
+
+      for (let c = 0; c < celdas.length; c++) {
+        const targetColIdx = startCol + c;
+        if (targetColIdx >= columnasMap.length) break;
+
+        const fieldName = columnasMap[targetColIdx];
+        let val = celdas[c].trim();
+
+        if (fieldName === 'utilidad_bruta') {
+          val = parseFloat(val.replace(/[$,\s]/g, '')) || 0;
+        }
+
+        ventaObj[fieldName] = val;
+        updatePayload[fieldName] = val;
+
+        const inpEl = document.querySelector(`.grid-input[data-row="${targetRowIdx}"][data-col="${targetColIdx}"]`);
+        if (inpEl) inpEl.value = val;
+      }
+
+      if (Object.keys(updatePayload).length > 0) {
+        filasActualizadas++;
+        await sb.from('proyectos_ventas_detalle').update(updatePayload).eq('id', ventaObj.id);
+      }
+    }
+
+    await recalcularRoiEnVivo(true);
+    mostrarToast("Pegado Masivo Exitoso", `Se actualizaron ${filasActualizadas} fila(s) desde el portapapeles.`);
+  }
+}
+
+function descargarPlantillaUtilidades() {
+  if (ventasCierreTemp.length === 0) return;
+  let csv = "Cliente,Ejecutivo,Modelo,Version,Anio,Utilidad_MXN\n";
+  ventasCierreTemp.forEach(v => {
+    csv += `"${v.nombre_cliente}","${v.ejecutivo || ''}","${v.modelo_cerrado || v.interesado_en || ''}","${v.version_cerrada || ''}","${v.anio_cerrado || ''}","${v.utilidad_bruta || 0}"\n`;
+  });
+  const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Plantilla_Utilidades_${proyectoCierreActual.nombre_proyecto.replace(/\s+/g, '_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 async function actualizarFilaVentaBD(ventaId, campo, valor, idx) {
@@ -1953,9 +2010,18 @@ async function recalcularRoiEnVivo(persistirEnProyecto = false) {
   document.getElementById("skRoiLbl").innerText = `${roi.toFixed(1)}%`;
 
   if (persistirEnProyecto) {
+    const roiNum = parseFloat(roi.toFixed(2));
+    proyectoCierreActual.utilidad_total = utilidadTotal;
+    proyectoCierreActual.roi_porcentaje = roiNum;
+    const idxMem = proyectosEnMemoria.findIndex(p => p.id === proyectoCierreActual.id);
+    if (idxMem !== -1) {
+      proyectosEnMemoria[idxMem].utilidad_total = utilidadTotal;
+      proyectosEnMemoria[idxMem].roi_porcentaje = roiNum;
+    }
+
     await sb.from('proyectos_activaciones').update({
       utilidad_total: utilidadTotal,
-      roi_porcentaje: parseFloat(roi.toFixed(2))
+      roi_porcentaje: roiNum
     }).eq('id', proyectoCierreActual.id);
   }
 }
@@ -2008,7 +2074,6 @@ function abrirModalDetalleProyecto(id) {
 
   document.getElementById("detBadgeSede").innerText = p.tipo_sede;
 
-  // Mostrar comentario de revisión o rechazo si existe
   const boxRev = document.getElementById("detBoxComentarioRevision");
   if (p.comentario_revision) {
     boxRev.classList.remove("hidden");
@@ -2026,7 +2091,6 @@ function abrirModalDetalleProyecto(id) {
   document.getElementById("detObjetivo").innerText = p.objetivo;
   document.getElementById("detEstrategia").innerText = p.estrategia;
 
-  // Tabla de requerimientos
   const tbReq = document.querySelector("#tblDetRequerimientos tbody");
   tbReq.innerHTML = "";
   const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
@@ -2035,7 +2099,6 @@ function abrirModalDetalleProyecto(id) {
   });
   tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})} MXN</strong></td></tr>`;
 
-  // Responsables asignados
   const boxResp = document.getElementById("detBoxResponsables");
   const resps = Array.isArray(p.responsables) ? p.responsables : [];
   if (resps.length > 0) {
@@ -2044,14 +2107,12 @@ function abrirModalDetalleProyecto(id) {
     boxResp.innerHTML = `<span style="color:var(--text-soft); font-style:italic;">Sin responsables de guardia registrados.</span>`;
   }
 
-  // Archivos adjuntos
   const boxArch = document.getElementById("detBoxArchivos");
   let links = [];
   if (p.archivo_1_url) links.push(`<a href="${p.archivo_1_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_1_nombre || 'Archivo 1'}</a>`);
   if (p.archivo_2_url) links.push(`<a href="${p.archivo_2_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_2_nombre || 'Archivo 2'}</a>`);
   boxArch.innerHTML = links.length > 0 ? `<strong>Material Adjunto:</strong> ${links.join("  |  ")}` : '';
 
-  // Resultados Seekop
   const boxRes = document.getElementById("detBoxResultados");
   if (p.estatus_calculado === 'Cerrado' || (p.resumen_seekop && p.resumen_seekop.total)) {
     boxRes.classList.remove("hidden");
@@ -2064,7 +2125,6 @@ function abrirModalDetalleProyecto(id) {
     boxRes.classList.add("hidden");
   }
 
-  // Botón directo a editar dentro del detalle
   const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
   const esAdmin = (usuarioActual.rol_interfaz === 'Admin');
   const btnEd = document.getElementById("btnDetAbrirEditar");
