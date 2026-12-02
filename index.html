@@ -209,19 +209,12 @@
     .roi-pos { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .roi-neg { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
-    .auth-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 6px; display: inline-block; }
-    .auth-si  { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-    .auth-no  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .auth-rec { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-
     .folio-pill {
       display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
       background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
     }
 
-    /* ======================================================= */
-    /* VISTA CRONOGRAMA / GANTT (ESTILO MICROSOFT LISTS)       */
-    /* ======================================================= */
+    /* VISTA CRONOGRAMA / GANTT (ESTILO MICROSOFT LISTS) */
     .gantt-container {
       border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
       overflow-x: auto; background: #ffffff; box-shadow: var(--shadow-sm);
@@ -250,7 +243,6 @@
     .gbar-en-vivo     { background: linear-gradient(90deg, #10b981, #059669); }
     .gbar-concluido   { background: linear-gradient(90deg, #6366f1, #4338ca); }
     .gbar-cerrado     { background: linear-gradient(90deg, #1e293b, #0f172a); }
-    .gbar-pendiente-auth { border: 2px dashed rgba(255,255,255,0.85); opacity: 0.85; }
 
     /* GRÁFICA DASHBOARD */
     .chart-wrapper {
@@ -383,43 +375,7 @@
   </div>
 </div>
 
-<!-- MODAL 1: DICTAMEN DIRECTIVO -->
-<div class="modal-overlay" id="modalRevisionDirectiva">
-  <div class="modal-box" style="max-width: 480px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-      <h3 style="font-size: 14px; color: var(--primary); text-transform: uppercase;" id="revTituloProyecto">Dictamen de Proyecto</h3>
-      <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalRevisionDirectiva')">✕</button>
-    </div>
-
-    <input type="hidden" id="revProyectoId">
-    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">
-      Selecciona la resolución para esta solicitud. Si se rechaza, el creador podrá editarla y volver a enviarla.
-    </p>
-
-    <div class="form-grid">
-      <div class="col-12 form-group">
-        <label class="form-label">Resolución / Decisión *</label>
-        <select id="revDecisionSelect" onchange="actualizarEstiloModalRevision()">
-          <option value="Autorizar">✅ Autorizar Proyecto (Habilita alta en Claxcar / Seekop)</option>
-          <option value="Rechazar">🚫 Rechazar / Solicitar Ajustes (Regresa a edición)</option>
-        </select>
-      </div>
-      <div class="col-12 form-group">
-        <label class="form-label" id="lblRevComentario">Comentarios o Indicaciones</label>
-        <textarea id="revComentarioInput" placeholder="Escribe observaciones, condiciones de presupuesto o motivos de rechazo..."></textarea>
-      </div>
-    </div>
-
-    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
-      <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalRevisionDirectiva')">Cancelar</button>
-      <button type="button" class="btn-submit" id="btnConfirmarDictamen" style="background: var(--success); height: 38px; width: auto; padding: 0 18px; margin: 0;" onclick="guardarDictamenDirectivo()">
-        <span>✓</span> Confirmar Dictamen
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 2: RESPONSABLES Y GUARDIA CON CALENDARIO DEL EVENTO -->
+<!-- MODAL 1: RESPONSABLES Y GUARDIA CON CALENDARIO DEL EVENTO -->
 <div class="modal-overlay" id="modalResponsables">
   <div class="modal-box" style="max-width: 580px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -480,7 +436,7 @@
   </div>
 </div>
 
-<!-- MODAL 3: EDITAR PROYECTO EXISTENTE -->
+<!-- MODAL 2: EDITAR PROYECTO EXISTENTE (EDICIÓN LIBRE SIN RECOTIZACIÓN) -->
 <div class="modal-overlay" id="modalEditarProyecto">
   <div class="modal-box" style="max-width: 760px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -504,7 +460,6 @@
           <input type="date" id="editProyFechaFin" required onchange="regenerarCronogramaEdicion()">
         </div>
 
-        <!-- CRONOGRAMA EN EDICIÓN -->
         <div class="col-12 form-group">
           <label class="form-label">Modalidad de Horario / Cronograma *</label>
           <select id="editModalidadCrono" onchange="toggleModalidadCronoEdit(this.value)">
@@ -545,7 +500,6 @@
           <textarea id="editProyEstrategia" required></textarea>
         </div>
 
-        <!-- METAS EN EDICIÓN -->
         <div class="col-4 form-group">
           <label class="form-label">Estimación Prospectos *</label>
           <input type="number" id="editMetaProspectos" min="1" required oninput="calcularConversionEdit()">
@@ -559,14 +513,12 @@
           <input type="text" id="editMetaConversion" class="locked-input" readonly>
         </div>
 
-        <!-- VEHÍCULOS DE EXHIBICIÓN EN EDICIÓN -->
         <div class="col-12">
           <label class="form-label" style="margin-bottom: 6px; display: block;">Unidades de Exhibición (Opcional)</label>
           <div id="editContenedorVehiculos"></div>
           <button type="button" class="btn-add-line" style="margin-top: 4px;" onclick="agregarFilaVehiculoEdit()">🚗 Agregar Unidad</button>
         </div>
 
-        <!-- REQUERIMIENTOS EN EDICIÓN -->
         <div class="col-12">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <label class="form-label" style="margin: 0;">Requerimientos y Presupuesto</label>
@@ -574,10 +526,6 @@
           </div>
           <div id="editContenedorRequerimientos"></div>
           <button type="button" class="btn-add-line" style="margin-top: 4px;" onclick="agregarFilaRequerimientoEdit()">➕ Agregar Partida</button>
-        </div>
-
-        <div id="boxAlertaRecotizacion" class="col-12 hidden" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px; font-size: 11px; color: #b45309;">
-          ⚠️ <strong>Aviso de Control Presupuestal:</strong> Este proyecto ya se encuentra autorizado. Si modificas los costos, el proyecto regresará automáticamente a estado <strong>Pendiente de Autorización</strong> para revisión directiva.
         </div>
       </div>
 
@@ -591,7 +539,7 @@
   </div>
 </div>
 
-<!-- MODAL 4: SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS -->
+<!-- MODAL 3: SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS -->
 <div class="modal-overlay" id="modalCierreSeekop">
   <div class="modal-box" style="max-width: 1020px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -680,7 +628,7 @@
   </div>
 </div>
 
-<!-- MODAL 5: VISOR COMPLETO DE PROYECTO (EL OJO) -->
+<!-- MODAL 4: VISOR COMPLETO DE PROYECTO (EL OJO) -->
 <div class="modal-overlay" id="modalDetalleProyecto">
   <div class="modal-box" style="max-width: 720px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
@@ -693,17 +641,11 @@
 
     <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
       <span id="detBadgeEstatus" class="status-badge"></span>
-      <span id="detBadgeAuth" class="auth-pill"></span>
       <span id="detBadgeSede" class="folio-pill"></span>
     </div>
 
-    <div id="detBoxComentarioRevision" class="hidden" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px;">
-      <strong id="detTituloRevision" style="text-transform: uppercase;">Observación de Revisión:</strong>
-      <div id="detTextoRevision" style="margin-top: 3px;"></div>
-    </div>
-
     <div style="background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px; color: #1e40af;">
-      <strong>Solicitante:</strong> <span id="detCreador">--</span> | <strong>Vigencia:</strong> <span id="detFechas">--</span>
+      <strong>Responsable:</strong> <span id="detCreador">--</span> | <strong>Vigencia:</strong> <span id="detFechas">--</span>
     </div>
 
     <!-- CRONOGRAMA OPERATIVO EN VISOR -->
@@ -720,7 +662,6 @@
       </div>
     </div>
 
-    <!-- METAS COMERCIALES Y VEHÍCULOS DE EXHIBICIÓN -->
     <div class="form-grid" style="margin-bottom: 12px;">
       <div class="col-6" style="background: var(--primary-soft); border-radius: var(--radius-sm); padding: 10px; font-size: 11px;">
         <div class="form-label" style="color: var(--primary); margin-bottom: 4px;">Metas Proyectadas</div>
@@ -769,7 +710,7 @@
   </div>
 </div>
 
-<!-- MODAL 6: ALTA / EDICIÓN DE USUARIO (SOLO ADMIN) -->
+<!-- MODAL 5: ALTA / EDICIÓN DE USUARIO (SOLO ADMIN) -->
 <div class="modal-overlay" id="modalUsuarioPadron">
   <div class="modal-box" style="max-width: 500px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -850,7 +791,7 @@
   <nav class="sidebar-nav">
     <div class="nav-label">Gestión de Activaciones</div>
     <button type="button" class="nav-btn active" data-view="preproyecto" onclick="cambiarVista('preproyecto')">
-      <span>🚀</span> Lanzar Pre-Proyecto
+      <span>🚀</span> Registrar Proyecto
     </button>
     <button type="button" class="nav-btn" data-view="cartera" onclick="cambiarVista('cartera')">
       <span>📊</span> Cartera y Cierres
@@ -877,14 +818,14 @@
 <main class="app-main">
 
   <!-- ========================================== -->
-  <!-- PESTAÑA 1: LANZAR PRE-PROYECTO             -->
+  <!-- PESTAÑA 1: REGISTRAR PROYECTO (DIRECTO)    -->
   <!-- ========================================== -->
   <div id="viewPreproyecto" class="view-section">
     <div class="glass-canvas">
       <div class="header-branding">
         <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
-        <h1>Solicitud Formal de Pre-Proyecto</h1>
-        <p>Planeación integral de activación: fechas, cronograma operativo, metas comerciales y presupuesto.</p>
+        <h1>Registro de Proyecto / Activación</h1>
+        <p>Publicación directa en el repositorio central: cronograma operativo, metas comerciales y presupuesto.</p>
       </div>
 
       <form id="formPreproyecto" onsubmit="event.preventDefault(); guardarNuevoPreproyecto();">
@@ -1047,7 +988,7 @@
         </div>
 
         <button type="submit" class="btn-submit" id="btnGuardarPreproyecto">
-          <span>🚀</span> Enviar Pre-Proyecto para Autorización
+          <span>🚀</span> Publicar Proyecto en Cartera
         </button>
       </form>
     </div>
@@ -1061,7 +1002,7 @@
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Cartera de Proyectos y Resultados</h1>
-          <p id="subtituloCarteraPerfil">Planeación mensual, autorización directiva y cierre con exportación Seekop.</p>
+          <p id="subtituloCarteraPerfil">Repositorio compartido de activaciones, descarga de fichas técnicas y cierre Seekop.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0; background: var(--accent);" onclick="descargarFichaTecnicaMes()">
@@ -1077,7 +1018,7 @@
         <div class="kpi-card">
           <span class="kpi-title">Total Proyectos</span>
           <span class="kpi-value" id="kpiProyTotal">0</span>
-          <span class="kpi-subtext" id="kpiProyAutorizados">0 autorizados</span>
+          <span class="kpi-subtext" id="kpiProySinEmpezar">0 por iniciar</span>
         </div>
         <div class="kpi-card" style="border-left: 4px solid var(--success);">
           <span class="kpi-title">En Vivo (Activos Hoy)</span>
@@ -1135,7 +1076,7 @@
               <th>Distribuidora / Sede</th>
               <th>Fechas</th>
               <th>Estatus</th>
-              <th>Autorización</th>
+              <th>Metas (Leads / Ventas)</th>
               <th style="text-align: right;">Inversión</th>
               <th style="text-align: right;">ROI</th>
               <th style="text-align: center;">Acciones</th>
@@ -1298,8 +1239,6 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 let responsablesTemp = [];
 let ventasCierreTemp = [];
 let proyectoCierreActual = null;
-let inversionOriginalEdicion = 0;
-let proyectoEdicionActual = null;
 
 window.onload = function() {
   agregarFilaRequerimiento();
@@ -1440,7 +1379,7 @@ function poblarAgenciasPorDistribuidoraUsuario(dist) {
 }
 
 // ==========================================
-// 1. PESTAÑA 1: LANZAR PRE-PROYECTO
+// 1. PESTAÑA 1: REGISTRAR PROYECTO (AUTOPUBLICACIÓN)
 // ==========================================
 function generarDiasEntreFechas(fIniStr, fFinStr) {
   const dias = [];
@@ -1629,7 +1568,7 @@ async function guardarNuevoPreproyecto() {
 
   const btn = document.getElementById("btnGuardarPreproyecto");
   btn.disabled = true;
-  btn.innerText = "Guardando planeación...";
+  btn.innerText = "Publicando proyecto...";
 
   try {
     const f1 = document.getElementById("fileProy1").files[0];
@@ -1637,6 +1576,7 @@ async function guardarNuevoPreproyecto() {
     const url1 = f1 ? await subirArchivoProyecto(f1) : null;
     const url2 = f2 ? await subirArchivoProyecto(f2) : null;
 
+    // Autopublicación directa: autorizado = true por defecto
     const { error } = await sb.from('proyectos_activaciones').insert([{
       nombre_proyecto: document.getElementById("proyNombre").value.trim(),
       fecha_inicio: fInicio,
@@ -1657,6 +1597,9 @@ async function guardarNuevoPreproyecto() {
       archivo_1_nombre: f1 ? f1.name : null,
       archivo_2_url: url2,
       archivo_2_nombre: f2 ? f2.name : null,
+      autorizado: true,
+      autorizado_por: "Autopublicación",
+      fecha_autorizacion: new Date().toISOString(),
       creado_por_nombre: usuarioActual.nombre_completo,
       creado_por_email: usuarioActual.email_corporativo,
       creado_por_area: usuarioActual.area
@@ -1664,7 +1607,7 @@ async function guardarNuevoPreproyecto() {
 
     if (error) throw error;
 
-    mostrarToast("Pre-Proyecto Registrado", "La planeación se guardó correctamente en el portal.");
+    mostrarToast("Proyecto Publicado", "La activación ya está activa y visible en la cartera.");
     document.getElementById("formPreproyecto").reset();
     document.getElementById("contenedorVehiculos").innerHTML = "";
     document.getElementById("contenedorRequerimientos").innerHTML = "";
@@ -1679,7 +1622,7 @@ async function guardarNuevoPreproyecto() {
     alert("Error al guardar: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "🚀 Enviar Pre-Proyecto para Autorización";
+    btn.innerText = "🚀 Publicar Proyecto en Cartera";
   }
 }
 
@@ -1709,11 +1652,11 @@ async function cargarCarteraProyectos() {
 
 function actualizarKpisCartera() {
   let total = proyectosEnMemoria.length;
-  let auth = 0, enVivo = 0, concluidos = 0;
+  let sinEmpezar = 0, enVivo = 0, concluidos = 0;
   let sumaRoi = 0, countCerrados = 0, sumaUtilidad = 0;
 
   proyectosEnMemoria.forEach(p => {
-    if (p.autorizado) auth++;
+    if (p.estatus_calculado === 'Sin empezar') sinEmpezar++;
     if (p.estatus_calculado === 'En vivo') enVivo++;
     if (p.estatus_calculado === 'Concluido') concluidos++;
     if (p.estatus_calculado === 'Cerrado') {
@@ -1724,7 +1667,7 @@ function actualizarKpisCartera() {
   });
 
   document.getElementById("kpiProyTotal").innerText = total;
-  document.getElementById("kpiProyAutorizados").innerText = `${auth} autorizados`;
+  document.getElementById("kpiProySinEmpezar").innerText = `${sinEmpezar} por iniciar`;
   document.getElementById("kpiProyEnVivo").innerText = enVivo;
   document.getElementById("kpiProyConcluidos").innerText = concluidos;
 
@@ -1789,7 +1732,6 @@ function filtrarCarteraProyectos() {
   }
 
   const esAdmin = (usuarioActual.rol_interfaz === 'Admin');
-  const esDirectivoOAdmin = (usuarioActual.rol_interfaz === 'Directivo' || esAdmin);
 
   lista.forEach(p => {
     let stClass = "st-sin-empezar";
@@ -1800,9 +1742,7 @@ function filtrarCarteraProyectos() {
     const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
     const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
 
-    let authBadge = `<span class="auth-pill auth-no">Pendiente</span>`;
-    if (p.autorizado) authBadge = `<span class="auth-pill auth-si">✓ Autorizado</span>`;
-    else if (p.rechazado) authBadge = `<span class="auth-pill auth-rec">🚫 Rechazado</span>`;
+    const metasTxt = `<strong>${p.meta_prospectos || 0}</strong> leads / <strong>${p.meta_ventas || 0}</strong> vtas<br><span style="font-size:10px; color:var(--text-muted);">Conv: ${p.meta_conversion || 0}%</span>`;
 
     const roiTxt = p.estatus_calculado === 'Cerrado' 
       ? renderBadgeRoi(p.roi_porcentaje)
@@ -1810,6 +1750,7 @@ function filtrarCarteraProyectos() {
 
     const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
 
+    // Acciones habilitadas sin bloqueo de autorización
     let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Ficha Completa" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
 
     if ((esCreador || esAdmin) && p.estatus_calculado !== 'Cerrado') {
@@ -1817,16 +1758,9 @@ function filtrarCarteraProyectos() {
     }
 
     accionesHtml += ` <button type="button" class="btn-action-icon" title="Responsables / Guardia" onclick="abrirModalResponsables('${p.id}')">👥</button>`;
+    accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--accent);" title="Subir Cierre Seekop / ROI" onclick="abrirModalCierreSeekop('${p.id}')">📈</button>`;
 
-    if (esDirectivoOAdmin && !p.autorizado && p.estatus_calculado !== 'Cerrado') {
-      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--warning); border-color: #fde68a;" title="Dictaminar (Autorizar / Rechazar)" onclick="abrirModalRevisionDirectiva('${p.id}')">⚖️</button>`;
-    }
-
-    if (p.autorizado) {
-      accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--accent);" title="Subir Cierre Seekop / ROI" onclick="abrirModalCierreSeekop('${p.id}')">📈</button>`;
-    }
-
-    if (esAdmin || (esCreador && !p.autorizado)) {
+    if (esAdmin || (esCreador && p.estatus_calculado !== 'Cerrado')) {
       accionesHtml += ` <button type="button" class="btn-action-icon" style="color: var(--danger);" title="Eliminar Proyecto" onclick="borrarProyecto('${p.id}', '${p.nombre_proyecto}')">🗑️</button>`;
     }
 
@@ -1835,7 +1769,7 @@ function filtrarCarteraProyectos() {
       <td><strong>${p.distribuidora}</strong><br><span style="font-size:10px; color:var(--text-muted);">${p.agencia_o_lugar}</span></td>
       <td style="white-space:nowrap;">${fIni} al<br>${fFin}</td>
       <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
-      <td>${authBadge}</td>
+      <td>${metasTxt}</td>
       <td style="text-align:right;">$${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
       <td style="text-align:right;">${roiTxt}</td>
       <td style="text-align:center; white-space:nowrap;">${accionesHtml}</td>
@@ -2016,84 +1950,10 @@ function descargarFichaTecnicaMes() {
   ventanaImpresion.document.close();
 }
 
-// 2.1 DICTAMEN DIRECTIVO
-function abrirModalRevisionDirectiva(id) {
-  const p = proyectosEnMemoria.find(item => item.id === id);
-  if (!p) return;
-  document.getElementById("revProyectoId").value = id;
-  document.getElementById("revTituloProyecto").innerText = `Dictamen: ${p.nombre_proyecto}`;
-  document.getElementById("revDecisionSelect").value = "Autorizar";
-  document.getElementById("revComentarioInput").value = "";
-  actualizarEstiloModalRevision();
-  document.getElementById("modalRevisionDirectiva").classList.add("open");
-}
-
-function actualizarEstiloModalRevision() {
-  const dec = document.getElementById("revDecisionSelect").value;
-  const btn = document.getElementById("btnConfirmarDictamen");
-  const lbl = document.getElementById("lblRevComentario");
-  if (dec === "Autorizar") {
-    btn.style.background = "var(--success)";
-    btn.innerHTML = "<span>✅</span> Autorizar Proyecto";
-    lbl.innerText = "Indicaciones de Autorización (Opcional)";
-  } else {
-    btn.style.background = "var(--danger)";
-    btn.innerHTML = "<span>🚫</span> Rechazar y Devolver a Edición";
-    lbl.innerText = "Motivo del Rechazo / Ajustes Requeridos *";
-  }
-}
-
-async function guardarDictamenDirectivo() {
-  const id = document.getElementById("revProyectoId").value;
-  const decision = document.getElementById("revDecisionSelect").value;
-  const comentario = document.getElementById("revComentarioInput").value.trim();
-
-  if (decision === "Rechazar" && !comentario) {
-    alert("Debes escribir el motivo del rechazo para que el creador sepa qué ajustar.");
-    return;
-  }
-
-  const btn = document.getElementById("btnConfirmarDictamen");
-  btn.disabled = true;
-
-  try {
-    if (decision === "Autorizar") {
-      const { error } = await sb.from('proyectos_activaciones').update({
-        autorizado: true,
-        rechazado: false,
-        autorizado_por: usuarioActual.nombre_completo,
-        fecha_autorizacion: new Date().toISOString(),
-        comentario_revision: comentario || "Aprobado sin observaciones."
-      }).eq('id', id);
-      if (error) throw error;
-      mostrarToast("Proyecto Autorizado", "El proyecto ya figura como Autorizado en la plataforma.");
-    } else {
-      const { error } = await sb.from('proyectos_activaciones').update({
-        autorizado: false,
-        rechazado: true,
-        revisado_por: usuarioActual.nombre_completo,
-        comentario_revision: comentario
-      }).eq('id', id);
-      if (error) throw error;
-      mostrarToast("Proyecto Devuelto", "El creador verá las observaciones en la plataforma para editarlo.");
-    }
-
-    cerrarModal("modalRevisionDirectiva");
-    cargarCarteraProyectos();
-  } catch (err) {
-    alert("Error al guardar dictamen: " + err.message);
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-// 2.2 EDICIÓN DE PROYECTO Y CANDADO POR CAMBIO DE COSTOS
+// 2.1 EDICIÓN DE PROYECTO (SIN RECOTIZACIÓN NI BLOQUEOS)
 function abrirModalEditarProyecto(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
-
-  proyectoEdicionActual = p;
-  inversionOriginalEdicion = parseFloat(p.inversion_total) || 0;
 
   document.getElementById("editProyId").value = p.id;
   document.getElementById("editProyNombre").value = p.nombre_proyecto;
@@ -2131,7 +1991,6 @@ function abrirModalEditarProyecto(id) {
   }
   recalcularInversionEdit();
 
-  document.getElementById("boxAlertaRecotizacion").classList.toggle("hidden", !p.autorizado);
   document.getElementById("modalEditarProyecto").classList.add("open");
 }
 
@@ -2254,7 +2113,7 @@ async function guardarEdicionProyecto() {
   });
   const nuevaInversion = recalcularInversionEdit();
 
-  let payload = {
+  const payload = {
     nombre_proyecto: document.getElementById("editProyNombre").value.trim(),
     fecha_inicio: fInicio,
     fecha_fin: fFin,
@@ -2268,16 +2127,8 @@ async function guardarEdicionProyecto() {
     meta_conversion: calcularConversionEdit(),
     vehiculos_exhibicion: vehiculos,
     requerimientos: reqs,
-    inversion_total: nuevaInversion,
-    rechazado: false
+    inversion_total: nuevaInversion
   };
-
-  const cambioDeCosto = Math.abs(nuevaInversion - inversionOriginalEdicion) > 0.01;
-  if (proyectoEdicionActual.autorizado && cambioDeCosto) {
-    payload.autorizado = false;
-    payload.autorizado_por = null;
-    payload.comentario_revision = `Re-enviado a aprobación por modificación de presupuesto (De $${inversionOriginalEdicion.toFixed(2)} a $${nuevaInversion.toFixed(2)} MXN).`;
-  }
 
   const btn = document.getElementById("btnGuardarEdicionProy");
   btn.disabled = true;
@@ -2286,12 +2137,7 @@ async function guardarEdicionProyecto() {
     const { error } = await sb.from('proyectos_activaciones').update(payload).eq('id', id);
     if (error) throw error;
 
-    if (proyectoEdicionActual.autorizado && cambioDeCosto) {
-      mostrarToast("Enviado a Re-aprobación", "Por el cambio de costos, el proyecto regresó a revisión directiva.");
-    } else {
-      mostrarToast("Proyecto Actualizado", "Los cambios se guardaron correctamente.");
-    }
-
+    mostrarToast("Proyecto Actualizado", "Los cambios se guardaron correctamente.");
     cerrarModal("modalEditarProyecto");
     cargarCarteraProyectos();
   } catch (err) {
@@ -2301,7 +2147,7 @@ async function guardarEdicionProyecto() {
   }
 }
 
-// 2.3 BORRAR PROYECTO
+// 2.2 BORRAR PROYECTO
 async function borrarProyecto(id, nombre) {
   if (!confirm(`⚠️ CONFIRMACIÓN DE ELIMINACIÓN\n¿Estás seguro de eliminar definitivamente el proyecto "${nombre}"?\nEsta acción no se puede deshacer.`)) return;
 
@@ -2315,7 +2161,7 @@ async function borrarProyecto(id, nombre) {
   }
 }
 
-// 2.4 RESPONSABLES / GUARDIA
+// 2.3 RESPONSABLES / GUARDIA
 function abrirModalResponsables(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -2418,7 +2264,7 @@ async function guardarResponsablesBD() {
   }
 }
 
-// 2.5 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS
+// 2.4 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS
 function clasificarStatusSeekop(statusRaw) {
   const st = (statusRaw || "").toString().trim().toLowerCase();
   if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
@@ -2721,7 +2567,7 @@ async function marcarProyectoCerradoDefinitivo() {
   }
 }
 
-// 2.6 VISOR DETALLE COMPLETO (EL OJO)
+// 2.5 VISOR DETALLE COMPLETO (EL OJO)
 function abrirModalDetalleProyecto(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -2738,32 +2584,7 @@ function abrirModalDetalleProyecto(id) {
   stEl.innerText = p.estatus_calculado;
   stEl.className = `status-badge ${stClass}`;
 
-  const authEl = document.getElementById("detBadgeAuth");
-  if (p.autorizado) {
-    authEl.innerText = `✓ Autorizado por ${p.autorizado_por}`;
-    authEl.className = "auth-pill auth-si";
-  } else if (p.rechazado) {
-    authEl.innerText = `🚫 Rechazado por ${p.revisado_por || 'Dirección'}`;
-    authEl.className = "auth-pill auth-rec";
-  } else {
-    authEl.innerText = "Pendiente de Autorización";
-    authEl.className = "auth-pill auth-no";
-  }
-
   document.getElementById("detBadgeSede").innerText = p.tipo_sede;
-
-  const boxRev = document.getElementById("detBoxComentarioRevision");
-  if (p.comentario_revision) {
-    boxRev.classList.remove("hidden");
-    boxRev.style.background = p.rechazado ? "#fef2f2" : "#ecfdf5";
-    boxRev.style.borderColor = p.rechazado ? "#fecaca" : "#a7f3d0";
-    boxRev.style.color = p.rechazado ? "#991b1b" : "#065f46";
-    document.getElementById("detTituloRevision").innerText = p.rechazado ? "Motivo de Rechazo / Ajustes Solicitados:" : "Notas de Autorización:";
-    document.getElementById("detTextoRevision").innerText = p.comentario_revision;
-  } else {
-    boxRev.classList.add("hidden");
-  }
-
   document.getElementById("detCreador").innerText = `${p.creado_por_nombre} (${p.creado_por_area || ''})`;
   document.getElementById("detFechas").innerText = `${p.fecha_inicio} al ${p.fecha_fin}`;
 
@@ -2798,9 +2619,9 @@ function abrirModalDetalleProyecto(id) {
   tbReq.innerHTML = "";
   const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
   reqs.forEach(r => {
-    tbReq.innerHTML += `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString("es-MX", {minimumFractionDigits:2})}</td></tr>`;
+    tbReq.innerHTML += `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td></tr>`;
   });
-  tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})} MXN</strong></td></tr>`;
+  tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN</strong></td></tr>`;
 
   const boxResp = document.getElementById("detBoxResponsables");
   const resps = Array.isArray(p.responsables) ? p.responsables : [];
@@ -2822,7 +2643,7 @@ function abrirModalDetalleProyecto(id) {
     const res = p.resumen_seekop || {};
     document.getElementById("detResLeads").innerText = res.total || 0;
     document.getElementById("detResVentas").innerText = res.venta || 0;
-    document.getElementById("detResUtilidad").innerText = `$${(parseFloat(p.utilidad_total)||0).toLocaleString("es-MX", {minimumFractionDigits:2})}`;
+    document.getElementById("detResUtilidad").innerText = `$${(parseFloat(p.utilidad_total)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
     document.getElementById("detResRoi").innerHTML = renderBadgeRoi(p.roi_porcentaje || 0);
   } else {
     boxRes.classList.add("hidden");
@@ -2923,7 +2744,6 @@ function renderizarTablaGantt() {
       if (p.estatus_calculado === 'En vivo') barClass = "gbar-en-vivo";
       if (p.estatus_calculado === 'Concluido') barClass = "gbar-concluido";
       if (p.estatus_calculado === 'Cerrado') barClass = "gbar-cerrado";
-      if (!p.autorizado) barClass += " gbar-pendiente-auth";
 
       let celdasHtml = "";
       for (let d = 1; d <= totalDiasMes; d++) {
@@ -2939,7 +2759,7 @@ function renderizarTablaGantt() {
             <div class="gantt-bar ${barClass}" style="left: 4px; width: calc(${widthPct}% + ${(spanDias - 1)}px);"
                  title="${p.nombre_proyecto} (${p.fecha_inicio} al ${p.fecha_fin}) | Meta: ${p.meta_ventas || 0} ventas"
                  onclick="abrirModalDetalleProyecto('${p.id}')">
-              ${!p.autorizado ? '⏳ ' : ''}${p.nombre_proyecto}
+              ${p.nombre_proyecto}
             </div>
           `;
         }
