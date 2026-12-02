@@ -102,7 +102,7 @@
     /* MAIN */
     .app-main { margin-left: var(--sidebar-w); flex: 1; padding: 32px; max-width: calc(100vw - var(--sidebar-w)); }
     .glass-canvas {
-      max-width: 1180px; margin: 0 auto;
+      max-width: 1220px; margin: 0 auto;
       background: var(--surface-glass);
       backdrop-filter: blur(18px);
       border-radius: var(--radius-lg);
@@ -145,13 +145,23 @@
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-    input[type="text"], input[type="email"], input[type="date"], input[type="number"], select, textarea {
+    input[type="text"], input[type="email"], input[type="date"], input[type="time"], input[type="month"], input[type="number"], select, textarea {
       height: 44px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
       font-size: 12px; color: var(--text-main); background: rgba(255, 255, 255, 0.88); outline: none; transition: all 0.2s ease; width: 100%;
     }
     textarea { height: auto; min-height: 85px; resize: vertical; }
     input:focus, select:focus, textarea:focus { background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
     .locked-input { background: rgba(241, 245, 249, 0.75) !important; border-color: var(--border-subtle) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+
+    /* CRONOGRAMA POR DÍA */
+    .crono-day-row {
+      display: flex; gap: 10px; align-items: center; background: rgba(248, 250, 252, 0.9);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .crono-day-badge {
+      min-width: 115px; font-size: 11px; font-weight: 800; color: var(--primary);
+      background: var(--primary-soft); padding: 5px 10px; border-radius: 6px; text-align: center;
+    }
 
     /* SELECTOR DE SEDE */
     .sede-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-bottom: 12px; }
@@ -163,7 +173,7 @@
     .sede-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
     .sede-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 20px; }
 
-    /* REQUERIMIENTOS DINÁMICOS */
+    /* FILAS DINÁMICAS */
     .req-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
     .btn-add-line {
       background: var(--primary-soft); color: var(--primary); border: 1px dashed var(--primary);
@@ -195,9 +205,7 @@
     .st-cerrado     { background: #0f172a; color: #ffffff; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
 
-    .roi-pill {
-      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
-    }
+    .roi-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
     .roi-pos { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .roi-neg { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
@@ -211,7 +219,40 @@
       background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
     }
 
-    /* CONTENEDOR GRÁFICA DASHBOARD */
+    /* ======================================================= */
+    /* VISTA CRONOGRAMA / GANTT (ESTILO MICROSOFT LISTS)       */
+    /* ======================================================= */
+    .gantt-container {
+      border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
+      overflow-x: auto; background: #ffffff; box-shadow: var(--shadow-sm);
+    }
+    .gantt-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1050px; }
+    .gantt-table th, .gantt-table td { border: 1px solid #e2e8f0; padding: 0; height: 42px; }
+    .gantt-task-col {
+      width: 240px !important; position: sticky; left: 0; background: #f8fafc; z-index: 5;
+      padding: 6px 10px !important; text-align: left; border-right: 2px solid #cbd5e1 !important;
+    }
+    .gantt-day-header { text-align: center; font-size: 9px; font-weight: 800; color: var(--text-muted); background: #f8fafc; }
+    .gantt-day-header.weekend { background: #f1f5f9; color: #94a3b8; }
+    .gantt-day-header.today { background: #eff6ff; color: var(--accent); border-bottom: 2px solid var(--accent) !important; }
+    .gantt-cell { position: relative; background: #ffffff; }
+    .gantt-cell.weekend { background: #fafafa; }
+    .gantt-cell.today { background: rgba(37, 99, 235, 0.04); }
+
+    .gantt-bar {
+      position: absolute; top: 6px; height: 28px; border-radius: 6px; z-index: 3;
+      display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 800;
+      color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease;
+    }
+    .gantt-bar:hover { transform: scaleY(1.06); z-index: 4; filter: brightness(1.08); }
+    .gbar-sin-empezar { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .gbar-en-vivo     { background: linear-gradient(90deg, #10b981, #059669); }
+    .gbar-concluido   { background: linear-gradient(90deg, #6366f1, #4338ca); }
+    .gbar-cerrado     { background: linear-gradient(90deg, #1e293b, #0f172a); }
+    .gbar-pendiente-auth { border: 2px dashed rgba(255,255,255,0.85); opacity: 0.85; }
+
+    /* GRÁFICA DASHBOARD */
     .chart-wrapper {
       background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; box-shadow: var(--shadow-sm);
@@ -228,7 +269,7 @@
     .dia-chip:hover { border-color: var(--accent); color: var(--primary); }
     .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
-    /* TABLAS Y MODO CUADRÍCULA MICROSOFT LISTS */
+    /* TABLAS Y MODO CUADRÍCULA */
     .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.85); }
     .modern-table { width: 100%; border-collapse: collapse; font-size: 11px; }
     .modern-table th { background: rgba(248, 250, 252, 0.98); color: var(--primary); font-weight: 800; padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
@@ -304,6 +345,7 @@
     function cambiarVista(vista) {
       document.getElementById("viewPreproyecto").classList.toggle("hidden", vista !== 'preproyecto');
       document.getElementById("viewCartera").classList.toggle("hidden", vista !== 'cartera');
+      document.getElementById("viewGantt").classList.toggle("hidden", vista !== 'gantt');
       document.getElementById("viewDashboard").classList.toggle("hidden", vista !== 'dashboard');
       document.getElementById("viewAccesos").classList.toggle("hidden", vista !== 'accesos');
 
@@ -313,6 +355,7 @@
       });
 
       if (vista === 'cartera') cargarCarteraProyectos();
+      if (vista === 'gantt') cargarVistaGantt();
       if (vista === 'dashboard') cargarDashboardRoi();
       if (vista === 'accesos') cargarPadronUsuarios();
     }
@@ -439,7 +482,7 @@
 
 <!-- MODAL 3: EDITAR PROYECTO EXISTENTE -->
 <div class="modal-overlay" id="modalEditarProyecto">
-  <div class="modal-box" style="max-width: 720px;">
+  <div class="modal-box" style="max-width: 760px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;">Editar Información del Proyecto</h3>
       <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalEditarProyecto')">✕</button>
@@ -454,12 +497,34 @@
         </div>
         <div class="col-6 form-group">
           <label class="form-label">Fecha de Inicio *</label>
-          <input type="date" id="editProyFechaInicio" required>
+          <input type="date" id="editProyFechaInicio" required onchange="regenerarCronogramaEdicion()">
         </div>
         <div class="col-6 form-group">
           <label class="form-label">Fecha de Fin *</label>
-          <input type="date" id="editProyFechaFin" required>
+          <input type="date" id="editProyFechaFin" required onchange="regenerarCronogramaEdicion()">
         </div>
+
+        <!-- CRONOGRAMA EN EDICIÓN -->
+        <div class="col-12 form-group">
+          <label class="form-label">Modalidad de Horario / Cronograma *</label>
+          <select id="editModalidadCrono" onchange="toggleModalidadCronoEdit(this.value)">
+            <option value="Uniforme">Mismo horario todos los días</option>
+            <option value="Por dia">Personalizar horario y actividad por día</option>
+          </select>
+        </div>
+        <div class="col-6 form-group" id="boxEditCronoUniformeIni">
+          <label class="form-label">Hora Inicio</label>
+          <input type="time" id="editHoraIni">
+        </div>
+        <div class="col-6 form-group" id="boxEditCronoUniformeFin">
+          <label class="form-label">Hora Fin</label>
+          <input type="time" id="editHoraFin">
+        </div>
+        <div class="col-12 hidden" id="boxEditCronoPorDia">
+          <label class="form-label" style="color: var(--accent); margin-bottom: 6px; display: block;">Cronograma por Día:</label>
+          <div id="editContenedorDiasCrono"></div>
+        </div>
+
         <div class="col-6 form-group">
           <label class="form-label">Tipo de Sede *</label>
           <select id="editProyTipoSede">
@@ -480,6 +545,28 @@
           <textarea id="editProyEstrategia" required></textarea>
         </div>
 
+        <!-- METAS EN EDICIÓN -->
+        <div class="col-4 form-group">
+          <label class="form-label">Estimación Prospectos *</label>
+          <input type="number" id="editMetaProspectos" min="1" required oninput="calcularConversionEdit()">
+        </div>
+        <div class="col-4 form-group">
+          <label class="form-label">Estimación Ventas *</label>
+          <input type="number" id="editMetaVentas" min="0" required oninput="calcularConversionEdit()">
+        </div>
+        <div class="col-4 form-group">
+          <label class="form-label">% Conversión Estimada</label>
+          <input type="text" id="editMetaConversion" class="locked-input" readonly>
+        </div>
+
+        <!-- VEHÍCULOS DE EXHIBICIÓN EN EDICIÓN -->
+        <div class="col-12">
+          <label class="form-label" style="margin-bottom: 6px; display: block;">Unidades de Exhibición (Opcional)</label>
+          <div id="editContenedorVehiculos"></div>
+          <button type="button" class="btn-add-line" style="margin-top: 4px;" onclick="agregarFilaVehiculoEdit()">🚗 Agregar Unidad</button>
+        </div>
+
+        <!-- REQUERIMIENTOS EN EDICIÓN -->
         <div class="col-12">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <label class="form-label" style="margin: 0;">Requerimientos y Presupuesto</label>
@@ -595,7 +682,7 @@
 
 <!-- MODAL 5: VISOR COMPLETO DE PROYECTO (EL OJO) -->
 <div class="modal-overlay" id="modalDetalleProyecto">
-  <div class="modal-box" style="max-width: 680px;">
+  <div class="modal-box" style="max-width: 720px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <div>
         <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="detNombreProyecto">Ficha de Proyecto</h3>
@@ -619,6 +706,9 @@
       <strong>Solicitante:</strong> <span id="detCreador">--</span> | <strong>Vigencia:</strong> <span id="detFechas">--</span>
     </div>
 
+    <!-- CRONOGRAMA OPERATIVO EN VISOR -->
+    <div id="detBoxCronograma" style="background: rgba(248, 250, 252, 0.9); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px;"></div>
+
     <div class="form-grid" style="margin-bottom: 12px;">
       <div class="col-6" style="background: rgba(248, 250, 252, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px;">
         <div class="form-label" style="margin-bottom: 4px;">Objetivo del Proyecto</div>
@@ -627,6 +717,18 @@
       <div class="col-6" style="background: rgba(248, 250, 252, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px;">
         <div class="form-label" style="margin-bottom: 4px;">Contexto Extendido / Estrategia</div>
         <div style="font-size: 11px; line-height: 1.4;" id="detEstrategia"></div>
+      </div>
+    </div>
+
+    <!-- METAS COMERCIALES Y VEHÍCULOS DE EXHIBICIÓN -->
+    <div class="form-grid" style="margin-bottom: 12px;">
+      <div class="col-6" style="background: var(--primary-soft); border-radius: var(--radius-sm); padding: 10px; font-size: 11px;">
+        <div class="form-label" style="color: var(--primary); margin-bottom: 4px;">Metas Proyectadas</div>
+        <div id="detBoxMetas"></div>
+      </div>
+      <div class="col-6" style="background: rgba(248, 250, 252, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; font-size: 11px;">
+        <div class="form-label" style="margin-bottom: 4px;">Unidades de Exhibición</div>
+        <div id="detBoxVehiculos"></div>
       </div>
     </div>
 
@@ -733,7 +835,7 @@
   </div>
 </div>
 
-<!-- SIDEBAR IZQUIERDA (ORDEN DE PESTAÑAS ACTUALIZADO) -->
+<!-- SIDEBAR IZQUIERDA (5 PESTAÑAS) -->
 <aside class="app-sidebar">
   <div class="sidebar-brand">
     <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
@@ -753,13 +855,14 @@
     <button type="button" class="nav-btn" data-view="cartera" onclick="cambiarVista('cartera')">
       <span>📊</span> Cartera y Cierres
     </button>
-    <!-- 3RA PESTAÑA: DASHBOARD ROI (DIRECTIVO, GERENCIAS Y ADMIN) -->
+    <button type="button" class="nav-btn hidden" id="btnNavGantt" data-view="gantt" onclick="cambiarVista('gantt')">
+      <span>📅</span> Cronograma (Gantt)
+    </button>
     <button type="button" class="nav-btn hidden" id="btnNavDashboard" data-view="dashboard" onclick="cambiarVista('dashboard')">
       <span>📈</span> Dashboard ROI
     </button>
 
     <div class="nav-label" id="lblNavAdmin" style="margin-top: 8px;">Administración</div>
-    <!-- 4TA PESTAÑA: PADRÓN DE ACCESOS (SOLO ADMIN) -->
     <button type="button" class="nav-btn hidden" id="btnNavAccesos" data-view="accesos" onclick="cambiarVista('accesos')">
       <span>🔐</span> Padrón de Accesos
     </button>
@@ -781,14 +884,15 @@
       <div class="header-branding">
         <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
         <h1>Solicitud Formal de Pre-Proyecto</h1>
-        <p>Registra la iniciativa para autorización directiva antes de crear la campaña en Claxcar y Seekop.</p>
+        <p>Planeación integral de activación: fechas, cronograma operativo, metas comerciales y presupuesto.</p>
       </div>
 
       <form id="formPreproyecto" onsubmit="event.preventDefault(); guardarNuevoPreproyecto();">
+        <!-- SECCIÓN 1: DATOS, FECHAS Y CRONOGRAMA -->
         <div class="section-card" style="padding-top:0; margin-top:0; border-top:none;">
           <div class="section-header">
             <div class="section-num">1</div>
-            <div class="section-title">Datos Generales y Fechas del Evento</div>
+            <div class="section-title">Datos Generales, Fechas y Cronograma Operativo</div>
           </div>
           <div class="form-grid">
             <div class="col-6 form-group">
@@ -801,15 +905,40 @@
             </div>
             <div class="col-6 form-group">
               <label class="form-label">Fecha de Inicio *</label>
-              <input type="date" id="proyFechaInicio" required>
+              <input type="date" id="proyFechaInicio" required onchange="generarFilasCronogramaCaptura()">
             </div>
             <div class="col-6 form-group">
               <label class="form-label">Fecha de Fin *</label>
-              <input type="date" id="proyFechaFin" required>
+              <input type="date" id="proyFechaFin" required onchange="generarFilasCronogramaCaptura()">
+            </div>
+
+            <div class="col-12 form-group">
+              <label class="form-label">Modalidad de Horario y Agenda *</label>
+              <select id="proyModalidadCrono" onchange="toggleModalidadCronoCaptura(this.value)">
+                <option value="Uniforme">Mismo horario todos los días del evento</option>
+                <option value="Por dia">Personalizar cronograma y horario por día</option>
+              </select>
+            </div>
+
+            <div class="col-6 form-group" id="boxCronoUniformeIni">
+              <label class="form-label">Hora de Inicio *</label>
+              <input type="time" id="proyHoraIni" value="09:00">
+            </div>
+            <div class="col-6 form-group" id="boxCronoUniformeFin">
+              <label class="form-label">Hora de Fin *</label>
+              <input type="time" id="proyHoraFin" value="18:00">
+            </div>
+
+            <div class="col-12 hidden" id="boxCronoPorDia">
+              <label class="form-label" style="color: var(--accent); margin-bottom: 6px; display: block;">Agenda por Día (Define horario y actividad específica de cada fecha):</label>
+              <div id="contenedorDiasCronograma">
+                <div style="font-size: 11px; color: var(--text-muted); font-style: italic;">Selecciona primero la Fecha de Inicio y Fecha de Fin arriba para desplegar los días.</div>
+              </div>
             </div>
           </div>
         </div>
 
+        <!-- SECCIÓN 2: SEDE -->
         <div class="section-card">
           <div class="section-header">
             <div class="section-num">2</div>
@@ -846,27 +975,53 @@
           </div>
         </div>
 
+        <!-- SECCIÓN 3: OBJETIVO, ESTRATEGIA Y METAS COMERCIALES -->
         <div class="section-card">
           <div class="section-header">
             <div class="section-num">3</div>
-            <div class="section-title">Objetivo y Estrategia Comercial</div>
+            <div class="section-title">Objetivo, Estrategia y Proyección de Ventas</div>
           </div>
           <div class="form-grid">
             <div class="col-12 form-group">
               <label class="form-label">Objetivo Descriptivo del Proyecto *</label>
-              <textarea id="proyObjetivo" required placeholder="Describe qué se busca lograr (ej. generación de 150 leads perfilados, 12 cierres de unidad...)"></textarea>
+              <textarea id="proyObjetivo" required placeholder="Describe qué se busca lograr con esta activación..."></textarea>
             </div>
             <div class="col-12 form-group">
               <label class="form-label">Contexto Extendido / Estrategia para que la Activación Funcione *</label>
-              <textarea id="proyEstrategia" required placeholder="Detalla la mecánica, pauta digital, inventario a exhibir, promociones o guardias de asesores..."></textarea>
+              <textarea id="proyEstrategia" required placeholder="Detalla la mecánica, pauta digital, promociones o dinámica operativa..."></textarea>
+            </div>
+
+            <div class="col-4 form-group">
+              <label class="form-label">Estimación de Prospectos (Leads) *</label>
+              <input type="number" id="proyMetaProspectos" required min="1" placeholder="Ej. 120" oninput="calcularConversionCaptura()">
+            </div>
+            <div class="col-4 form-group">
+              <label class="form-label">Estimación de Ventas (Cierres) *</label>
+              <input type="number" id="proyMetaVentas" required min="0" placeholder="Ej. 10" oninput="calcularConversionCaptura()">
+            </div>
+            <div class="col-4 form-group">
+              <label class="form-label">% de Conversión Estimada (Auto)</label>
+              <input type="text" id="proyMetaConversion" class="locked-input" readonly value="0.0%" style="font-weight: 800; color: var(--primary) !important;">
             </div>
           </div>
         </div>
 
+        <!-- SECCIÓN 4: UNIDADES DE EXHIBICIÓN (OPCIONAL) -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-num">4</div>
+            <div class="section-title">Unidades de Exhibición (Opcional)</div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Si el evento requiere trasladar o apartar vehículos de piso, agrega el Modelo y Año.</p>
+          <div id="contenedorVehiculos"></div>
+          <button type="button" class="btn-add-line" onclick="agregarFilaVehiculo()">🚗 Agregar Unidad de Exhibición</button>
+        </div>
+
+        <!-- SECCIÓN 5: REQUERIMIENTOS CON COSTO Y ARCHIVOS -->
         <div class="section-card">
           <div class="section-header" style="justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div class="section-num">4</div>
+              <div class="section-num">5</div>
               <div class="section-title">Requerimientos con Costo & Material Adjunto</div>
             </div>
             <div style="font-size: 12px; font-weight: 800; color: var(--primary);">
@@ -906,11 +1061,16 @@
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Cartera de Proyectos y Resultados</h1>
-          <p id="subtituloCarteraPerfil">Autorización directiva, asignación de responsables y cierre con exportación Seekop.</p>
+          <p id="subtituloCarteraPerfil">Planeación mensual, autorización directiva y cierre con exportación Seekop.</p>
         </div>
-        <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
-          🔄 Actualizar
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0; background: var(--accent);" onclick="descargarFichaTecnicaMes()">
+            📄 Ficha Técnica del Mes
+          </button>
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
+            🔄 Actualizar
+          </button>
+        </div>
       </div>
 
       <div class="kpi-container">
@@ -938,10 +1098,16 @@
 
       <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center;">
         <button type="button" id="btnFiltroMisProyectos" class="btn-submit" style="width: auto; height: 38px; padding: 0 14px; margin: 0; font-size: 11px; background: #ffffff; color: var(--primary); border: 1px solid var(--border-strong);" onclick="toggleMisProyectos()">
-          👤 Solo ver mis proyectos
+          👤 Mis proyectos
         </button>
 
-        <select id="filProyDist" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
+        <div style="display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0 10px; height: 38px;">
+          <span style="font-size: 10px; font-weight: 800; color: var(--text-muted);">MES:</span>
+          <input type="month" id="filProyMes" style="border: none; height: 34px; padding: 0; font-size: 11px; width: 130px; background: transparent;" onchange="filtrarCarteraProyectos()">
+          <button type="button" style="border: none; background: none; font-size: 11px; color: var(--danger); cursor: pointer; font-weight: 800;" title="Limpiar filtro de mes" onclick="document.getElementById('filProyMes').value=''; filtrarCarteraProyectos();">✕</button>
+        </div>
+
+        <select id="filProyDist" style="flex: 1; min-width: 160px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODAS">Distribuidora: Todas</option>
           <option value="Automaya">Automaya</option>
           <option value="Caribe">Caribe</option>
@@ -950,7 +1116,7 @@
           <option value="GrupoCER">GrupoCER</option>
         </select>
 
-        <select id="filProyEstatus" style="flex: 1; min-width: 180px; height: 38px;" onchange="filtrarCarteraProyectos()">
+        <select id="filProyEstatus" style="flex: 1; min-width: 150px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODOS">Estatus: Todos</option>
           <option value="Sin empezar">Sin empezar</option>
           <option value="En vivo">En vivo</option>
@@ -958,7 +1124,7 @@
           <option value="Cerrado">Cerrado</option>
         </select>
 
-        <input type="text" id="filProyTexto" placeholder="🔍 Buscar por nombre, sede o solicitante..." style="flex: 2; min-width: 200px; height: 38px;" oninput="filtrarCarteraProyectos()">
+        <input type="text" id="filProyTexto" placeholder="🔍 Buscar proyecto, sede o creador..." style="flex: 2; min-width: 180px; height: 38px;" oninput="filtrarCarteraProyectos()">
       </div>
 
       <div class="table-container">
@@ -984,7 +1150,42 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- PESTAÑA 3: DASHBOARD ROI (13 MESES)        -->
+  <!-- PESTAÑA 3: CRONOGRAMA / GANTT              -->
+  <!-- ========================================== -->
+  <div id="viewGantt" class="view-section hidden">
+    <div class="glass-canvas">
+      <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h1>Cronograma Mensual de Activaciones (Vista Gantt)</h1>
+          <p>Visualización de empalmes, ocupación de flotilla y cobertura por día.</p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <input type="month" id="ganttMesSelector" style="height: 36px; width: 165px; font-size: 11px; font-weight: 700;" onchange="renderizarTablaGantt()">
+          <select id="ganttDistSelector" style="height: 36px; width: 180px; font-size: 11px;" onchange="renderizarTablaGantt()">
+            <option value="TODAS">Distribuidora: Todas</option>
+            <option value="Automaya">Automaya</option>
+            <option value="Caribe">Caribe</option>
+            <option value="Chetumal">Chetumal</option>
+            <option value="Millenium">Millenium</option>
+            <option value="GrupoCER">GrupoCER</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 14px; margin-bottom: 12px; font-size: 11px; font-weight: 700; flex-wrap: wrap;">
+        <span style="color: #d97706;">🟠 Sin empezar</span>
+        <span style="color: #059669;">🟢 En vivo</span>
+        <span style="color: #4338ca;">🔵 Concluido</span>
+        <span style="color: #0f172a;">⬛ Cerrado (Con ROI)</span>
+        <span style="color: var(--text-muted);">| 💡 Haz clic sobre cualquier barra para abrir su Ficha Técnica</span>
+      </div>
+
+      <div class="gantt-container" id="contenedorGantt"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PESTAÑA 4: DASHBOARD ROI (13 MESES)        -->
   <!-- ========================================== -->
   <div id="viewDashboard" class="view-section hidden">
     <div class="glass-canvas">
@@ -998,7 +1199,6 @@
         </button>
       </div>
 
-      <!-- GRÁFICA LÍNEA DE TIEMPO 13 MESES -->
       <div class="chart-wrapper">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Tendencia Mensual de ROI Promedio (%)</span>
@@ -1012,7 +1212,6 @@
         </div>
       </div>
 
-      <!-- FILTRO POR MES Y DESGLOSE DE ACTIVACIONES DEL MES -->
       <div class="section-card" style="padding-top: 18px; margin-top: 10px;">
         <div class="section-header" style="justify-content: space-between; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -1047,7 +1246,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- PESTAÑA 4: PADRÓN DE ACCESOS (SOLO ADMIN)  -->
+  <!-- PESTAÑA 5: PADRÓN DE ACCESOS (SOLO ADMIN)  -->
   <!-- ========================================== -->
   <div id="viewAccesos" class="view-section hidden">
     <div class="glass-canvas">
@@ -1104,6 +1303,9 @@ let proyectoEdicionActual = null;
 
 window.onload = function() {
   agregarFilaRequerimiento();
+  const hoy = new Date();
+  const mesActualStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  document.getElementById("ganttMesSelector").value = mesActualStr;
   verificarSesion();
 };
 
@@ -1194,16 +1396,16 @@ function aplicarPerfilEnInterfaz() {
   const distUser = usuarioActual.distribuidoras;
   const esAdmin = (rol === 'Admin');
   const esCorporativo = (distUser === 'GrupoCER' || esAdmin);
-  const puedeVerDashboard = (rol === 'Directivo' || rol === 'Gerencias' || esAdmin);
+  const puedeVerEjecutivo = (rol === 'Directivo' || rol === 'Gerencias' || esAdmin);
 
-  // Pestaña 3 (Dashboard ROI) visible para Directivo, Gerencias y Admin
-  document.getElementById("btnNavDashboard").classList.toggle("hidden", !puedeVerDashboard);
+  document.getElementById("btnNavGantt").classList.toggle("hidden", !puedeVerEjecutivo);
+  document.getElementById("btnNavDashboard").classList.toggle("hidden", !puedeVerEjecutivo);
 
-  // Pestaña 4 (Padrón de Accesos) exclusiva para Admin
   document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
 
   document.getElementById("filProyDist").classList.toggle("hidden", !esCorporativo);
+  document.getElementById("ganttDistSelector").classList.toggle("hidden", !esCorporativo);
   document.getElementById("subtituloCarteraPerfil").innerText = esCorporativo 
     ? "Vista Corporativa Global: Todas las distribuidoras de Grupo CER." 
     : `Vista de Distribuidora: Proyectos activos de ${distUser}.`;
@@ -1240,6 +1442,65 @@ function poblarAgenciasPorDistribuidoraUsuario(dist) {
 // ==========================================
 // 1. PESTAÑA 1: LANZAR PRE-PROYECTO
 // ==========================================
+function generarDiasEntreFechas(fIniStr, fFinStr) {
+  const dias = [];
+  if (!fIniStr || !fFinStr || fFinStr < fIniStr) return dias;
+  let actual = new Date(fIniStr + "T00:00:00");
+  const fin = new Date(fFinStr + "T00:00:00");
+  const opcionesFormato = { weekday: 'short', day: '2-digit', month: 'short' };
+
+  while (actual <= fin) {
+    const iso = actual.toISOString().split('T')[0];
+    const legible = actual.toLocaleDateString('es-MX', opcionesFormato);
+    dias.push({ iso, legible });
+    actual.setDate(actual.getDate() + 1);
+  }
+  return dias;
+}
+
+function toggleModalidadCronoCaptura(mod) {
+  const esPorDia = (mod === 'Por dia');
+  document.getElementById("boxCronoUniformeIni").classList.toggle("hidden", esPorDia);
+  document.getElementById("boxCronoUniformeFin").classList.toggle("hidden", esPorDia);
+  document.getElementById("boxCronoPorDia").classList.toggle("hidden", !esPorDia);
+  if (esPorDia) generarFilasCronogramaCaptura();
+}
+
+function generarFilasCronogramaCaptura() {
+  const mod = document.getElementById("proyModalidadCrono").value;
+  if (mod !== 'Por dia') return;
+
+  const fIni = document.getElementById("proyFechaInicio").value;
+  const fFin = document.getElementById("proyFechaFin").value;
+  const cont = document.getElementById("contenedorDiasCronograma");
+
+  if (!fIni || !fFin || fFin < fIni) {
+    cont.innerHTML = '<div style="font-size: 11px; color: var(--danger);">Selecciona un rango de fechas válido (Fecha Fin mayor o igual a Fecha Inicio).</div>';
+    return;
+  }
+
+  const dias = generarDiasEntreFechas(fIni, fFin);
+  cont.innerHTML = "";
+  dias.forEach(d => {
+    cont.innerHTML += `
+      <div class="crono-day-row" data-iso="${d.iso}" data-legible="${d.legible}">
+        <div class="crono-day-badge">📅 ${d.legible}</div>
+        <input type="text" class="crono-horario" placeholder="Horario (ej. 10:00 - 19:00)" style="flex: 1; height: 36px;">
+        <input type="text" class="crono-actividad" placeholder="Actividad / Dinámica del día..." style="flex: 2; height: 36px;">
+      </div>
+    `;
+  });
+}
+
+function calcularConversionCaptura() {
+  const prosp = parseFloat(document.getElementById("proyMetaProspectos").value) || 0;
+  const ventas = parseFloat(document.getElementById("proyMetaVentas").value) || 0;
+  let conv = 0;
+  if (prosp > 0) conv = (ventas / prosp) * 100;
+  document.getElementById("proyMetaConversion").value = `${conv.toFixed(1)}%`;
+  return parseFloat(conv.toFixed(2));
+}
+
 function seleccionarTipoSede(tipo) {
   document.getElementById("proyTipoSede").value = tipo;
   const esDentro = (tipo === 'Dentro de Agencia');
@@ -1249,6 +1510,18 @@ function seleccionarTipoSede(tipo) {
 
   document.getElementById("boxSedeDentro").classList.toggle("hidden", !esDentro);
   document.getElementById("boxSedeFuera").classList.toggle("hidden", esDentro);
+}
+
+function agregarFilaVehiculo() {
+  const cont = document.getElementById("contenedorVehiculos");
+  const row = document.createElement("div");
+  row.className = "req-row veh-row";
+  row.innerHTML = `
+    <input type="text" class="veh-modelo" placeholder="Modelo (ej. Attitude GT, Jeep Compass...)" style="flex: 2; height: 38px;">
+    <input type="text" class="veh-anio" placeholder="Año (ej. 2026)" style="flex: 1; height: 38px;">
+    <button type="button" class="btn-action-icon" style="color: var(--danger); height: 38px; width: 38px;" onclick="this.parentElement.remove();">✕</button>
+  `;
+  cont.appendChild(row);
 }
 
 function agregarFilaRequerimiento() {
@@ -1306,6 +1579,24 @@ async function guardarNuevoPreproyecto() {
     return;
   }
 
+  const modCrono = document.getElementById("proyModalidadCrono").value;
+  let cronogramaObj = { modalidad: modCrono };
+  if (modCrono === 'Uniforme') {
+    cronogramaObj.hora_inicio = document.getElementById("proyHoraIni").value || "09:00";
+    cronogramaObj.hora_fin = document.getElementById("proyHoraFin").value || "18:00";
+  } else {
+    const diasArr = [];
+    document.querySelectorAll("#contenedorDiasCronograma .crono-day-row").forEach(row => {
+      diasArr.push({
+        fecha: row.getAttribute("data-iso"),
+        legible: row.getAttribute("data-legible"),
+        horario: row.querySelector(".crono-horario").value.trim() || "Horario general",
+        actividad: row.querySelector(".crono-actividad").value.trim() || "Activación en sitio"
+      });
+    });
+    cronogramaObj.dias = diasArr;
+  }
+
   const tipoSede = document.getElementById("proyTipoSede").value;
   let agenciaOLugar = "";
   if (tipoSede === 'Dentro de Agencia') {
@@ -1316,17 +1607,29 @@ async function guardarNuevoPreproyecto() {
     if (!agenciaOLugar) { alert("Escribe la ubicación externa del evento."); return; }
   }
 
+  const vehiculos = [];
+  document.querySelectorAll("#contenedorVehiculos .veh-row").forEach(row => {
+    const mod = row.querySelector(".veh-modelo").value.trim();
+    const anio = row.querySelector(".veh-anio").value.trim();
+    if (mod || anio) vehiculos.push({ modelo: mod, anio: anio });
+  });
+
   const reqs = [];
   document.querySelectorAll("#contenedorRequerimientos .req-row").forEach(row => {
+    if (row.classList.contains("veh-row")) return;
     const c = row.querySelector(".req-concepto").value.trim();
     const m = parseFloat(row.querySelector(".req-costo").value) || 0;
     if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
   });
   const inversionTotal = recalcularInversionTotal();
 
+  const metaProsp = parseInt(document.getElementById("proyMetaProspectos").value) || 0;
+  const metaVentas = parseInt(document.getElementById("proyMetaVentas").value) || 0;
+  const metaConv = calcularConversionCaptura();
+
   const btn = document.getElementById("btnGuardarPreproyecto");
   btn.disabled = true;
-  btn.innerText = "Guardando pre-proyecto...";
+  btn.innerText = "Guardando planeación...";
 
   try {
     const f1 = document.getElementById("fileProy1").files[0];
@@ -1338,11 +1641,16 @@ async function guardarNuevoPreproyecto() {
       nombre_proyecto: document.getElementById("proyNombre").value.trim(),
       fecha_inicio: fInicio,
       fecha_fin: fFin,
+      cronograma: cronogramaObj,
       tipo_sede: tipoSede,
       distribuidora: usuarioActual.distribuidoras,
       agencia_o_lugar: agenciaOLugar,
       objetivo: document.getElementById("proyObjetivo").value.trim(),
       estrategia: document.getElementById("proyEstrategia").value.trim(),
+      meta_prospectos: metaProsp,
+      meta_ventas: metaVentas,
+      meta_conversion: metaConv,
+      vehiculos_exhibicion: vehiculos,
       requerimientos: reqs,
       inversion_total: inversionTotal,
       archivo_1_url: url1,
@@ -1356,9 +1664,13 @@ async function guardarNuevoPreproyecto() {
 
     if (error) throw error;
 
-    mostrarToast("Pre-Proyecto Enviado", "Quedó registrado en espera de autorización directiva.");
+    mostrarToast("Pre-Proyecto Registrado", "La planeación se guardó correctamente en el portal.");
     document.getElementById("formPreproyecto").reset();
+    document.getElementById("contenedorVehiculos").innerHTML = "";
     document.getElementById("contenedorRequerimientos").innerHTML = "";
+    document.getElementById("boxCronoPorDia").classList.add("hidden");
+    document.getElementById("boxCronoUniformeIni").classList.remove("hidden");
+    document.getElementById("boxCronoUniformeFin").classList.remove("hidden");
     agregarFilaRequerimiento();
     recalcularInversionTotal();
     aplicarPerfilEnInterfaz();
@@ -1372,14 +1684,14 @@ async function guardarNuevoPreproyecto() {
 }
 
 // ==========================================
-// 2. PESTAÑA 2: CARTERA DE PROYECTOS Y CIERRES
+// 2. PESTAÑA 2: CARTERA DE PROYECTOS Y FICHA TÉCNICA MENSUAL
 // ==========================================
 async function cargarCarteraProyectos() {
   const tb = document.querySelector("#tblProyectos tbody");
   tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">Cargando proyectos...</td></tr>';
 
   try {
-    const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('created_at', { ascending: false });
+    const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('fecha_inicio', { ascending: false });
     if (error) throw error;
 
     const todos = data || [];
@@ -1433,22 +1745,24 @@ function toggleMisProyectos() {
   } else {
     btn.style.background = "#ffffff";
     btn.style.color = "var(--primary)";
-    btn.innerText = "👤 Solo ver mis proyectos";
+    btn.innerText = "👤 Mis proyectos";
   }
   filtrarCarteraProyectos();
 }
 
-function filtrarCarteraProyectos() {
+function obtenerListaCarteraFiltrada() {
+  const fMes = document.getElementById("filProyMes").value;
   const fDist = document.getElementById("filProyDist").value;
   const fEst = document.getElementById("filProyEstatus").value;
   const fTxt = document.getElementById("filProyTexto").value.toLowerCase().trim();
-  const tb = document.querySelector("#tblProyectos tbody");
-  tb.innerHTML = "";
 
   let lista = proyectosEnMemoria;
 
   if (filtroMisProyectosActivo) {
     lista = lista.filter(p => p.creado_por_email === usuarioActual.email_corporativo);
+  }
+  if (fMes) {
+    lista = lista.filter(p => p.fecha_inicio && p.fecha_inicio.startsWith(fMes));
   }
   if (!document.getElementById("filProyDist").classList.contains("hidden") && fDist !== "TODAS") {
     lista = lista.filter(p => p.distribuidora === fDist);
@@ -1461,6 +1775,13 @@ function filtrarCarteraProyectos() {
       p.creado_por_nombre.toLowerCase().includes(fTxt)
     );
   }
+  return lista;
+}
+
+function filtrarCarteraProyectos() {
+  const lista = obtenerListaCarteraFiltrada();
+  const tb = document.querySelector("#tblProyectos tbody");
+  tb.innerHTML = "";
 
   if (lista.length === 0) {
     tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">No hay proyectos con estos filtros.</td></tr>';
@@ -1483,7 +1804,6 @@ function filtrarCarteraProyectos() {
     if (p.autorizado) authBadge = `<span class="auth-pill auth-si">✓ Autorizado</span>`;
     else if (p.rechazado) authBadge = `<span class="auth-pill auth-rec">🚫 Rechazado</span>`;
 
-    // Semaforización en verde o rojo para ROI
     const roiTxt = p.estatus_calculado === 'Cerrado' 
       ? renderBadgeRoi(p.roi_porcentaje)
       : '<span style="color: var(--text-soft);">--</span>';
@@ -1523,7 +1843,180 @@ function filtrarCarteraProyectos() {
   });
 }
 
-// 2.1 DICTAMEN DIRECTIVO DENTRO DE LA PLATAFORMA
+// ==========================================
+// 2.0 GENERADOR DE FICHA TÉCNICA DEL MES (IMPRIMIBLE / PDF)
+// ==========================================
+function descargarFichaTecnicaMes() {
+  const mesSeleccionado = document.getElementById("filProyMes").value;
+  if (!mesSeleccionado) {
+    alert("Selecciona primero un mes en el filtro 'MES:' (ej. Diciembre 2026) para generar la Ficha Técnica de ese periodo.");
+    return;
+  }
+
+  const proyectosMes = obtenerListaCarteraFiltrada();
+  if (proyectosMes.length === 0) {
+    alert("No hay activaciones registradas para el mes seleccionado con los filtros actuales.");
+    return;
+  }
+
+  const [yyyy, mm] = mesSeleccionado.split('-');
+  const nombresLargos = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const tituloMes = `${nombresLargos[parseInt(mm, 10) - 1]} ${yyyy}`;
+
+  let inversionMes = 0;
+  let metaLeadsMes = 0;
+  let metaVentasMes = 0;
+  proyectosMes.forEach(p => {
+    inversionMes += parseFloat(p.inversion_total) || 0;
+    metaLeadsMes += parseInt(p.meta_prospectos) || 0;
+    metaVentasMes += parseInt(p.meta_ventas) || 0;
+  });
+
+  let fichasHtml = "";
+  proyectosMes.forEach((p, index) => {
+    let cronoTxt = "";
+    const cr = p.cronograma || {};
+    if (cr.modalidad === 'Por dia' && Array.isArray(cr.dias)) {
+      cronoTxt = cr.dias.map(d => `<li><strong>${d.legible}:</strong> [${d.horario}] ${d.actividad}</li>`).join("");
+      cronoTxt = `<ul style="margin-left:16px; margin-top:4px;">${cronoTxt}</ul>`;
+    } else {
+      cronoTxt = `Horario uniforme todos los días: <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
+    }
+
+    const vehs = Array.isArray(p.vehiculos_exhibicion) ? p.vehiculos_exhibicion : [];
+    const vehTxt = vehs.length > 0 ? vehs.map(v => `${v.modelo} (${v.anio})`).join(", ") : "Sin unidades asignadas";
+
+    const resps = Array.isArray(p.responsables) ? p.responsables : [];
+    const respTxt = resps.length > 0 ? resps.map(r => `${r.nombre} (${r.dias})`).join(" | ") : "Por definir";
+
+    const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
+    const reqRows = reqs.map(r => `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString('es-MX',{minimumFractionDigits:2})}</td></tr>`).join("");
+
+    let bloqueResultadosHtml = "";
+    if (p.estatus_calculado === 'Cerrado') {
+      const res = p.resumen_seekop || {};
+      const convReal = res.total > 0 ? ((res.venta / res.total) * 100).toFixed(1) : "0.0";
+      bloqueResultadosHtml = `
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:6px; margin-top:10px;">
+          <div style="font-weight:800; color:#065f46; font-size:11px; text-transform:uppercase; margin-bottom:4px;">Resultados Reales (Cierre Seekop)</div>
+          <table style="width:100%; font-size:11px; border-collapse:collapse;">
+            <tr>
+              <td><strong>Leads Reales:</strong> ${res.total || 0} (Meta: ${p.meta_prospectos || 0})</td>
+              <td><strong>Ventas Reales:</strong> ${res.venta || 0} (Meta: ${p.meta_ventas || 0})</td>
+              <td><strong>Conversión Real:</strong> ${convReal}% (Meta: ${p.meta_conversion || 0}%)</td>
+              <td><strong>Utilidad:</strong> $${(parseFloat(p.utilidad_total)||0).toLocaleString('es-MX',{minimumFractionDigits:2})}</td>
+              <td><strong>ROI Final:</strong> <span style="font-weight:800; color:${p.roi_porcentaje >= 0 ? '#059669' : '#dc2626'};">${p.roi_porcentaje}%</span></td>
+            </tr>
+          </table>
+        </div>
+      `;
+    } else {
+      bloqueResultadosHtml = `
+        <div style="background:#f8fafc; border:1px dashed #cbd5e1; padding:10px; border-radius:6px; margin-top:10px;">
+          <div style="font-weight:800; color:#64748b; font-size:10px; text-transform:uppercase; margin-bottom:4px;">Resultados Reales (Pendiente de Ejecución / Cierre)</div>
+          <table style="width:100%; font-size:11px; color:#64748b;">
+            <tr>
+              <td>Leads Reales: ________</td>
+              <td>Ventas Reales: ________</td>
+              <td>Conversión Real: _____%</td>
+              <td>Utilidad Real: $__________</td>
+              <td>ROI: _____%</td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    fichasHtml += `
+      <div style="border:1.5px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:18px; page-break-inside:avoid;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0b1e42; padding-bottom:6px; margin-bottom:10px;">
+          <div>
+            <span style="font-size:10px; font-weight:800; color:#2563eb; text-transform:uppercase;">Activación #${index + 1} • ${p.distribuidora}</span>
+            <h2 style="font-size:15px; color:#0b1e42; margin:2px 0;">${p.nombre_proyecto}</h2>
+          </div>
+          <div style="text-align:right; font-size:11px;">
+            <span style="background:#edf2f9; color:#0b1e42; padding:3px 8px; border-radius:6px; font-weight:800;">${p.estatus_calculado.toUpperCase()}</span><br>
+            <span style="color:#475569; font-size:10px;">Vigencia: <strong>${p.fecha_inicio} al ${p.fecha_fin}</strong></span>
+          </div>
+        </div>
+
+        <table style="width:100%; font-size:11px; margin-bottom:8px;">
+          <tr>
+            <td style="width:50%;"><strong>Sede (${p.tipo_sede}):</strong> ${p.agencia_o_lugar}</td>
+            <td style="width:50%;"><strong>Responsable Solicitante:</strong> ${p.creado_por_nombre}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding-top:4px;"><strong>Unidades de Exhibición:</strong> ${vehTxt}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding-top:4px;"><strong>Guardia Asignada:</strong> ${respTxt}</td>
+          </tr>
+        </table>
+
+        <div style="background:#f8fafc; padding:8px 10px; border-radius:6px; font-size:11px; margin-bottom:8px;">
+          <strong>Cronograma y Horarios:</strong> ${cronoTxt}
+        </div>
+
+        <div style="display:flex; gap:12px; font-size:11px; margin-bottom:8px;">
+          <div style="flex:1; background:#f8fafc; padding:8px; border-radius:6px;"><strong>Objetivo:</strong><br>${p.objetivo}</div>
+          <div style="flex:1; background:#f8fafc; padding:8px; border-radius:6px;"><strong>Estrategia Comercial:</strong><br>${p.estrategia}</div>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:flex-start; font-size:11px;">
+          <div style="flex:1.4;">
+            <strong>Desglose de Inversión:</strong>
+            <table style="width:100%; border-collapse:collapse; margin-top:4px; font-size:10px;" border="1" bordercolor="#e2e8f0">
+              ${reqRows}
+              <tr style="background:#edf2f9; font-weight:800;">
+                <td style="padding:4px;">INVERSIÓN TOTAL ESTIMADA</td>
+                <td style="padding:4px; text-align:right;">$${(parseFloat(p.inversion_total)||0).toLocaleString('es-MX',{minimumFractionDigits:2})} MXN</td>
+              </tr>
+            </table>
+          </div>
+          <div style="flex:1; background:#eff6ff; border:1px solid #bfdbfe; padding:8px; border-radius:6px;">
+            <strong style="color:#1e40af;">Metas Proyectadas:</strong><br>
+            • Prospectos Estimados: <strong>${p.meta_prospectos || 0}</strong><br>
+            • Ventas Estimadas: <strong>${p.meta_ventas || 0}</strong><br>
+            • Conversión Esperada: <strong>${p.meta_conversion || 0}%</strong>
+          </div>
+        </div>
+
+        ${bloqueResultadosHtml}
+      </div>
+    `;
+  });
+
+  const ventanaImpresion = window.open('', '_blank');
+  ventanaImpresion.document.write(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>Ficha Técnica de Activaciones - ${tituloMes} | Grupo CER</title>
+      <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; padding: 24px; max-width: 960px; margin: 0 auto; }
+        @media print { .no-print { display: none; } body { padding: 0; } }
+      </style>
+    </head>
+    <body>
+      <div class="no-print" style="background:#0b1e42; color:#fff; padding:10px 16px; border-radius:8px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; font-weight:bold;">Vista Previa de Ficha Técnica Mensual (${tituloMes})</span>
+        <button onclick="window.print()" style="background:#2563eb; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:bold; cursor:pointer;">🖨️ Imprimir / Guardar como PDF</button>
+      </div>
+
+      <div style="text-align:center; border-bottom:2px solid #0b1e42; padding-bottom:12px; margin-bottom:18px;">
+        <h1 style="font-size:18px; color:#0b1e42; margin:0; text-transform:uppercase;">Grupo CER • Ficha Técnica de Planeación y Resultados</h1>
+        <p style="font-size:12px; color:#475569; margin:4px 0 0 0;">Periodo: <strong>${tituloMes}</strong> | Total Activaciones: <strong>${proyectosMes.length}</strong> | Inversión Global del Mes: <strong>$${inversionMes.toLocaleString('es-MX',{minimumFractionDigits:2})} MXN</strong> | Meta Global: <strong>${metaLeadsMes} Leads / ${metaVentasMes} Ventas</strong></p>
+      </div>
+
+      ${fichasHtml}
+    </body>
+    </html>
+  `);
+  ventanaImpresion.document.close();
+}
+
+// 2.1 DICTAMEN DIRECTIVO
 function abrirModalRevisionDirectiva(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -1573,7 +2066,6 @@ async function guardarDictamenDirectivo() {
         comentario_revision: comentario || "Aprobado sin observaciones."
       }).eq('id', id);
       if (error) throw error;
-
       mostrarToast("Proyecto Autorizado", "El proyecto ya figura como Autorizado en la plataforma.");
     } else {
       const { error } = await sb.from('proyectos_activaciones').update({
@@ -1583,7 +2075,6 @@ async function guardarDictamenDirectivo() {
         comentario_revision: comentario
       }).eq('id', id);
       if (error) throw error;
-
       mostrarToast("Proyecto Devuelto", "El creador verá las observaciones en la plataforma para editarlo.");
     }
 
@@ -1608,10 +2099,27 @@ function abrirModalEditarProyecto(id) {
   document.getElementById("editProyNombre").value = p.nombre_proyecto;
   document.getElementById("editProyFechaInicio").value = p.fecha_inicio;
   document.getElementById("editProyFechaFin").value = p.fecha_fin;
+
+  const cr = p.cronograma || {};
+  const mod = cr.modalidad || "Uniforme";
+  document.getElementById("editModalidadCrono").value = mod;
+  document.getElementById("editHoraIni").value = cr.hora_inicio || "09:00";
+  document.getElementById("editHoraFin").value = cr.hora_fin || "18:00";
+  toggleModalidadCronoEdit(mod, cr.dias || []);
+
   document.getElementById("editProyTipoSede").value = p.tipo_sede;
   document.getElementById("editProyLugar").value = p.agencia_o_lugar;
   document.getElementById("editProyObjetivo").value = p.objetivo;
   document.getElementById("editProyEstrategia").value = p.estrategia;
+
+  document.getElementById("editMetaProspectos").value = p.meta_prospectos || 0;
+  document.getElementById("editMetaVentas").value = p.meta_ventas || 0;
+  calcularConversionEdit();
+
+  const contVeh = document.getElementById("editContenedorVehiculos");
+  contVeh.innerHTML = "";
+  const vehs = Array.isArray(p.vehiculos_exhibicion) ? p.vehiculos_exhibicion : [];
+  vehs.forEach(v => agregarFilaVehiculoEdit(v.modelo, v.anio));
 
   const cont = document.getElementById("editContenedorRequerimientos");
   cont.innerHTML = "";
@@ -1627,10 +2135,66 @@ function abrirModalEditarProyecto(id) {
   document.getElementById("modalEditarProyecto").classList.add("open");
 }
 
+function toggleModalidadCronoEdit(mod, diasExistentes = []) {
+  const esPorDia = (mod === 'Por dia');
+  document.getElementById("boxEditCronoUniformeIni").classList.toggle("hidden", esPorDia);
+  document.getElementById("boxEditCronoUniformeFin").classList.toggle("hidden", esPorDia);
+  document.getElementById("boxEditCronoPorDia").classList.toggle("hidden", !esPorDia);
+  if (esPorDia) regenerarCronogramaEdicion(diasExistentes);
+}
+
+function regenerarCronogramaEdicion(diasExistentes = []) {
+  const mod = document.getElementById("editModalidadCrono").value;
+  if (mod !== 'Por dia') return;
+
+  const fIni = document.getElementById("editProyFechaInicio").value;
+  const fFin = document.getElementById("editProyFechaFin").value;
+  const cont = document.getElementById("editContenedorDiasCrono");
+  const dias = generarDiasEntreFechas(fIni, fFin);
+
+  const mapaExist = {};
+  (Array.isArray(diasExistentes) ? diasExistentes : []).forEach(d => {
+    mapaExist[d.fecha] = d;
+  });
+
+  cont.innerHTML = "";
+  dias.forEach(d => {
+    const prev = mapaExist[d.iso] || {};
+    cont.innerHTML += `
+      <div class="crono-day-row" data-iso="${d.iso}" data-legible="${d.legible}">
+        <div class="crono-day-badge">📅 ${d.legible}</div>
+        <input type="text" class="edit-crono-horario" value="${prev.horario || ''}" placeholder="Horario" style="flex: 1; height: 34px;">
+        <input type="text" class="edit-crono-actividad" value="${prev.actividad || ''}" placeholder="Actividad del día" style="flex: 2; height: 34px;">
+      </div>
+    `;
+  });
+}
+
+function calcularConversionEdit() {
+  const prosp = parseFloat(document.getElementById("editMetaProspectos").value) || 0;
+  const ventas = parseFloat(document.getElementById("editMetaVentas").value) || 0;
+  let conv = 0;
+  if (prosp > 0) conv = (ventas / prosp) * 100;
+  document.getElementById("editMetaConversion").value = `${conv.toFixed(1)}%`;
+  return parseFloat(conv.toFixed(2));
+}
+
+function agregarFilaVehiculoEdit(modelo = "", anio = "") {
+  const cont = document.getElementById("editContenedorVehiculos");
+  const row = document.createElement("div");
+  row.className = "req-row edit-veh-row";
+  row.innerHTML = `
+    <input type="text" class="edit-veh-modelo" value="${modelo}" placeholder="Modelo" style="flex: 2; height: 36px;">
+    <input type="text" class="edit-veh-anio" value="${anio}" placeholder="Año" style="flex: 1; height: 36px;">
+    <button type="button" class="btn-action-icon" style="color: var(--danger); height: 36px; width: 36px;" onclick="this.parentElement.remove();">✕</button>
+  `;
+  cont.appendChild(row);
+}
+
 function agregarFilaRequerimientoEdit(concepto = "", costo = "") {
   const cont = document.getElementById("editContenedorRequerimientos");
   const row = document.createElement("div");
-  row.className = "req-row";
+  row.className = "req-row edit-req-row";
   row.innerHTML = `
     <input type="text" class="edit-req-concepto" value="${concepto}" placeholder="Concepto" style="flex: 2; height: 38px;">
     <input type="number" class="edit-req-costo" value="${costo}" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; height: 38px;" oninput="recalcularInversionEdit()">
@@ -1657,8 +2221,33 @@ async function guardarEdicionProyecto() {
     return;
   }
 
+  const modCrono = document.getElementById("editModalidadCrono").value;
+  let cronogramaObj = { modalidad: modCrono };
+  if (modCrono === 'Uniforme') {
+    cronogramaObj.hora_inicio = document.getElementById("editHoraIni").value || "09:00";
+    cronogramaObj.hora_fin = document.getElementById("editHoraFin").value || "18:00";
+  } else {
+    const diasArr = [];
+    document.querySelectorAll("#editContenedorDiasCrono .crono-day-row").forEach(row => {
+      diasArr.push({
+        fecha: row.getAttribute("data-iso"),
+        legible: row.getAttribute("data-legible"),
+        horario: row.querySelector(".edit-crono-horario").value.trim() || "Horario general",
+        actividad: row.querySelector(".edit-crono-actividad").value.trim() || "Activación en sitio"
+      });
+    });
+    cronogramaObj.dias = diasArr;
+  }
+
+  const vehiculos = [];
+  document.querySelectorAll("#editContenedorVehiculos .edit-veh-row").forEach(row => {
+    const m = row.querySelector(".edit-veh-modelo").value.trim();
+    const a = row.querySelector(".edit-veh-anio").value.trim();
+    if (m || a) vehiculos.push({ modelo: m, anio: a });
+  });
+
   const reqs = [];
-  document.querySelectorAll("#editContenedorRequerimientos .req-row").forEach(row => {
+  document.querySelectorAll("#editContenedorRequerimientos .edit-req-row").forEach(row => {
     const c = row.querySelector(".edit-req-concepto").value.trim();
     const m = parseFloat(row.querySelector(".edit-req-costo").value) || 0;
     if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
@@ -1669,10 +2258,15 @@ async function guardarEdicionProyecto() {
     nombre_proyecto: document.getElementById("editProyNombre").value.trim(),
     fecha_inicio: fInicio,
     fecha_fin: fFin,
+    cronograma: cronogramaObj,
     tipo_sede: document.getElementById("editProyTipoSede").value,
     agencia_o_lugar: document.getElementById("editProyLugar").value.trim(),
     objetivo: document.getElementById("editProyObjetivo").value.trim(),
     estrategia: document.getElementById("editProyEstrategia").value.trim(),
+    meta_prospectos: parseInt(document.getElementById("editMetaProspectos").value) || 0,
+    meta_ventas: parseInt(document.getElementById("editMetaVentas").value) || 0,
+    meta_conversion: calcularConversionEdit(),
+    vehiculos_exhibicion: vehiculos,
     requerimientos: reqs,
     inversion_total: nuevaInversion,
     rechazado: false
@@ -1721,22 +2315,7 @@ async function borrarProyecto(id, nombre) {
   }
 }
 
-// 2.4 RESPONSABLES / GUARDIA CON CALENDARIO DEL RANGO
-function generarDiasEntreFechas(fIniStr, fFinStr) {
-  const dias = [];
-  let actual = new Date(fIniStr + "T00:00:00");
-  const fin = new Date(fFinStr + "T00:00:00");
-  const opcionesFormato = { weekday: 'short', day: '2-digit', month: 'short' };
-
-  while (actual <= fin) {
-    const iso = actual.toISOString().split('T')[0];
-    const legible = actual.toLocaleDateString('es-MX', opcionesFormato);
-    dias.push({ iso, legible });
-    actual.setDate(actual.getDate() + 1);
-  }
-  return dias;
-}
-
+// 2.4 RESPONSABLES / GUARDIA
 function abrirModalResponsables(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
@@ -2187,8 +2766,33 @@ function abrirModalDetalleProyecto(id) {
 
   document.getElementById("detCreador").innerText = `${p.creado_por_nombre} (${p.creado_por_area || ''})`;
   document.getElementById("detFechas").innerText = `${p.fecha_inicio} al ${p.fecha_fin}`;
+
+  // Cronograma en Ficha
+  const boxCrono = document.getElementById("detBoxCronograma");
+  const cr = p.cronograma || {};
+  if (cr.modalidad === 'Por dia' && Array.isArray(cr.dias)) {
+    const items = cr.dias.map(d => `<li><strong>${d.legible}:</strong> [${d.horario}] ${d.actividad}</li>`).join("");
+    boxCrono.innerHTML = `<strong style="color:var(--primary);">Cronograma Segmentado por Día:</strong><ul style="margin-left:16px; margin-top:4px;">${items}</ul>`;
+  } else {
+    boxCrono.innerHTML = `<strong style="color:var(--primary);">Horario Operativo:</strong> Todos los días de <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
+  }
+
   document.getElementById("detObjetivo").innerText = p.objetivo;
   document.getElementById("detEstrategia").innerText = p.estrategia;
+
+  document.getElementById("detBoxMetas").innerHTML = `
+    • Prospectos: <strong>${p.meta_prospectos || 0}</strong><br>
+    • Ventas: <strong>${p.meta_ventas || 0}</strong><br>
+    • Conversión: <strong>${p.meta_conversion || 0}%</strong>
+  `;
+
+  const vehs = Array.isArray(p.vehiculos_exhibicion) ? p.vehiculos_exhibicion : [];
+  const boxVeh = document.getElementById("detBoxVehiculos");
+  if (vehs.length > 0) {
+    boxVeh.innerHTML = vehs.map(v => `<span class="folio-pill" style="margin:2px;">🚗 ${v.modelo} (${v.anio})</span>`).join("");
+  } else {
+    boxVeh.innerHTML = `<span style="color:var(--text-soft); font-style:italic;">Sin unidades de exhibición asignadas.</span>`;
+  }
 
   const tbReq = document.querySelector("#tblDetRequerimientos tbody");
   tbReq.innerHTML = "";
@@ -2241,7 +2845,135 @@ function abrirModalDetalleProyecto(id) {
 }
 
 // ==========================================
-// 3. PESTAÑA 3: DASHBOARD ROI (13 MESES)
+// 3. PESTAÑA 3: CRONOGRAMA / GANTT
+// ==========================================
+async function cargarVistaGantt() {
+  try {
+    const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('fecha_inicio', { ascending: true });
+    if (error) throw error;
+
+    const todos = data || [];
+    const distUser = usuarioActual.distribuidoras;
+    const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+    proyectosEnMemoria = esCorporativo ? todos : todos.filter(p => p.distribuidora === distUser);
+
+    renderizarTablaGantt();
+  } catch (err) {
+    console.error("Error cargando Gantt:", err);
+  }
+}
+
+function renderizarTablaGantt() {
+  const mesVal = document.getElementById("ganttMesSelector").value;
+  if (!mesVal) return;
+
+  const [yyyyStr, mmStr] = mesVal.split('-');
+  const year = parseInt(yyyyStr, 10);
+  const month = parseInt(mmStr, 10) - 1;
+  const totalDiasMes = new Date(year, month + 1, 0).getDate();
+
+  const primerDiaMesStr = `${yyyyStr}-${mmStr}-01`;
+  const ultimoDiaMesStr = `${yyyyStr}-${mmStr}-${String(totalDiasMes).padStart(2, '0')}`;
+
+  const distFiltro = document.getElementById("ganttDistSelector").value;
+  const esCorporativo = (usuarioActual.distribuidoras === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+
+  let activosMes = proyectosEnMemoria.filter(p => {
+    if (!p.fecha_inicio || !p.fecha_fin) return false;
+    return (p.fecha_inicio <= ultimoDiaMesStr && p.fecha_fin >= primerDiaMesStr);
+  });
+
+  if (esCorporativo && distFiltro !== "TODAS") {
+    activosMes = activosMes.filter(p => p.distribuidora === distFiltro);
+  }
+
+  const hoy = new Date();
+  const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const letrasDia = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+  let thDiasHtml = "";
+  for (let d = 1; d <= totalDiasMes; d++) {
+    const fechaIter = new Date(year, month, d);
+    const diaSem = fechaIter.getDay();
+    const isWeekend = (diaSem === 0 || diaSem === 6);
+    const isoIter = `${yyyyStr}-${mmStr}-${String(d).padStart(2, '0')}`;
+    const isToday = (isoIter === hoyStr);
+
+    thDiasHtml += `<th class="gantt-day-header ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''}">
+      <div>${letrasDia[diaSem]}</div>
+      <div style="font-size:11px; font-weight:800;">${d}</div>
+    </th>`;
+  }
+
+  let bodyHtml = "";
+  if (activosMes.length === 0) {
+    bodyHtml = `<tr><td colspan="${totalDiasMes + 1}" style="text-align:center; padding:24px; color:var(--text-muted);">No hay activaciones programadas en este mes.</td></tr>`;
+  } else {
+    activosMes.forEach(p => {
+      const pIni = new Date(p.fecha_inicio + "T00:00:00");
+      const pFin = new Date(p.fecha_fin + "T00:00:00");
+      const mIni = new Date(year, month, 1);
+      const mFin = new Date(year, month, totalDiasMes);
+
+      const startVisible = pIni < mIni ? 1 : pIni.getDate();
+      const endVisible = pFin > mFin ? totalDiasMes : pFin.getDate();
+      const spanDias = Math.max(1, (endVisible - startVisible) + 1);
+
+      let barClass = "gbar-sin-empezar";
+      if (p.estatus_calculado === 'En vivo') barClass = "gbar-en-vivo";
+      if (p.estatus_calculado === 'Concluido') barClass = "gbar-concluido";
+      if (p.estatus_calculado === 'Cerrado') barClass = "gbar-cerrado";
+      if (!p.autorizado) barClass += " gbar-pendiente-auth";
+
+      let celdasHtml = "";
+      for (let d = 1; d <= totalDiasMes; d++) {
+        const fechaIter = new Date(year, month, d);
+        const isWeekend = (fechaIter.getDay() === 0 || fechaIter.getDay() === 6);
+        const isoIter = `${yyyyStr}-${mmStr}-${String(d).padStart(2, '0')}`;
+        const isToday = (isoIter === hoyStr);
+
+        let barHtml = "";
+        if (d === startVisible) {
+          const widthPct = (spanDias * 100) - 8;
+          barHtml = `
+            <div class="gantt-bar ${barClass}" style="left: 4px; width: calc(${widthPct}% + ${(spanDias - 1)}px);"
+                 title="${p.nombre_proyecto} (${p.fecha_inicio} al ${p.fecha_fin}) | Meta: ${p.meta_ventas || 0} ventas"
+                 onclick="abrirModalDetalleProyecto('${p.id}')">
+              ${!p.autorizado ? '⏳ ' : ''}${p.nombre_proyecto}
+            </div>
+          `;
+        }
+
+        celdasHtml += `<td class="gantt-cell ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''}">${barHtml}</td>`;
+      }
+
+      bodyHtml += `
+        <tr>
+          <td class="gantt-task-col">
+            <div style="font-size:11px; font-weight:800; color:var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${p.nombre_proyecto}">${p.nombre_proyecto}</div>
+            <div style="font-size:9px; color:var(--text-muted);">${p.distribuidora} • ${p.agencia_o_lugar}</div>
+          </td>
+          ${celdasHtml}
+        </tr>
+      `;
+    });
+  }
+
+  document.getElementById("contenedorGantt").innerHTML = `
+    <table class="gantt-table">
+      <thead>
+        <tr>
+          <th class="gantt-task-col" style="font-size:11px; color:var(--primary);">Proyecto / Sede</th>
+          ${thDiasHtml}
+        </tr>
+      </thead>
+      <tbody>${bodyHtml}</tbody>
+    </table>
+  `;
+}
+
+// ==========================================
+// 4. PESTAÑA 4: DASHBOARD ROI (13 MESES)
 // ==========================================
 function obtenerUltimos13Meses() {
   const meses = [];
@@ -2253,7 +2985,7 @@ function obtenerUltimos13Meses() {
     const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const clave = `${yyyy}-${mm}`; // Ej. "2026-11"
+    const clave = `${yyyy}-${mm}`;
     meses.push({
       clave: clave,
       etiquetaCorta: `${nombresMes[d.getMonth()]} ${String(yyyy).slice(-2)}`,
@@ -2288,7 +3020,6 @@ async function cargarDashboardRoi() {
     selMes.innerHTML = "";
 
     lista13Meses.forEach(m => {
-      // Filtrar proyectos cerrados cuya fecha_inicio corresponda al mes YYYY-MM
       const cerradosMes = proyectosEnMemoria.filter(p => 
         p.estatus_calculado === 'Cerrado' && p.fecha_inicio && p.fecha_inicio.startsWith(m.clave)
       );
@@ -2313,7 +3044,6 @@ async function cargarDashboardRoi() {
       selMes.appendChild(opt);
     });
 
-    // Seleccionar el mes actual por defecto (último de la lista) si no había selección previa
     if (valorPrevio && lista13Meses.some(m => m.clave === valorPrevio)) {
       selMes.value = valorPrevio;
     } else {
@@ -2356,10 +3086,7 @@ function renderizarGraficaRoi(labels, dataRoi, conteos, pointColors) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
+      interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -2448,7 +3175,7 @@ function filtrarTablaDashboardMes() {
 }
 
 // ==========================================
-// 4. PADRÓN DE ACCESOS (4TA PESTAÑA - ADMIN)
+// 5. PESTAÑA 5: PADRÓN DE ACCESOS (ADMIN)
 // ==========================================
 async function cargarPadronUsuarios() {
   if (!usuarioActual || usuarioActual.rol_interfaz !== 'Admin') return;
