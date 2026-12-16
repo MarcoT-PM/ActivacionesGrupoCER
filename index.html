@@ -18,8 +18,8 @@
       --primary-soft: #edf2f9;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
-      --surface-glass: rgba(255, 255, 255, 0.86);
-      --surface-card: rgba(255, 255, 255, 0.78);
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --surface-card: rgba(255, 255, 255, 0.82);
       --border-glass: rgba(255, 255, 255, 0.85);
       --border-subtle: rgba(226, 232, 240, 0.9);
       --border-strong: rgba(203, 213, 225, 0.9);
@@ -31,7 +31,7 @@
       --warning: #d97706;
       --danger: #dc2626;
 
-      --sidebar-w: 260px;
+      --sidebar-w: 255px;
       --radius-sm: 10px;
       --radius-md: 16px;
       --radius-lg: 24px;
@@ -57,22 +57,51 @@
       background-attachment: fixed;
     }
 
-    /* SIDEBAR */
+    /* BOTÓN HAMBURGUESA (SÁNDWICH) */
+    .btn-hamburger {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 250;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(11, 30, 66, 0.12);
+      transition: all 0.2s ease;
+    }
+    .btn-hamburger:hover { background: var(--primary); color: #ffffff; transform: scale(1.04); }
+
+    /* SIDEBAR DESPLEGABLE */
     .app-sidebar {
       width: var(--sidebar-w);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       position: fixed;
       top: 0; bottom: 0; left: 0;
-      z-index: 100;
-      box-shadow: 4px 0 20px rgba(11, 30, 66, 0.03);
+      z-index: 200;
+      box-shadow: 4px 0 20px rgba(11, 30, 66, 0.04);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .sidebar-brand { padding: 22px 18px; border-bottom: 1px solid var(--border-subtle); text-align: center; }
-    .sidebar-brand img { height: 42px; margin-bottom: 6px; }
-    .sidebar-brand h2 { font-size: 13px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+    body.sidebar-collapsed .app-sidebar {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-brand { padding: 20px 18px 16px 56px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    .sidebar-brand img { height: 32px; margin-bottom: 4px; display: block; }
+    .sidebar-brand h2 { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; }
 
     .sidebar-user {
       padding: 12px 14px; margin: 12px 12px 6px 12px; background: rgba(237, 242, 249, 0.85);
@@ -99,31 +128,42 @@
     .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
     .btn-logout { background: none; border: none; font-size: 11px; color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; }
 
-    /* MAIN */
-    .app-main { margin-left: var(--sidebar-w); flex: 1; padding: 32px; max-width: calc(100vw - var(--sidebar-w)); }
+    /* MAIN EXPANDIBLE */
+    .app-main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 24px 28px;
+      max-width: calc(100vw - var(--sidebar-w));
+      transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1), padding 0.28s ease;
+    }
+    body.sidebar-collapsed .app-main {
+      margin-left: 0;
+      max-width: 100vw;
+      padding: 24px 24px 24px 66px;
+    }
     .glass-canvas {
-      max-width: 1220px; margin: 0 auto;
+      max-width: 1380px; margin: 0 auto;
       background: var(--surface-glass);
       backdrop-filter: blur(18px);
       border-radius: var(--radius-lg);
-      padding: 36px;
+      padding: 32px;
       box-shadow: var(--shadow-card);
       border: 1px solid var(--border-glass);
     }
 
     .header-branding { text-align: center; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
-    .header-branding img { height: 42px; margin-bottom: 10px; }
-    .header-branding h1 { color: var(--primary); font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .header-branding img { height: 40px; margin-bottom: 8px; }
+    .header-branding h1 { color: var(--primary); font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
     .header-branding p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
     /* KPIS */
-    .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .kpi-card {
-      background: var(--surface-card); border-radius: var(--radius-md); padding: 16px 18px;
-      border: 1px solid var(--border-glass); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px;
+      background: var(--surface-card); border-radius: var(--radius-md); padding: 14px 16px;
+      border: 1px solid var(--border-glass); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
     }
-    .kpi-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .kpi-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--primary); }
     .kpi-subtext { font-size: 10px; color: var(--text-muted); font-weight: 600; }
 
     /* FORMULARIOS */
@@ -141,17 +181,38 @@
     .col-12 { flex: 0 0 100%; width: 100%; }
     .col-6  { flex: 0 0 calc(50% - 7px); width: calc(50% - 7px); }
     .col-4  { flex: 0 0 calc(33.333% - 9.333%); width: calc(33.333% - 9.333%); }
+    .col-3  { flex: 0 0 calc(25% - 10.5px); width: calc(25% - 10.5px); }
 
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
     input[type="text"], input[type="email"], input[type="date"], input[type="time"], input[type="month"], input[type="number"], select, textarea {
-      height: 44px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
-      font-size: 12px; color: var(--text-main); background: rgba(255, 255, 255, 0.88); outline: none; transition: all 0.2s ease; width: 100%;
+      height: 42px; padding: 9px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
+      font-size: 12px; color: var(--text-main); background: rgba(255, 255, 255, 0.9); outline: none; transition: all 0.2s ease; width: 100%;
     }
-    textarea { height: auto; min-height: 85px; resize: vertical; }
+    textarea { height: auto; min-height: 80px; resize: vertical; }
     input:focus, select:focus, textarea:focus { background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
-    .locked-input { background: rgba(241, 245, 249, 0.75) !important; border-color: var(--border-subtle) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+    .locked-input { background: rgba(241, 245, 249, 0.8) !important; border-color: var(--border-subtle) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+
+    /* TOGGLE SWITCHES ANTI-FRICCIÓN */
+    .toggle-pill-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2px; }
+    .switch-label {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11px; font-weight: 700;
+      color: var(--primary); background: #ffffff; border: 1.5px solid var(--border-strong);
+      padding: 7px 12px; border-radius: 999px; user-select: none; transition: all 0.15s;
+    }
+    .switch-label:hover { border-color: var(--accent); }
+    .switch-label input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    /* CHIPS DE DÍAS Y CANALES */
+    .cal-dias-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .dia-chip {
+      padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .dia-chip:hover { border-color: var(--accent); color: var(--primary); }
+    .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
     /* CRONOGRAMA POR DÍA */
     .crono-day-row {
@@ -167,14 +228,14 @@
     .sede-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-bottom: 12px; }
     .sede-card {
       background: rgba(255, 255, 255, 0.7); border: 2px solid var(--border-subtle); border-radius: var(--radius-md);
-      padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px;
+      padding: 14px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px;
     }
     .sede-card:hover { background: #ffffff; transform: translateY(-2px); }
     .sede-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
-    .sede-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .sede-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 19px; }
 
     /* FILAS DINÁMICAS */
-    .req-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .req-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
     .btn-add-line {
       background: var(--primary-soft); color: var(--primary); border: 1px dashed var(--primary);
       padding: 8px 14px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 800;
@@ -189,16 +250,17 @@
     .file-drop-box:hover { border-color: var(--accent); background: var(--accent-soft); }
 
     .btn-submit {
-      height: 46px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 800;
+      height: 44px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 800;
       background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
       color: #ffffff; border: none; cursor: pointer; display: flex;
-      align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 20px;
-      box-shadow: 0 8px 20px rgba(11, 30, 66, 0.25); transition: all 0.2s ease;
+      align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 18px;
+      box-shadow: 0 8px 20px rgba(11, 30, 66, 0.22); transition: all 0.2s ease;
     }
-    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11, 30, 66, 0.35); filter: brightness(1.05); }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(11, 30, 66, 0.3); filter: brightness(1.05); }
 
     /* ESTATUS Y SEMAFORIZACIÓN ROI */
     .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .st-por-definir { background: #f1f5f9; color: #475569; border: 1px dashed #94a3b8; }
     .st-sin-empezar { background: #fef3c7; color: #b45309; }
     .st-en-vivo     { background: #dcfce7; color: #15803d; animation: pulse 1.8s infinite; }
     .st-concluido   { background: #e0e7ff; color: #4338ca; }
@@ -214,7 +276,7 @@
       background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
     }
 
-    /* VISTA CRONOGRAMA / GANTT (ESTILO MICROSOFT LISTS) */
+    /* VISTA CRONOGRAMA / GANTT */
     .gantt-container {
       border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
       overflow-x: auto; background: #ffffff; box-shadow: var(--shadow-sm);
@@ -222,7 +284,7 @@
     .gantt-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1050px; }
     .gantt-table th, .gantt-table td { border: 1px solid #e2e8f0; padding: 0; height: 42px; }
     .gantt-task-col {
-      width: 240px !important; position: sticky; left: 0; background: #f8fafc; z-index: 5;
+      width: 245px !important; position: sticky; left: 0; background: #f8fafc; z-index: 5;
       padding: 6px 10px !important; text-align: left; border-right: 2px solid #cbd5e1 !important;
     }
     .gantt-day-header { text-align: center; font-size: 9px; font-weight: 800; color: var(--text-muted); background: #f8fafc; }
@@ -239,6 +301,7 @@
       cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease;
     }
     .gantt-bar:hover { transform: scaleY(1.06); z-index: 4; filter: brightness(1.08); }
+    .gbar-por-definir { background: linear-gradient(90deg, #94a3b8, #64748b); }
     .gbar-sin-empezar { background: linear-gradient(90deg, #f59e0b, #d97706); }
     .gbar-en-vivo     { background: linear-gradient(90deg, #10b981, #059669); }
     .gbar-concluido   { background: linear-gradient(90deg, #6366f1, #4338ca); }
@@ -246,23 +309,13 @@
 
     /* GRÁFICA DASHBOARD */
     .chart-wrapper {
-      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; box-shadow: var(--shadow-sm);
     }
-    .chart-canvas-box { position: relative; height: 320px; width: 100%; }
-
-    /* CHIPS DE CALENDARIO EN MODAL RESPONSABLES */
-    .cal-dias-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .dia-chip {
-      padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
-      background: #ffffff; font-size: 11px; font-weight: 700; color: var(--text-muted);
-      cursor: pointer; transition: all 0.15s; user-select: none;
-    }
-    .dia-chip:hover { border-color: var(--accent); color: var(--primary); }
-    .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .chart-canvas-box { position: relative; height: 310px; width: 100%; }
 
     /* TABLAS Y MODO CUADRÍCULA */
-    .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.85); }
+    .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; margin-top: 10px; background: rgba(255, 255, 255, 0.88); }
     .modern-table { width: 100%; border-collapse: collapse; font-size: 11px; }
     .modern-table th { background: rgba(248, 250, 252, 0.98); color: var(--primary); font-weight: 800; padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
     .modern-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; background: #ffffff; }
@@ -285,6 +338,22 @@
     }
     .btn-action-icon:hover { background: var(--surface-glass); border-color: var(--accent); transform: translateY(-1px); }
 
+    /* MATRIZ PLAN DE MEDIOS STELLANTIS */
+    .medios-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .medio-box {
+      background: #ffffff; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 10px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .medio-box-title { font-size: 11px; font-weight: 800; color: var(--primary); display: flex; justify-content: space-between; }
+    .medio-auto-line { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; background: #f8fafc; padding: 3px 6px; border-radius: 4px; }
+    .medio-total-line { font-size: 11px; font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 4px; margin-top: 2px; }
+
+    .modelos-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .marca-panel { background: #f8fafc; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px; }
+    .marca-panel h4 { font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; border-bottom: 1.5px solid var(--primary); padding-bottom: 4px; }
+    .modelo-row-inp { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 11px; }
+    .modelo-row-inp input { height: 30px !important; width: 105px !important; padding: 4px 8px !important; text-align: right; font-weight: 700; }
+
     /* MODALES */
     .modal-overlay {
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -295,7 +364,7 @@
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
     .modal-box {
       background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px);
-      border-radius: var(--radius-lg); width: 95%; max-width: 780px; max-height: 92vh;
+      border-radius: var(--radius-lg); width: 96%; max-width: 820px; max-height: 92vh;
       overflow-y: auto; padding: 26px; box-shadow: var(--shadow-elevated);
       border: 1px solid var(--border-glass);
     }
@@ -309,17 +378,19 @@
 
     @media (max-width: 768px) {
       body { flex-direction: column; }
+      .btn-hamburger { display: none; }
       .app-sidebar {
         position: fixed; bottom: 0; top: auto; left: 0; right: 0; width: 100%; height: 60px;
         flex-direction: row; border-right: none; border-top: 1px solid var(--border-subtle); background: #ffffff; z-index: 1000;
+        transform: none !important;
       }
       .sidebar-brand, .sidebar-user, .sidebar-footer, .nav-label { display: none; }
       .sidebar-nav { flex-direction: row; padding: 4px; justify-content: space-around; width: 100%; }
       .nav-btn { height: 100%; flex-direction: column; justify-content: center; align-items: center; font-size: 9px; gap: 2px; padding: 2px; }
-      .app-main { margin-left: 0; padding: 12px 10px 80px 10px; max-width: 100vw; }
+      .app-main, body.sidebar-collapsed .app-main { margin-left: 0; padding: 12px 10px 80px 10px; max-width: 100vw; }
       .glass-canvas { padding: 18px 12px; border-radius: var(--radius-md); }
-      .col-6, .col-4 { flex: 0 0 100% !important; width: 100% !important; }
-      .sede-toggle-grid { grid-template-columns: 1fr; }
+      .col-6, .col-4, .col-3 { flex: 0 0 100% !important; width: 100% !important; }
+      .sede-toggle-grid, .modelos-grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 
@@ -333,6 +404,11 @@
     let usuariosEnMemoria = [];
     let filtroMisProyectosActivo = false;
     let chartRoiInstance = null;
+
+    function toggleSidebar() {
+      document.body.classList.toggle("sidebar-collapsed");
+      localStorage.setItem("grupocer_sidebar_collapsed", document.body.classList.contains("sidebar-collapsed") ? "1" : "0");
+    }
 
     function cambiarVista(vista) {
       document.getElementById("viewPreproyecto").classList.toggle("hidden", vista !== 'preproyecto');
@@ -356,6 +432,9 @@
 <body>
 
 <div id="toastContainer"></div>
+
+<!-- BOTÓN SÁNDWICH (3 RAYITAS) SUPERIOR IZQUIERDO -->
+<button type="button" class="btn-hamburger" id="btnHamburgerSidebar" title="Mostrar / Ocultar menú lateral" onclick="toggleSidebar()">☰</button>
 
 <!-- MODAL 0: IDENTIFICACIÓN POR PADRÓN -->
 <div class="modal-overlay" id="modalLogin">
@@ -390,8 +469,8 @@
     <div style="background: var(--primary-soft); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 14px;">
       <div class="form-grid">
         <div class="col-6 form-group">
-          <label class="form-label">Nombre del Responsable / Asesor *</label>
-          <input type="text" id="inpRespNombre" placeholder="Ej. Carlos Méndez" style="height: 38px;">
+          <label class="form-label">Nombre del Responsable / Rol *</label>
+          <input type="text" id="inpRespNombre" placeholder="Ej. Carlos Méndez o GTE VTAS / 4 AV" style="height: 38px;">
         </div>
         <div class="col-6 form-group">
           <label class="form-label">Modalidad de Asistencia *</label>
@@ -402,7 +481,7 @@
         </div>
 
         <div class="col-12 hidden" id="boxCalendarioDiasResp">
-          <label class="form-label" style="color: var(--accent);">Haz clic en los días que cubrirá (Rango del proyecto):</label>
+          <label class="form-label" style="color: var(--accent);">Haz clic en los días que cubrirá:</label>
           <div class="cal-dias-grid" id="contenedorChipsDias"></div>
         </div>
 
@@ -436,9 +515,9 @@
   </div>
 </div>
 
-<!-- MODAL 2: EDITAR PROYECTO EXISTENTE (EDICIÓN LIBRE SIN RECOTIZACIÓN) -->
+<!-- MODAL 2: EDITAR PROYECTO EXISTENTE -->
 <div class="modal-overlay" id="modalEditarProyecto">
-  <div class="modal-box" style="max-width: 760px;">
+  <div class="modal-box" style="max-width: 780px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;">Editar Información del Proyecto</h3>
       <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalEditarProyecto')">✕</button>
@@ -451,13 +530,37 @@
           <label class="form-label">Nombre del Proyecto *</label>
           <input type="text" id="editProyNombre" required>
         </div>
-        <div class="col-6 form-group">
-          <label class="form-label">Fecha de Inicio *</label>
-          <input type="date" id="editProyFechaInicio" required onchange="regenerarCronogramaEdicion()">
+
+        <div class="col-12">
+          <div class="toggle-pill-row">
+            <label class="switch-label">
+              <input type="checkbox" id="editChkFechaTentativa" onchange="toggleFechaTentativaEdit()">
+              <span>🗓️ Fecha por definir (Solo mes objetivo)</span>
+            </label>
+            <label class="switch-label" id="lblEditSwitchSalteados">
+              <input type="checkbox" id="editChkDiasSalteados" onchange="generarChipsDiasSalteadosEdit()">
+              <span>🔀 Días salteados / discontinuos</span>
+            </label>
+          </div>
         </div>
-        <div class="col-6 form-group">
+
+        <div class="col-12 form-group hidden" id="boxEditMesTentativo">
+          <label class="form-label">Mes Objetivo de Ejecución *</label>
+          <input type="month" id="editProyMesTentativo">
+        </div>
+
+        <div class="col-6 form-group" id="boxEditFechaIni">
+          <label class="form-label">Fecha de Inicio *</label>
+          <input type="date" id="editProyFechaInicio" onchange="onFechasChangeEdit()">
+        </div>
+        <div class="col-6 form-group" id="boxEditFechaFin">
           <label class="form-label">Fecha de Fin *</label>
-          <input type="date" id="editProyFechaFin" required onchange="regenerarCronogramaEdicion()">
+          <input type="date" id="editProyFechaFin" onchange="onFechasChangeEdit()">
+        </div>
+
+        <div class="col-12 hidden" id="boxEditChipsDiasSalteados">
+          <label class="form-label" style="color: var(--accent);">Selecciona los días específicos activos dentro del rango:</label>
+          <div class="cal-dias-grid" id="editContenedorChipsDiasSalteados"></div>
         </div>
 
         <div class="col-12 form-group">
@@ -502,7 +605,7 @@
 
         <div class="col-4 form-group">
           <label class="form-label">Estimación Prospectos *</label>
-          <input type="number" id="editMetaProspectos" min="1" required oninput="calcularConversionEdit()">
+          <input type="number" id="editMetaProspectos" min="0" required oninput="calcularConversionEdit()">
         </div>
         <div class="col-4 form-group">
           <label class="form-label">Estimación Ventas *</label>
@@ -521,7 +624,7 @@
 
         <div class="col-12">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label class="form-label" style="margin: 0;">Requerimientos y Presupuesto</label>
+            <label class="form-label" style="margin: 0;">Requerimientos y Presupuesto (Con Rubro Stellantis)</label>
             <span style="font-size: 11px; font-weight: 800; color: var(--primary);">Total: <span id="lblEditInversionTotal">$0.00</span></span>
           </div>
           <div id="editContenedorRequerimientos"></div>
@@ -539,13 +642,13 @@
   </div>
 </div>
 
-<!-- MODAL 3: SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS -->
+<!-- MODAL 3: SUBIR CIERRE SEEKOP + CUADRÍCULA + BITÁCORA -->
 <div class="modal-overlay" id="modalCierreSeekop">
-  <div class="modal-box" style="max-width: 1020px;">
+  <div class="modal-box" style="max-width: 1040px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <div>
         <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="cierreTituloProyecto">Cierre de Resultados Seekop & ROI</h3>
-        <span style="font-size: 11px; color: var(--text-muted);">Carga el Excel de Seekop y edita la cuadrícula de ventas (soporta copiar y pegar desde Excel).</span>
+        <span style="font-size: 11px; color: var(--text-muted);">Carga el Excel de Seekop, edita utilidades y registra las conclusiones del evento.</span>
       </div>
       <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalCierreSeekop')">✕</button>
     </div>
@@ -598,7 +701,7 @@
         </div>
       </div>
 
-      <div class="table-container" style="max-height: 330px; overflow-y: auto; margin-bottom: 16px;">
+      <div class="table-container" style="max-height: 280px; overflow-y: auto; margin-bottom: 14px;">
         <table class="modern-table grid-table" id="tblVentasCierre">
           <thead>
             <tr>
@@ -616,10 +719,16 @@
       </div>
     </div>
 
+    <!-- BITÁCORA DE CONCLUSIONES POST-EVENTO -->
+    <div class="form-group" style="margin-bottom: 16px;">
+      <label class="form-label">Bitácora de Resultados / Aprendizajes de la Activación (Se incluye en Ficha Ejecutiva)</label>
+      <textarea id="skConclusionesCierre" style="min-height: 64px;" placeholder="Ej. Excelente afluencia el sábado por la tarde; 3 clientes en trámite de crédito pendientes de dictamen. Se recomienda llevar unidad demo adicional en próxima edición..."></textarea>
+    </div>
+
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <span style="font-size: 10px; color: var(--text-muted); font-style: italic;">* Guardado automático activo. Puedes salir y volver a entrar sin perder cambios.</span>
+      <span style="font-size: 10px; color: var(--text-muted); font-style: italic;">* Guardado automático activo en cuadrícula.</span>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="cerrarModal('modalCierreSeekop')">Guardar Avance y Salir</button>
+        <button type="button" class="btn-submit" style="background: #64748b; height: 38px; width: auto; padding: 0 14px; margin: 0;" onclick="guardarAvanceCierreYSalir()">Guardar Avance y Salir</button>
         <button type="button" class="btn-submit" id="btnCerrarProyectoDefinitivo" style="background: var(--success); height: 38px; width: auto; padding: 0 18px; margin: 0;" onclick="marcarProyectoCerradoDefinitivo()">
           <span>🏁</span> Concluir y Cerrar Proyecto
         </button>
@@ -630,7 +739,7 @@
 
 <!-- MODAL 4: VISOR COMPLETO DE PROYECTO (EL OJO) -->
 <div class="modal-overlay" id="modalDetalleProyecto">
-  <div class="modal-box" style="max-width: 720px;">
+  <div class="modal-box" style="max-width: 740px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px;">
       <div>
         <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;" id="detNombreProyecto">Ficha de Proyecto</h3>
@@ -648,7 +757,6 @@
       <strong>Responsable:</strong> <span id="detCreador">--</span> | <strong>Vigencia:</strong> <span id="detFechas">--</span>
     </div>
 
-    <!-- CRONOGRAMA OPERATIVO EN VISOR -->
     <div id="detBoxCronograma" style="background: rgba(248, 250, 252, 0.9); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; font-size: 11px;"></div>
 
     <div class="form-grid" style="margin-bottom: 12px;">
@@ -680,6 +788,7 @@
           <thead>
             <tr>
               <th>Concepto / Requerimiento</th>
+              <th>Rubro Stellantis</th>
               <th style="text-align: right;">Costo Estimado</th>
             </tr>
           </thead>
@@ -699,6 +808,7 @@
         <div>Utilidad: <strong id="detResUtilidad">$0.00</strong></div>
         <div>ROI: <strong id="detResRoi" style="font-size: 13px;">0%</strong></div>
       </div>
+      <div id="detResConclusiones" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #a7f3d0; font-size: 11px; color: #064e3b;"></div>
     </div>
 
     <div style="display: flex; justify-content: flex-end; gap: 8px;">
@@ -776,6 +886,108 @@
   </div>
 </div>
 
+<!-- MODAL 6: PLAN DE MEDIOS MENSUAL (STELLANTIS 3 CAPAS + EXPORTADOR .XLSX) -->
+<div class="modal-overlay" id="modalPlanMediosStellantis">
+  <div class="modal-box" style="max-width: 1080px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h3 style="font-size: 15px; color: var(--primary); text-transform: uppercase;">Plan de Medios & Reporte Corporativo Stellantis</h3>
+        <span style="font-size: 11px; color: var(--text-muted);" id="pmSubtituloMes">Consolidado de Proyectos + Pauta por Modelo en Meta + Bolsas Institucionales</span>
+      </div>
+      <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalPlanMediosStellantis')">✕</button>
+    </div>
+
+    <!-- BARRA SUPERIOR DE KPIs DEL PLAN DE MEDIOS -->
+    <div style="background: var(--primary-soft); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <div class="form-group" style="width: 160px;">
+          <label class="form-label">Distribuidora</label>
+          <select id="pmDistribuidora" style="height: 36px; font-weight: 700;" onchange="cargarDatosPlanMediosModal()"></select>
+        </div>
+        <div class="form-group" style="width: 145px;">
+          <label class="form-label">Mes del Reporte</label>
+          <input type="month" id="pmMesAnio" style="height: 36px; font-weight: 700;" onchange="cargarDatosPlanMediosModal()">
+        </div>
+        <div class="form-group" style="width: 145px;">
+          <label class="form-label">Objetivo Ventas Agencia *</label>
+          <input type="number" id="pmObjetivoVentas" min="0" style="height: 36px; font-weight: 800; color: var(--primary);" oninput="recalcularTotalesPlanMedios()">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 18px; align-items: center; background: #ffffff; padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);">
+        <div>
+          <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Inversión Mes</div>
+          <div style="font-size: 17px; font-weight: 800; color: var(--primary);" id="pmLblTotalInversion">$0</div>
+        </div>
+        <div style="border-left: 1px solid var(--border-subtle); padding-left: 14px;">
+          <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Inversión x Vehículo</div>
+          <div style="font-size: 17px; font-weight: 800; color: var(--accent);" id="pmLblInversionVehiculo">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPA 2: PAUTA POR MODELO EN META (JEEP / MAINSTREAM / LCV) -->
+    <div style="margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+        <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">1. Pauta por Modelo en Meta (Facebook + Instagram)</span>
+        <span style="font-size: 11px; font-weight: 800; color: var(--accent);">Subtotal Pauta Modelos: <span id="pmLblSubtotalModelos">$0</span></span>
+      </div>
+
+      <div class="modelos-grid-3" id="pmContenedorModelos"></div>
+
+      <!-- CONTROL DE REPARTO FB / IG + INSTITUCIONAL META -->
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <div class="form-group" style="width: 195px;">
+            <label class="form-label">Pauta Institucional Meta (Sin Modelo)</label>
+            <input type="number" id="pmMetaInstitucional" min="0" step="100" value="0" style="height: 36px; font-weight: 700;" oninput="recalcularTotalesPlanMedios()">
+          </div>
+          <div class="form-group" style="width: 155px;">
+            <label class="form-label">% Asignado a Facebook</label>
+            <input type="number" id="pmMetaPctFb" min="0" max="100" value="50" style="height: 36px; font-weight: 700;" oninput="recalcularTotalesPlanMedios()">
+          </div>
+          <button type="button" class="btn-add-line" style="height: 36px; margin-top: 14px;" onclick="document.getElementById('pmMetaPctFb').value=50; recalcularTotalesPlanMedios();">⚖️ 50% FB / 50% IG</button>
+        </div>
+
+        <div style="font-size: 11px; text-align: right; line-height: 1.5;">
+          <div>Proyectos FB: <strong id="pmAutoFb">$0</strong> | Proyectos IG: <strong id="pmAutoIg">$0</strong></div>
+          <div style="color: var(--primary); font-weight: 800;">Total Final → Facebook: <span id="pmTotalFb">$0</span> | Instagram: <span id="pmTotalIg">$0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPA 3: MEDIOS TRADICIONALES (PROYECTOS + BOLSA INSTITUCIONAL) -->
+    <div style="margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">2. Medios Tradicionales (Proyectos + Gasto Institucional de Agencia)</span>
+        <span style="font-size: 11px; font-weight: 800; color: var(--primary);">Subtotal Tradicionales: <span id="pmLblSubtotalTrad">$0</span></span>
+      </div>
+      <div class="medios-card-grid" id="pmGridTradicionales"></div>
+    </div>
+
+    <!-- CAPA 3B: OTROS MEDIOS DIGITALES (PROYECTOS + BOLSA INSTITUCIONAL) -->
+    <div style="margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">3. Otros Medios Digitales (Complemento a Facebook e Instagram)</span>
+        <span style="font-size: 11px; font-weight: 800; color: var(--primary);">Subtotal Digitales (Inc. Meta): <span id="pmLblSubtotalDig">$0</span></span>
+      </div>
+      <div class="medios-card-grid" id="pmGridDigitales"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+      <button type="button" class="btn-submit" style="background: #64748b; height: 40px; width: auto; padding: 0 16px; margin: 0;" onclick="cerrarModal('modalPlanMediosStellantis')">Cerrar</button>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn-submit" id="btnGuardarPlanMedios" style="height: 40px; width: auto; padding: 0 18px; margin: 0;" onclick="guardarPlanMediosBD()">
+          <span>💾</span> Guardar Plan de Medios
+        </button>
+        <button type="button" class="btn-submit" style="background: var(--success); height: 40px; width: auto; padding: 0 20px; margin: 0;" onclick="exportarExcelStellantis()">
+          <span>📥</span> Guardar y Descargar Excel Stellantis (.xlsx)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- SIDEBAR IZQUIERDA (5 PESTAÑAS) -->
 <aside class="app-sidebar">
   <div class="sidebar-brand">
@@ -829,6 +1041,21 @@
       </div>
 
       <form id="formPreproyecto" onsubmit="event.preventDefault(); guardarNuevoPreproyecto();">
+        <!-- BLOQUE EXCLUSIVO ADMIN: REGISTRAR A NOMBRE DE OTRO USUARIO -->
+        <div id="boxAdminImpersonate" class="hidden" style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: var(--radius-md); padding: 14px; margin-bottom: 18px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">👑 Modo Administrador — Captura Delegada</span>
+              <p style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Publica este proyecto a nombre de otro colaborador (ajustará automáticamente su distribuidora y agencias).</p>
+            </div>
+            <div style="min-width: 280px; flex: 1; max-width: 380px;">
+              <select id="selAdminPublicarComo" style="height: 38px; font-weight: 700; border-color: var(--accent);" onchange="onCambiarUsuarioDelegado()">
+                <option value="">-- Publicar con mi usuario Admin --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <!-- SECCIÓN 1: DATOS, FECHAS Y CRONOGRAMA -->
         <div class="section-card" style="padding-top:0; margin-top:0; border-top:none;">
           <div class="section-header">
@@ -838,19 +1065,47 @@
           <div class="form-grid">
             <div class="col-6 form-group">
               <label class="form-label">Nombre del Proyecto / Activación *</label>
-              <input type="text" id="proyNombre" required placeholder="Ej. Salón del Automóvil 2026 / Venta Nocturna...">
+              <input type="text" id="proyNombre" required placeholder="Ej. Salón del Automóvil / Prospección Bancaria / Liquidación...">
             </div>
             <div class="col-6 form-group">
-              <label class="form-label">Distribuidora Asignada (Por Padrón)</label>
+              <label class="form-label">Distribuidora Asignada</label>
               <input type="text" id="proyDistDisplay" class="locked-input" readonly>
             </div>
-            <div class="col-6 form-group">
-              <label class="form-label">Fecha de Inicio *</label>
-              <input type="date" id="proyFechaInicio" required onchange="generarFilasCronogramaCaptura()">
+
+            <!-- INTERRUPTORES ANTI-FRICCIÓN PARA FECHAS FLEXIBLES -->
+            <div class="col-12">
+              <div class="toggle-pill-row">
+                <label class="switch-label">
+                  <input type="checkbox" id="chkFechaTentativa" onchange="toggleFechaTentativaCaptura()">
+                  <span>🗓️ Fecha por definir (Solo mes objetivo)</span>
+                </label>
+                <label class="switch-label" id="lblSwitchSalteadosCaptura">
+                  <input type="checkbox" id="chkDiasSalteados" onchange="generarChipsDiasSalteadosCaptura()">
+                  <span>🔀 Días salteados / discontinuos (Ej. 8-9 y 14-15)</span>
+                </label>
+              </div>
             </div>
-            <div class="col-6 form-group">
+
+            <!-- MODO FECHA TENTATIVA (SOLO MES) -->
+            <div class="col-6 form-group hidden" id="boxProyMesTentativo">
+              <label class="form-label">Mes Objetivo de Ejecución *</label>
+              <input type="month" id="proyMesTentativo">
+            </div>
+
+            <!-- MODO FECHAS EXACTAS -->
+            <div class="col-6 form-group" id="boxProyFechaIni">
+              <label class="form-label">Fecha de Inicio *</label>
+              <input type="date" id="proyFechaInicio" onchange="onFechasChangeCaptura()">
+            </div>
+            <div class="col-6 form-group" id="boxProyFechaFin">
               <label class="form-label">Fecha de Fin *</label>
-              <input type="date" id="proyFechaFin" required onchange="generarFilasCronogramaCaptura()">
+              <input type="date" id="proyFechaFin" onchange="onFechasChangeCaptura()">
+            </div>
+
+            <!-- CHIPS DE DÍAS DISCONTINUOS -->
+            <div class="col-12 hidden" id="boxChipsDiasSalteados">
+              <label class="form-label" style="color: var(--accent);">Haz clic para activar/desactivar los días específicos en los que habrá actividad:</label>
+              <div class="cal-dias-grid" id="contenedorChipsDiasSalteados"></div>
             </div>
 
             <div class="col-12 form-group">
@@ -879,11 +1134,11 @@
           </div>
         </div>
 
-        <!-- SECCIÓN 2: SEDE -->
+        <!-- SECCIÓN 2: SEDE Y CANALES -->
         <div class="section-card">
           <div class="section-header">
             <div class="section-num">2</div>
-            <div class="section-title">Ubicación / Sede del Evento</div>
+            <div class="section-title">Ubicación / Sede y Canales de Difusión</div>
           </div>
 
           <input type="hidden" id="proyTipoSede" value="Dentro de Agencia">
@@ -899,20 +1154,39 @@
             <div class="sede-card" id="cardSedeFuera" onclick="seleccionarTipoSede('Fuera de Agencia')">
               <div class="sede-icon">📍</div>
               <div>
-                <div style="font-size: 13px; font-weight: 800; color: var(--primary);">Fuera de Agencia</div>
-                <div style="font-size: 10px; color: var(--text-muted);">Centro comercial, plaza pública, expo o sede externa</div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--primary);">Fuera de Agencia / Medios</div>
+                <div style="font-size: 10px; color: var(--text-muted);">Plaza comercial, bancos, cambaceo, radio o sede externa</div>
               </div>
             </div>
           </div>
 
-          <div id="boxSedeDentro" class="form-group">
-            <label class="form-label">Seleccione la Agencia Sede *</label>
-            <select id="proySelectAgencia"></select>
-          </div>
+          <div class="form-grid">
+            <div class="col-6 form-group" id="boxSedeDentro">
+              <label class="form-label">Seleccione la Agencia Sede *</label>
+              <select id="proySelectAgencia"></select>
+            </div>
 
-          <div id="boxSedeFuera" class="form-group hidden">
-            <label class="form-label">Especifique la Sede / Ubicación Externa *</label>
-            <input type="text" id="proyLugarExterno" placeholder="Ej. Plaza Altabrisa, Centro de Convenciones Siglo XXI...">
+            <div class="col-6 form-group hidden" id="boxSedeFuera">
+              <label class="form-label">Especifique la Sede / Ubicación Externa *</label>
+              <input type="text" id="proyLugarExterno" placeholder="Ej. City Center Mérida, Sucursales Banregio, Central de Abastos...">
+            </div>
+
+            <div class="col-6 form-group">
+              <label class="form-label">Rol / Responsables Ejecutivos (Para Reporte Stellantis - Opcional)</label>
+              <input type="text" id="proyRespResumen" placeholder="Ej. GTE VTAS / 4 AV / GTE MKT">
+            </div>
+
+            <div class="col-12 form-group">
+              <label class="form-label">Canales de Apoyo / Difusión (Opcional - Clic para marcar)</label>
+              <div class="cal-dias-grid" id="contenedorChipsCanales">
+                <div class="dia-chip" data-canal="Redes sociales" onclick="this.classList.toggle('selected')">📱 Redes sociales</div>
+                <div class="dia-chip" data-canal="Radio / Control remoto" onclick="this.classList.toggle('selected')">📻 Radio / Control remoto</div>
+                <div class="dia-chip" data-canal="Volanteo / Perifoneo" onclick="this.classList.toggle('selected')">📣 Volanteo / Perifoneo</div>
+                <div class="dia-chip" data-canal="Mailing / WhatsApp" onclick="this.classList.toggle('selected')">💬 Mailing / WhatsApp</div>
+                <div class="dia-chip" data-canal="Prospección directa / Citas" onclick="this.classList.toggle('selected')">🤝 Prospección directa</div>
+                <div class="dia-chip" data-canal="Unidades rotuladas" onclick="this.classList.toggle('selected')">🚘 Unidades rotuladas</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -929,16 +1203,16 @@
             </div>
             <div class="col-12 form-group">
               <label class="form-label">Contexto Extendido / Estrategia para que la Activación Funcione *</label>
-              <textarea id="proyEstrategia" required placeholder="Detalla la mecánica, pauta digital, promociones o dinámica operativa..."></textarea>
+              <textarea id="proyEstrategia" required placeholder="Detalla la mecánica, promociones, bonos, MSI o dinámica operativa..."></textarea>
             </div>
 
             <div class="col-4 form-group">
               <label class="form-label">Estimación de Prospectos (Leads) *</label>
-              <input type="number" id="proyMetaProspectos" required min="1" placeholder="Ej. 120" oninput="calcularConversionCaptura()">
+              <input type="number" id="proyMetaProspectos" required min="0" placeholder="Ej. 50" oninput="calcularConversionCaptura()">
             </div>
             <div class="col-4 form-group">
               <label class="form-label">Estimación de Ventas (Cierres) *</label>
-              <input type="number" id="proyMetaVentas" required min="0" placeholder="Ej. 10" oninput="calcularConversionCaptura()">
+              <input type="number" id="proyMetaVentas" required min="0" placeholder="Ej. 5" oninput="calcularConversionCaptura()">
             </div>
             <div class="col-4 form-group">
               <label class="form-label">% de Conversión Estimada (Auto)</label>
@@ -960,7 +1234,7 @@
 
         <!-- SECCIÓN 5: REQUERIMIENTOS CON COSTO Y ARCHIVOS -->
         <div class="section-card">
-          <div class="section-header" style="justify-content: space-between;">
+          <div class="section-header" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <div class="section-num">5</div>
               <div class="section-title">Requerimientos con Costo & Material Adjunto</div>
@@ -969,6 +1243,7 @@
               Inversión Estimada: <span id="lblInversionTotalForm" style="color: var(--accent);">$0.00 MXN</span>
             </div>
           </div>
+          <p style="font-size: 10px; color: var(--text-muted); margin-bottom: 10px;">El rubro viene preseleccionado en <strong>Activaciones y Eventos</strong> para captura rápida; cámbialo solo si es pauta digital o medio específico.</p>
 
           <div id="contenedorRequerimientos"></div>
           <button type="button" class="btn-add-line" onclick="agregarFilaRequerimiento()">➕ Agregar Requerimiento / Partida</button>
@@ -1002,14 +1277,17 @@
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Cartera de Proyectos y Resultados</h1>
-          <p id="subtituloCarteraPerfil">Repositorio compartido de activaciones, descarga de fichas técnicas y cierre Seekop.</p>
+          <p id="subtituloCarteraPerfil">Repositorio compartido de activaciones, descarga de reporte Stellantis y cierre Seekop.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0; background: var(--accent);" onclick="descargarFichaTecnicaMes()">
-            📄 Ficha Técnica del Mes
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0; background: var(--success);" onclick="abrirModalPlanMedios()">
+            📊 Plan de Medios / Excel Stellantis
           </button>
-          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
-            🔄 Actualizar
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0; background: var(--accent);" onclick="descargarFichaTecnicaMes()">
+            📄 Ficha Ejecutiva PDF
+          </button>
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 12px; font-size: 11px; margin: 0;" onclick="cargarCarteraProyectos()">
+            🔄
           </button>
         </div>
       </div>
@@ -1048,7 +1326,7 @@
           <button type="button" style="border: none; background: none; font-size: 11px; color: var(--danger); cursor: pointer; font-weight: 800;" title="Limpiar filtro de mes" onclick="document.getElementById('filProyMes').value=''; filtrarCarteraProyectos();">✕</button>
         </div>
 
-        <select id="filProyDist" style="flex: 1; min-width: 160px; height: 38px;" onchange="filtrarCarteraProyectos()">
+        <select id="filProyDist" style="flex: 1; min-width: 155px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODAS">Distribuidora: Todas</option>
           <option value="Automaya">Automaya</option>
           <option value="Caribe">Caribe</option>
@@ -1057,8 +1335,9 @@
           <option value="GrupoCER">GrupoCER</option>
         </select>
 
-        <select id="filProyEstatus" style="flex: 1; min-width: 150px; height: 38px;" onchange="filtrarCarteraProyectos()">
+        <select id="filProyEstatus" style="flex: 1; min-width: 145px; height: 38px;" onchange="filtrarCarteraProyectos()">
           <option value="TODOS">Estatus: Todos</option>
+          <option value="Por definir">Por definir</option>
           <option value="Sin empezar">Sin empezar</option>
           <option value="En vivo">En vivo</option>
           <option value="Concluido">Concluido</option>
@@ -1098,7 +1377,7 @@
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1>Cronograma Mensual de Activaciones (Vista Gantt)</h1>
-          <p>Visualización de empalmes, ocupación de flotilla y cobertura por día.</p>
+          <p>Visualización de empalmes, días activos exactos y activaciones por definir.</p>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <input type="month" id="ganttMesSelector" style="height: 36px; width: 165px; font-size: 11px; font-weight: 700;" onchange="renderizarTablaGantt()">
@@ -1114,11 +1393,12 @@
       </div>
 
       <div style="display: flex; gap: 14px; margin-bottom: 12px; font-size: 11px; font-weight: 700; flex-wrap: wrap;">
+        <span style="color: #64748b;">⬜ Por definir</span>
         <span style="color: #d97706;">🟠 Sin empezar</span>
         <span style="color: #059669;">🟢 En vivo</span>
         <span style="color: #4338ca;">🔵 Concluido</span>
         <span style="color: #0f172a;">⬛ Cerrado (Con ROI)</span>
-        <span style="color: var(--text-muted);">| 💡 Haz clic sobre cualquier barra para abrir su Ficha Técnica</span>
+        <span style="color: var(--text-muted);">| 💡 Clic sobre barra para ver Ficha</span>
       </div>
 
       <div class="gantt-container" id="contenedorGantt"></div>
@@ -1126,23 +1406,67 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- PESTAÑA 4: DASHBOARD ROI (13 MESES)        -->
+  <!-- PESTAÑA 4: DASHBOARD ROI EJECUTIVO         -->
   <!-- ========================================== -->
   <div id="viewDashboard" class="view-section hidden">
     <div class="glass-canvas">
       <div class="header-branding" style="display: flex; justify-content: space-between; align-items: center; text-align: left; flex-wrap: wrap; gap: 10px;">
         <div>
-          <h1>Dashboard Histórico de ROI (Últimos 13 Meses)</h1>
-          <p id="subtituloDashboardRoi">Evolución mensual de retorno de inversión de proyectos cerrados.</p>
+          <h1>Dashboard Ejecutivo de ROI & Rendimiento</h1>
+          <p id="subtituloDashboardRoi">Control individual y consolidado por distribuidora, mes y año.</p>
         </div>
-        <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 14px; font-size: 11px; margin: 0;" onclick="cargarDashboardRoi()">
-          🔄 Actualizar Gráfica
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <select id="filDashDist" style="height: 36px; width: 175px; font-size: 11px; font-weight: 700;" onchange="cargarDashboardRoi()">
+            <option value="TODAS">Distribuidora: Todas</option>
+            <option value="Automaya">Automaya</option>
+            <option value="Caribe">Caribe</option>
+            <option value="Chetumal">Chetumal</option>
+            <option value="Millenium">Millenium</option>
+            <option value="GrupoCER">GrupoCER</option>
+          </select>
+          <select id="filDashPeriodo" style="height: 36px; width: 175px; font-size: 11px; font-weight: 700;" onchange="actualizarKpisEjecutivosDashboard()">
+            <option value="MES">Periodo KPIs: Mes Seleccionado</option>
+            <option value="ANIO">Periodo KPIs: Año Actual</option>
+            <option value="13M">Periodo KPIs: Últimos 13 Meses</option>
+          </select>
+          <button type="button" class="btn-submit" style="width: auto; height: 36px; padding: 0 12px; font-size: 11px; margin: 0;" onclick="cargarDashboardRoi()">
+            🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- TARJETAS EJECUTIVAS CONSOLIDADAS PARA DIRECCIÓN -->
+      <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="kpi-card">
+          <span class="kpi-title">Inversión Activaciones</span>
+          <span class="kpi-value" id="dashKpiInversion">$0</span>
+          <span class="kpi-subtext" id="dashKpiProyectosCerrados">0 proyectos cerrados</span>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--success);">
+          <span class="kpi-title">Utilidad Bruta Generada</span>
+          <span class="kpi-value" id="dashKpiUtilidad" style="color: var(--success);">$0</span>
+          <span class="kpi-subtext" id="dashKpiVentasReales">0 ventas cerradas</span>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--primary);">
+          <span class="kpi-title">ROI Ponderado Periodo</span>
+          <span class="kpi-value" id="dashKpiRoiPonderado">0.0%</span>
+          <span class="kpi-subtext" id="dashKpiRoiSimple">Prom. simple: 0.0%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Costo por Lead (CPL)</span>
+          <span class="kpi-value" id="dashKpiCpl">$0</span>
+          <span class="kpi-subtext" id="dashKpiLeadsReales">0 leads Seekop</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Costo por Venta (CPA)</span>
+          <span class="kpi-value" id="dashKpiCpa">$0</span>
+          <span class="kpi-subtext">Inversión / Ventas reales</span>
+        </div>
       </div>
 
       <div class="chart-wrapper">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-          <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Tendencia Mensual de ROI Promedio (%)</span>
+          <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Tendencia Mensual de ROI Promedio (Últimos 13 Meses)</span>
           <div style="display: flex; gap: 12px; font-size: 11px; font-weight: 700;">
             <span style="color: var(--success);">🟢 ROI Positivo (≥ 0%)</span>
             <span style="color: var(--danger);">🔴 ROI Negativo (< 0%)</span>
@@ -1157,11 +1481,11 @@
         <div class="section-header" style="justify-content: space-between; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <div class="section-num">📅</div>
-            <div class="section-title">Detalle de Activaciones por Mes</div>
+            <div class="section-title">Detalle Individual de Activaciones por Mes</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <label class="form-label" style="margin: 0;">Seleccionar Mes:</label>
-            <select id="filDashMes" style="width: 220px; height: 36px; font-size: 11px;" onchange="filtrarTablaDashboardMes()"></select>
+            <select id="filDashMes" style="width: 220px; height: 36px; font-size: 11px;" onchange="filtrarTablaDashboardMes(); actualizarKpisEjecutivosDashboard();"></select>
           </div>
         </div>
 
@@ -1173,6 +1497,7 @@
                 <th>Distribuidora / Sede</th>
                 <th>Fechas del Evento</th>
                 <th>Estatus</th>
+                <th style="text-align: right;">Leads / Vtas</th>
                 <th style="text-align: right;">Inversión</th>
                 <th style="text-align: right;">Utilidad</th>
                 <th style="text-align: right;">ROI</th>
@@ -1239,12 +1564,81 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 let responsablesTemp = [];
 let ventasCierreTemp = [];
 let proyectoCierreActual = null;
+let usuarioDelegadoSeleccionado = null; // Para modo Admin
+
+// Catálogos oficiales del reporte Stellantis
+const RUBROS_TRADICIONALES = ["Radio", "TV", "Impresos", "Espectaculares", "Centros Comerciales", "Activaciones y Eventos", "Otros"];
+const RUBROS_DIGITALES_OTROS = ["TikTok", "Youtube", "Google", "Mercado Libre", "Otros Digitales"];
+const TODOS_RUBROS_STELLANTIS = [
+  "Activaciones y Eventos",
+  "Facebook",
+  "Instagram",
+  "Radio",
+  "Impresos",
+  "Espectaculares",
+  "Centros Comerciales",
+  "TV",
+  "TikTok",
+  "Youtube",
+  "Google",
+  "Mercado Libre",
+  "Otros",
+  "Otros Digitales"
+];
+
+const MODELOS_STELLANTIS = {
+  Jeep: ["Renegade", "Compass", "Commander", "G.Cherokee", "Wrangler", "JT", "Cherokee", "Wagoneer"],
+  Mainstream: ["New Attitude", "Journey", "Durango", "Mobi", "Argo", "Pulse", "Fastback", "2008", "3008", "Rifter"],
+  LCV: ["Partner Rapid", "Partner", "Expert", "Manager", "Ram 700", "1200", "1500", "HD", "Ram 4000"]
+};
+
+const CADENA_MANDO_DISTRIBUIDORA = {
+  Caribe: {
+    razonSocial: '"AUTOMOTRIZ CARIBE"',
+    vp: "GENOVEVA CERVERA",
+    gerenteGeneral: "DANTE DIAZ",
+    director: "JUAN JOSE MARTINEZ CANTU",
+    gerentesVentas: "CHRYSTIAN JARDINES / GERARDO TENORIO / JORGE CASTILLO"
+  },
+  Automaya: {
+    razonSocial: '"AUTOMAYA"',
+    vp: "GENOVEVA CERVERA",
+    gerenteGeneral: "HAROLDO NUÑEZ",
+    director: "JUAN JOSE MARTINEZ CANTU",
+    gerentesVentas: "RUBEN PENICHE / NADIM DAHER"
+  },
+  Chetumal: {
+    razonSocial: '"CHETUMAL AUTOMOTORES"',
+    vp: "GENOVEVA CERVERA",
+    gerenteGeneral: "MARIA RODRIGUEZ",
+    director: "JUAN JOSE MARTINEZ CANTU",
+    gerentesVentas: "MARIA RODRIGUEZ"
+  },
+  Millenium: {
+    razonSocial: '"MILLENIUM MOTORS"',
+    vp: "GENOVEVA CERVERA",
+    gerenteGeneral: "GERENCIA MILLENIUM",
+    director: "JUAN JOSE MARTINEZ CANTU",
+    gerentesVentas: "GERENCIA VENTAS MILLENIUM"
+  },
+  GrupoCER: {
+    razonSocial: '"CORPORATIVO GRUPO CER"',
+    vp: "GENOVEVA CERVERA",
+    gerenteGeneral: "GERENCIA GENERAL",
+    director: "JUAN JOSE MARTINEZ CANTU",
+    gerentesVentas: "GERENTES DE VENTAS"
+  }
+};
 
 window.onload = function() {
+  if (localStorage.getItem("grupocer_sidebar_collapsed") === "1") {
+    document.body.classList.add("sidebar-collapsed");
+  }
   agregarFilaRequerimiento();
   const hoy = new Date();
   const mesActualStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
   document.getElementById("ganttMesSelector").value = mesActualStr;
+  document.getElementById("proyMesTentativo").value = mesActualStr;
   verificarSesion();
 };
 
@@ -1267,8 +1661,14 @@ function renderBadgeRoi(roiValor) {
   return `<span class="roi-pill ${clase}">${val.toFixed(1)}%</span>`;
 }
 
+function obtenerOptionsRubros(seleccionado = "Activaciones y Eventos") {
+  return TODOS_RUBROS_STELLANTIS.map(r => 
+    `<option value="${r}" ${r === seleccionado ? 'selected' : ''}>${r}</option>`
+  ).join("");
+}
+
 // ==========================================
-// 0. SESIÓN Y PERMISOS POR ROL
+// 0. SESIÓN, PERMISOS Y MODO DELEGADO ADMIN
 // ==========================================
 function verificarSesion() {
   const guardado = localStorage.getItem("grupocer_proyectos_user");
@@ -1326,7 +1726,7 @@ function cerrarSesionLocal() {
   }
 }
 
-function aplicarPerfilEnInterfaz() {
+async function aplicarPerfilEnInterfaz() {
   document.getElementById("sbNombreUsuario").innerText = usuarioActual.nombre_completo;
   document.getElementById("sbAreaUsuario").innerText = `${usuarioActual.area} - ${usuarioActual.distribuidoras}`;
   document.getElementById("sbRolPill").innerText = `ROL: ${usuarioActual.rol_interfaz}`;
@@ -1342,17 +1742,58 @@ function aplicarPerfilEnInterfaz() {
 
   document.getElementById("btnNavAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("lblNavAdmin").classList.toggle("hidden", !esAdmin);
+  document.getElementById("boxAdminImpersonate").classList.toggle("hidden", !esAdmin);
 
   document.getElementById("filProyDist").classList.toggle("hidden", !esCorporativo);
   document.getElementById("ganttDistSelector").classList.toggle("hidden", !esCorporativo);
+  document.getElementById("filDashDist").classList.toggle("hidden", !esCorporativo);
+
   document.getElementById("subtituloCarteraPerfil").innerText = esCorporativo 
     ? "Vista Corporativa Global: Todas las distribuidoras de Grupo CER." 
     : `Vista de Distribuidora: Proyectos activos de ${distUser}.`;
 
+  usuarioDelegadoSeleccionado = null;
   document.getElementById("proyDistDisplay").value = distUser;
   poblarAgenciasPorDistribuidoraUsuario(distUser);
 
+  if (esAdmin) {
+    await cargarSelectorUsuariosDelegados();
+  }
+
   cambiarVista('preproyecto');
+}
+
+async function cargarSelectorUsuariosDelegados() {
+  try {
+    const { data, error } = await sb.from('usuarios_proyectos').select('*').order('distribuidoras', { ascending: true });
+    if (error) throw error;
+    usuariosEnMemoria = data || [];
+    const sel = document.getElementById("selAdminPublicarComo");
+    sel.innerHTML = `<option value="">-- Publicar con mi usuario Admin (${usuarioActual.nombre_completo}) --</option>`;
+    usuariosEnMemoria.forEach(u => {
+      if (u.email_corporativo !== usuarioActual.email_corporativo) {
+        sel.innerHTML += `<option value="${u.id}">[${u.distribuidoras}] ${u.nombre_completo} (${u.area})</option>`;
+      }
+    });
+  } catch (e) {
+    console.error("Error cargando padrón delegado:", e);
+  }
+}
+
+function onCambiarUsuarioDelegado() {
+  const idSel = document.getElementById("selAdminPublicarComo").value;
+  if (!idSel) {
+    usuarioDelegadoSeleccionado = null;
+    document.getElementById("proyDistDisplay").value = usuarioActual.distribuidoras;
+    poblarAgenciasPorDistribuidoraUsuario(usuarioActual.distribuidoras);
+    return;
+  }
+  const u = usuariosEnMemoria.find(item => item.id === idSel);
+  if (u) {
+    usuarioDelegadoSeleccionado = u;
+    document.getElementById("proyDistDisplay").value = `${u.distribuidoras} (A nombre de ${u.nombre_completo})`;
+    poblarAgenciasPorDistribuidoraUsuario(u.distribuidoras);
+  }
 }
 
 function poblarAgenciasPorDistribuidoraUsuario(dist) {
@@ -1360,8 +1801,8 @@ function poblarAgenciasPorDistribuidoraUsuario(dist) {
   sel.innerHTML = '<option value="">Seleccione Agencia...</option>';
 
   const mapa = {
-    'Automaya': ['Automaya - Montejo', 'Automaya - Itzáes', 'Automaya - Valladolid'],
-    'Caribe': ['Automotriz Caribe - Cancún', 'Automotriz Caribe - Playa del Carmen'],
+    'Automaya': ['Automaya - Montejo', 'Automaya - Itzáes', 'Automaya - Valladolid', 'Automaya (Todas las sucursales)'],
+    'Caribe': ['Automotriz Caribe - Cancún', 'Automotriz Caribe - Playa del Carmen', 'Automotriz Caribe (Cancún y Playa)'],
     'Chetumal': ['Chetumal Automotores (Matriz)'],
     'Millenium': ['Millenium Motors (Mitsubishi Mérida)'],
     'GrupoCER': [
@@ -1379,7 +1820,7 @@ function poblarAgenciasPorDistribuidoraUsuario(dist) {
 }
 
 // ==========================================
-// 1. PESTAÑA 1: REGISTRAR PROYECTO (AUTOPUBLICACIÓN)
+// 1. PESTAÑA 1: REGISTRAR PROYECTO (FECHAS FLEXIBLES + RUBROS)
 // ==========================================
 function generarDiasEntreFechas(fIniStr, fFinStr) {
   const dias = [];
@@ -1395,6 +1836,72 @@ function generarDiasEntreFechas(fIniStr, fFinStr) {
     actual.setDate(actual.getDate() + 1);
   }
   return dias;
+}
+
+function formatearListaFechasLegible(isosArr) {
+  if (!Array.isArray(isosArr) || isosArr.length === 0) return "";
+  const ordenados = [...isosArr].sort();
+  return ordenados.map(iso => {
+    const d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+  }).join(", ");
+}
+
+function toggleFechaTentativaCaptura() {
+  const esTentativa = document.getElementById("chkFechaTentativa").checked;
+  document.getElementById("boxProyMesTentativo").classList.toggle("hidden", !esTentativa);
+  document.getElementById("boxProyFechaIni").classList.toggle("hidden", esTentativa);
+  document.getElementById("boxProyFechaFin").classList.toggle("hidden", esTentativa);
+  document.getElementById("lblSwitchSalteadosCaptura").classList.toggle("hidden", esTentativa);
+
+  if (esTentativa) {
+    document.getElementById("chkDiasSalteados").checked = false;
+    document.getElementById("boxChipsDiasSalteados").classList.add("hidden");
+  }
+}
+
+function onFechasChangeCaptura() {
+  if (document.getElementById("chkDiasSalteados").checked) {
+    generarChipsDiasSalteadosCaptura();
+  }
+  if (document.getElementById("proyModalidadCrono").value === 'Por dia') {
+    generarFilasCronogramaCaptura();
+  }
+}
+
+function generarChipsDiasSalteadosCaptura() {
+  const activo = document.getElementById("chkDiasSalteados").checked;
+  const box = document.getElementById("boxChipsDiasSalteados");
+  box.classList.toggle("hidden", !activo);
+  if (!activo) {
+    if (document.getElementById("proyModalidadCrono").value === 'Por dia') generarFilasCronogramaCaptura();
+    return;
+  }
+
+  const fIni = document.getElementById("proyFechaInicio").value;
+  const fFin = document.getElementById("proyFechaFin").value;
+  const cont = document.getElementById("contenedorChipsDiasSalteados");
+
+  if (!fIni || !fFin || fFin < fIni) {
+    cont.innerHTML = '<span style="font-size:11px; color:var(--danger);">Selecciona primero Fecha de Inicio y Fecha de Fin arriba.</span>';
+    return;
+  }
+
+  const dias = generarDiasEntreFechas(fIni, fFin);
+  cont.innerHTML = "";
+  dias.forEach(d => {
+    const chip = document.createElement("div");
+    chip.className = "dia-chip selected";
+    chip.setAttribute("data-iso", d.iso);
+    chip.setAttribute("data-legible", d.legible);
+    chip.innerText = `✓ ${d.legible}`;
+    chip.onclick = () => {
+      chip.classList.toggle("selected");
+      chip.innerText = chip.classList.contains("selected") ? `✓ ${d.legible}` : d.legible;
+      if (document.getElementById("proyModalidadCrono").value === 'Por dia') generarFilasCronogramaCaptura();
+    };
+    cont.appendChild(chip);
+  });
 }
 
 function toggleModalidadCronoCaptura(mod) {
@@ -1418,7 +1925,14 @@ function generarFilasCronogramaCaptura() {
     return;
   }
 
-  const dias = generarDiasEntreFechas(fIni, fFin);
+  let dias = generarDiasEntreFechas(fIni, fFin);
+  if (document.getElementById("chkDiasSalteados").checked) {
+    const seleccionados = new Set(
+      Array.from(document.querySelectorAll("#contenedorChipsDiasSalteados .dia-chip.selected")).map(c => c.getAttribute("data-iso"))
+    );
+    dias = dias.filter(d => seleccionados.has(d.iso));
+  }
+
   cont.innerHTML = "";
   dias.forEach(d => {
     cont.innerHTML += `
@@ -1456,7 +1970,7 @@ function agregarFilaVehiculo() {
   const row = document.createElement("div");
   row.className = "req-row veh-row";
   row.innerHTML = `
-    <input type="text" class="veh-modelo" placeholder="Modelo (ej. Attitude GT, Jeep Compass...)" style="flex: 2; height: 38px;">
+    <input type="text" class="veh-modelo" placeholder="Modelo (ej. Attitude GT, Jeep Compass, RAM 700...)" style="flex: 2; height: 38px;">
     <input type="text" class="veh-anio" placeholder="Año (ej. 2026)" style="flex: 1; height: 38px;">
     <button type="button" class="btn-action-icon" style="color: var(--danger); height: 38px; width: 38px;" onclick="this.parentElement.remove();">✕</button>
   `;
@@ -1468,8 +1982,11 @@ function agregarFilaRequerimiento() {
   const row = document.createElement("div");
   row.className = "req-row";
   row.innerHTML = `
-    <input type="text" class="req-concepto" placeholder="Concepto (ej. Carpa, Pauta Meta, Catering, Edecanes...)" style="flex: 2; height: 40px;">
-    <input type="number" class="req-costo" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; height: 40px;" oninput="recalcularInversionTotal()">
+    <input type="text" class="req-concepto" placeholder="Concepto (ej. Carpa, Stand, Pauta Meta, Catering...)" style="flex: 2.2; min-width: 180px; height: 40px;">
+    <select class="req-rubro" style="flex: 1.4; min-width: 155px; height: 40px;" title="Rubro Stellantis">
+      ${obtenerOptionsRubros("Activaciones y Eventos")}
+    </select>
+    <input type="number" class="req-costo" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; min-width: 110px; height: 40px;" oninput="recalcularInversionTotal()">
     <button type="button" class="btn-action-icon" style="color: var(--danger); height: 40px; width: 40px;" onclick="this.parentElement.remove(); recalcularInversionTotal();">✕</button>
   `;
   cont.appendChild(row);
@@ -1511,15 +2028,39 @@ async function subirArchivoProyecto(file) {
 }
 
 async function guardarNuevoPreproyecto() {
-  const fInicio = document.getElementById("proyFechaInicio").value;
-  const fFin = document.getElementById("proyFechaFin").value;
-  if (fFin < fInicio) {
-    alert("La fecha de fin no puede ser anterior a la fecha de inicio.");
-    return;
+  const esTentativa = document.getElementById("chkFechaTentativa").checked;
+  let fInicio = "";
+  let fFin = "";
+  let mesObjetivo = "";
+  let diasActivos = null;
+
+  if (esTentativa) {
+    mesObjetivo = document.getElementById("proyMesTentativo").value;
+    if (!mesObjetivo) { alert("Selecciona el mes objetivo."); return; }
+    const [y, m] = mesObjetivo.split('-');
+    const ultDia = new Date(parseInt(y), parseInt(m), 0).getDate();
+    fInicio = `${mesObjetivo}-01`;
+    fFin = `${mesObjetivo}-${String(ultDia).padStart(2, '0')}`;
+  } else {
+    fInicio = document.getElementById("proyFechaInicio").value;
+    fFin = document.getElementById("proyFechaFin").value;
+    if (!fInicio || !fFin) { alert("Selecciona Fecha de Inicio y Fecha de Fin."); return; }
+    if (fFin < fInicio) { alert("La fecha de fin no puede ser anterior a la fecha de inicio."); return; }
+    mesObjetivo = fInicio.slice(0, 7);
+
+    if (document.getElementById("chkDiasSalteados").checked) {
+      diasActivos = Array.from(document.querySelectorAll("#contenedorChipsDiasSalteados .dia-chip.selected"))
+        .map(c => c.getAttribute("data-iso"));
+      if (diasActivos.length === 0) { alert("Selecciona al menos un día activo."); return; }
+      fInicio = diasActivos[0];
+      fFin = diasActivos[diasActivos.length - 1];
+    }
   }
 
   const modCrono = document.getElementById("proyModalidadCrono").value;
   let cronogramaObj = { modalidad: modCrono };
+  if (diasActivos) cronogramaObj.dias_activos = diasActivos;
+
   if (modCrono === 'Uniforme') {
     cronogramaObj.hora_inicio = document.getElementById("proyHoraIni").value || "09:00";
     cronogramaObj.hora_fin = document.getElementById("proyHoraFin").value || "18:00";
@@ -1546,6 +2087,9 @@ async function guardarNuevoPreproyecto() {
     if (!agenciaOLugar) { alert("Escribe la ubicación externa del evento."); return; }
   }
 
+  const canalesSel = Array.from(document.querySelectorAll("#contenedorChipsCanales .dia-chip.selected"))
+    .map(c => c.getAttribute("data-canal"));
+
   const vehiculos = [];
   document.querySelectorAll("#contenedorVehiculos .veh-row").forEach(row => {
     const mod = row.querySelector(".veh-modelo").value.trim();
@@ -1557,14 +2101,19 @@ async function guardarNuevoPreproyecto() {
   document.querySelectorAll("#contenedorRequerimientos .req-row").forEach(row => {
     if (row.classList.contains("veh-row")) return;
     const c = row.querySelector(".req-concepto").value.trim();
+    const rub = row.querySelector(".req-rubro").value;
     const m = parseFloat(row.querySelector(".req-costo").value) || 0;
-    if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
+    if (c || m > 0) reqs.push({ concepto: c || "Partida general", rubro_stellantis: rub, costo: m });
   });
   const inversionTotal = recalcularInversionTotal();
 
   const metaProsp = parseInt(document.getElementById("proyMetaProspectos").value) || 0;
   const metaVentas = parseInt(document.getElementById("proyMetaVentas").value) || 0;
   const metaConv = calcularConversionCaptura();
+
+  // Determinar autor (si Admin seleccionó publicar a nombre de otro usuario)
+  const autorEfectivo = usuarioDelegadoSeleccionado || usuarioActual;
+  const adminCapturador = usuarioDelegadoSeleccionado ? usuarioActual.nombre_completo : null;
 
   const btn = document.getElementById("btnGuardarPreproyecto");
   btn.disabled = true;
@@ -1576,15 +2125,18 @@ async function guardarNuevoPreproyecto() {
     const url1 = f1 ? await subirArchivoProyecto(f1) : null;
     const url2 = f2 ? await subirArchivoProyecto(f2) : null;
 
-    // Autopublicación directa: autorizado = true por defecto
     const { error } = await sb.from('proyectos_activaciones').insert([{
       nombre_proyecto: document.getElementById("proyNombre").value.trim(),
       fecha_inicio: fInicio,
       fecha_fin: fFin,
+      fecha_tentativa: esTentativa,
+      mes_objetivo: mesObjetivo,
       cronograma: cronogramaObj,
       tipo_sede: tipoSede,
-      distribuidora: usuarioActual.distribuidoras,
+      distribuidora: autorEfectivo.distribuidoras,
       agencia_o_lugar: agenciaOLugar,
+      canales_difusion: canalesSel,
+      responsable_resumen: document.getElementById("proyRespResumen").value.trim(),
       objetivo: document.getElementById("proyObjetivo").value.trim(),
       estrategia: document.getElementById("proyEstrategia").value.trim(),
       meta_prospectos: metaProsp,
@@ -1600,20 +2152,26 @@ async function guardarNuevoPreproyecto() {
       autorizado: true,
       autorizado_por: "Autopublicación",
       fecha_autorizacion: new Date().toISOString(),
-      creado_por_nombre: usuarioActual.nombre_completo,
-      creado_por_email: usuarioActual.email_corporativo,
-      creado_por_area: usuarioActual.area
+      creado_por_nombre: autorEfectivo.nombre_completo,
+      creado_por_email: autorEfectivo.email_corporativo,
+      creado_por_area: autorEfectivo.area,
+      registrado_por_admin: adminCapturador
     }]);
 
     if (error) throw error;
 
-    mostrarToast("Proyecto Publicado", "La activación ya está activa y visible en la cartera.");
+    mostrarToast("Proyecto Publicado", `Activación registrada en ${autorEfectivo.distribuidoras}.`);
     document.getElementById("formPreproyecto").reset();
     document.getElementById("contenedorVehiculos").innerHTML = "";
     document.getElementById("contenedorRequerimientos").innerHTML = "";
     document.getElementById("boxCronoPorDia").classList.add("hidden");
     document.getElementById("boxCronoUniformeIni").classList.remove("hidden");
     document.getElementById("boxCronoUniformeFin").classList.remove("hidden");
+    document.getElementById("boxChipsDiasSalteados").classList.add("hidden");
+    document.getElementById("boxProyMesTentativo").classList.add("hidden");
+    document.getElementById("boxProyFechaIni").classList.remove("hidden");
+    document.getElementById("boxProyFechaFin").classList.remove("hidden");
+    document.querySelectorAll("#contenedorChipsCanales .dia-chip").forEach(c => c.classList.remove("selected"));
     agregarFilaRequerimiento();
     recalcularInversionTotal();
     aplicarPerfilEnInterfaz();
@@ -1656,7 +2214,7 @@ function actualizarKpisCartera() {
   let sumaRoi = 0, countCerrados = 0, sumaUtilidad = 0;
 
   proyectosEnMemoria.forEach(p => {
-    if (p.estatus_calculado === 'Sin empezar') sinEmpezar++;
+    if (p.estatus_calculado === 'Sin empezar' || p.estatus_calculado === 'Por definir') sinEmpezar++;
     if (p.estatus_calculado === 'En vivo') enVivo++;
     if (p.estatus_calculado === 'Concluido') concluidos++;
     if (p.estatus_calculado === 'Cerrado') {
@@ -1667,7 +2225,7 @@ function actualizarKpisCartera() {
   });
 
   document.getElementById("kpiProyTotal").innerText = total;
-  document.getElementById("kpiProySinEmpezar").innerText = `${sinEmpezar} por iniciar`;
+  document.getElementById("kpiProySinEmpezar").innerText = `${sinEmpezar} por iniciar / definir`;
   document.getElementById("kpiProyEnVivo").innerText = enVivo;
   document.getElementById("kpiProyConcluidos").innerText = concluidos;
 
@@ -1693,6 +2251,10 @@ function toggleMisProyectos() {
   filtrarCarteraProyectos();
 }
 
+function obtenerMesDeProyecto(p) {
+  return p.mes_objetivo || (p.fecha_inicio ? p.fecha_inicio.slice(0, 7) : "");
+}
+
 function obtenerListaCarteraFiltrada() {
   const fMes = document.getElementById("filProyMes").value;
   const fDist = document.getElementById("filProyDist").value;
@@ -1705,7 +2267,7 @@ function obtenerListaCarteraFiltrada() {
     lista = lista.filter(p => p.creado_por_email === usuarioActual.email_corporativo);
   }
   if (fMes) {
-    lista = lista.filter(p => p.fecha_inicio && p.fecha_inicio.startsWith(fMes));
+    lista = lista.filter(p => obtenerMesDeProyecto(p) === fMes);
   }
   if (!document.getElementById("filProyDist").classList.contains("hidden") && fDist !== "TODAS") {
     lista = lista.filter(p => p.distribuidora === fDist);
@@ -1719,6 +2281,19 @@ function obtenerListaCarteraFiltrada() {
     );
   }
   return lista;
+}
+
+function formatearTextoFechasProyecto(p) {
+  if (p.fecha_tentativa) {
+    return `<span style="color:var(--text-muted); font-style:italic;">Por definir (${obtenerMesDeProyecto(p)})</span>`;
+  }
+  const cr = p.cronograma || {};
+  if (Array.isArray(cr.dias_activos) && cr.dias_activos.length > 0) {
+    return `Días: <strong>${formatearListaFechasLegible(cr.dias_activos)}</strong>`;
+  }
+  const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
+  const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
+  return fIni === fFin ? fIni : `${fIni} al<br>${fFin}`;
 }
 
 function filtrarCarteraProyectos() {
@@ -1735,12 +2310,10 @@ function filtrarCarteraProyectos() {
 
   lista.forEach(p => {
     let stClass = "st-sin-empezar";
+    if (p.estatus_calculado === 'Por definir') stClass = "st-por-definir";
     if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
     if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
     if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
-
-    const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
-    const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
 
     const metasTxt = `<strong>${p.meta_prospectos || 0}</strong> leads / <strong>${p.meta_ventas || 0}</strong> vtas<br><span style="font-size:10px; color:var(--text-muted);">Conv: ${p.meta_conversion || 0}%</span>`;
 
@@ -1750,7 +2323,6 @@ function filtrarCarteraProyectos() {
 
     const esCreador = (p.creado_por_email === usuarioActual.email_corporativo);
 
-    // Acciones habilitadas sin bloqueo de autorización
     let accionesHtml = `<button type="button" class="btn-action-icon" title="Ver Ficha Completa" onclick="abrirModalDetalleProyecto('${p.id}')">👁️</button>`;
 
     if ((esCreador || esAdmin) && p.estatus_calculado !== 'Cerrado') {
@@ -1767,7 +2339,7 @@ function filtrarCarteraProyectos() {
     tb.innerHTML += `<tr>
       <td><strong>${p.nombre_proyecto}</strong><br><span style="font-size:10px; color:var(--text-muted);">Por: ${p.creado_por_nombre}</span></td>
       <td><strong>${p.distribuidora}</strong><br><span style="font-size:10px; color:var(--text-muted);">${p.agencia_o_lugar}</span></td>
-      <td style="white-space:nowrap;">${fIni} al<br>${fFin}</td>
+      <td style="white-space:nowrap;">${formatearTextoFechasProyecto(p)}</td>
       <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
       <td>${metasTxt}</td>
       <td style="text-align:right;">$${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
@@ -1783,7 +2355,7 @@ function filtrarCarteraProyectos() {
 function descargarFichaTecnicaMes() {
   const mesSeleccionado = document.getElementById("filProyMes").value;
   if (!mesSeleccionado) {
-    alert("Selecciona primero un mes en el filtro 'MES:' (ej. Diciembre 2026) para generar la Ficha Técnica de ese periodo.");
+    alert("Selecciona primero un mes en el filtro 'MES:' (ej. 2026-12) para generar la Ficha Ejecutiva.");
     return;
   }
 
@@ -1814,22 +2386,23 @@ function descargarFichaTecnicaMes() {
       cronoTxt = cr.dias.map(d => `<li><strong>${d.legible}:</strong> [${d.horario}] ${d.actividad}</li>`).join("");
       cronoTxt = `<ul style="margin-left:16px; margin-top:4px;">${cronoTxt}</ul>`;
     } else {
-      cronoTxt = `Horario uniforme todos los días: <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
+      cronoTxt = `Horario operativo: <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
     }
 
     const vehs = Array.isArray(p.vehiculos_exhibicion) ? p.vehiculos_exhibicion : [];
     const vehTxt = vehs.length > 0 ? vehs.map(v => `${v.modelo} (${v.anio})`).join(", ") : "Sin unidades asignadas";
 
     const resps = Array.isArray(p.responsables) ? p.responsables : [];
-    const respTxt = resps.length > 0 ? resps.map(r => `${r.nombre} (${r.dias})`).join(" | ") : "Por definir";
+    const respTxt = resps.length > 0 ? resps.map(r => `${r.nombre} (${r.dias})`).join(" | ") : (p.responsable_resumen || "Por definir");
 
     const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
-    const reqRows = reqs.map(r => `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString('es-MX',{minimumFractionDigits:2})}</td></tr>`).join("");
+    const reqRows = reqs.map(r => `<tr><td>${r.concepto} <span style="color:#64748b; font-size:9px;">[${r.rubro_stellantis || 'Activaciones y Eventos'}]</span></td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString('es-MX',{minimumFractionDigits:2})}</td></tr>`).join("");
 
     let bloqueResultadosHtml = "";
     if (p.estatus_calculado === 'Cerrado') {
       const res = p.resumen_seekop || {};
       const convReal = res.total > 0 ? ((res.venta / res.total) * 100).toFixed(1) : "0.0";
+      const concl = p.conclusiones_cierre ? `<div style="margin-top:6px; font-size:10px; color:#064e3b;"><strong>Bitácora / Aprendizajes:</strong> ${p.conclusiones_cierre}</div>` : "";
       bloqueResultadosHtml = `
         <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:6px; margin-top:10px;">
           <div style="font-weight:800; color:#065f46; font-size:11px; text-transform:uppercase; margin-bottom:4px;">Resultados Reales (Cierre Seekop)</div>
@@ -1842,6 +2415,7 @@ function descargarFichaTecnicaMes() {
               <td><strong>ROI Final:</strong> <span style="font-weight:800; color:${p.roi_porcentaje >= 0 ? '#059669' : '#dc2626'};">${p.roi_porcentaje}%</span></td>
             </tr>
           </table>
+          ${concl}
         </div>
       `;
     } else {
@@ -1870,7 +2444,7 @@ function descargarFichaTecnicaMes() {
           </div>
           <div style="text-align:right; font-size:11px;">
             <span style="background:#edf2f9; color:#0b1e42; padding:3px 8px; border-radius:6px; font-weight:800;">${p.estatus_calculado.toUpperCase()}</span><br>
-            <span style="color:#475569; font-size:10px;">Vigencia: <strong>${p.fecha_inicio} al ${p.fecha_fin}</strong></span>
+            <span style="color:#475569; font-size:10px;">Vigencia: <strong>${formatearTextoFechasProyecto(p).replace(/<[^>]*>/g, ' ')}</strong></span>
           </div>
         </div>
 
@@ -1883,7 +2457,7 @@ function descargarFichaTecnicaMes() {
             <td colspan="2" style="padding-top:4px;"><strong>Unidades de Exhibición:</strong> ${vehTxt}</td>
           </tr>
           <tr>
-            <td colspan="2" style="padding-top:4px;"><strong>Guardia Asignada:</strong> ${respTxt}</td>
+            <td colspan="2" style="padding-top:4px;"><strong>Guardia / Equipo:</strong> ${respTxt}</td>
           </tr>
         </table>
 
@@ -1950,17 +2524,464 @@ function descargarFichaTecnicaMes() {
   ventanaImpresion.document.close();
 }
 
-// 2.1 EDICIÓN DE PROYECTO (SIN RECOTIZACIÓN NI BLOQUEOS)
+// ==========================================
+// 2.0B PLAN DE MEDIOS MENSUAL STELLANTIS (3 CAPAS + EXPORTADOR .XLSX)
+// ==========================================
+let planMediosActual = null;
+let autoProyectosPorRubro = {};
+
+function abrirModalPlanMedios() {
+  const distUser = usuarioActual.distribuidoras;
+  const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+  const selDist = document.getElementById("pmDistribuidora");
+  selDist.innerHTML = "";
+
+  if (esCorporativo) {
+    ["Automaya", "Caribe", "Chetumal", "Millenium", "GrupoCER"].forEach(d => {
+      selDist.innerHTML += `<option value="${d}">${d}</option>`;
+    });
+    const filtroDistCartera = document.getElementById("filProyDist").value;
+    if (filtroDistCartera && filtroDistCartera !== "TODAS") selDist.value = filtroDistCartera;
+  } else {
+    selDist.innerHTML = `<option value="${distUser}">${distUser}</option>`;
+  }
+
+  const mesFiltro = document.getElementById("filProyMes").value;
+  const hoy = new Date();
+  const mesDefault = mesFiltro || `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  document.getElementById("pmMesAnio").value = mesDefault;
+
+  renderizarEsqueletoPlanMedios();
+  cargarDatosPlanMediosModal();
+  document.getElementById("modalPlanMediosStellantis").classList.add("open");
+}
+
+function renderizarEsqueletoPlanMedios() {
+  // 1. Renderizar 3 columnas de Modelos Stellantis (Capa 2: Pauta Meta)
+  const contMod = document.getElementById("pmContenedorModelos");
+  contMod.innerHTML = "";
+  Object.keys(MODELOS_STELLANTIS).forEach(familia => {
+    let filasHtml = "";
+    MODELOS_STELLANTIS[familia].forEach(mod => {
+      const safeId = `${familia}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_');
+      filasHtml += `
+        <div class="modelo-row-inp">
+          <span>${mod}</span>
+          <input type="number" class="pm-modelo-inp" data-familia="${familia}" data-modelo="${mod}" id="pmMod_${safeId}" min="0" step="100" value="0" oninput="recalcularTotalesPlanMedios()">
+        </div>
+      `;
+    });
+    contMod.innerHTML += `
+      <div class="marca-panel">
+        <h4>Pauta ${familia}</h4>
+        ${filasHtml}
+      </div>
+    `;
+  });
+
+  // 2. Renderizar Tradicionales (Capa 3A)
+  const gridTrad = document.getElementById("pmGridTradicionales");
+  gridTrad.innerHTML = "";
+  RUBROS_TRADICIONALES.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    gridTrad.innerHTML += `
+      <div class="medio-box">
+        <div class="medio-box-title"><span>${rub}</span></div>
+        <div class="medio-auto-line"><span>Proyectos:</span> <strong id="pmAutoTrad_${safeRub}">$0</strong></div>
+        <input type="number" class="pm-inst-trad" data-rubro="${rub}" id="pmInstTrad_${safeRub}" placeholder="Institucional $" min="0" step="100" value="0" style="height:32px; font-size:11px; text-align:right;" oninput="recalcularTotalesPlanMedios()">
+        <div class="medio-total-line"><span>Total:</span> <span id="pmTotTrad_${safeRub}">$0</span></div>
+      </div>
+    `;
+  });
+
+  // 3. Renderizar Otros Digitales (Capa 3B)
+  const gridDig = document.getElementById("pmGridDigitales");
+  gridDig.innerHTML = "";
+  RUBROS_DIGITALES_OTROS.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    gridDig.innerHTML += `
+      <div class="medio-box">
+        <div class="medio-box-title"><span>${rub}</span></div>
+        <div class="medio-auto-line"><span>Proyectos:</span> <strong id="pmAutoDig_${safeRub}">$0</strong></div>
+        <input type="number" class="pm-inst-dig" data-rubro="${rub}" id="pmInstDig_${safeRub}" placeholder="Institucional $" min="0" step="100" value="0" style="height:32px; font-size:11px; text-align:right;" oninput="recalcularTotalesPlanMedios()">
+        <div class="medio-total-line"><span>Total:</span> <span id="pmTotDig_${safeRub}">$0</span></div>
+      </div>
+    `;
+  });
+}
+
+async function cargarDatosPlanMediosModal() {
+  const dist = document.getElementById("pmDistribuidora").value;
+  const mes = document.getElementById("pmMesAnio").value;
+  if (!dist || !mes) return;
+
+  // Capa 1: Sumar lo que ya viene de los proyectos de esa distribuidora y ese mes
+  autoProyectosPorRubro = {};
+  TODOS_RUBROS_STELLANTIS.forEach(r => autoProyectosPorRubro[r] = 0);
+
+  const proysMes = proyectosEnMemoria.filter(p => p.distribuidora === dist && obtenerMesDeProyecto(p) === mes);
+  proysMes.forEach(p => {
+    const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
+    reqs.forEach(r => {
+      const rub = r.rubro_stellantis || "Activaciones y Eventos";
+      const costo = parseFloat(r.costo) || 0;
+      if (autoProyectosPorRubro[rub] !== undefined) {
+        autoProyectosPorRubro[rub] += costo;
+      } else {
+        autoProyectosPorRubro["Activaciones y Eventos"] += costo;
+      }
+    });
+  });
+
+  // Resetear inputs antes de cargar registro guardado
+  document.getElementById("pmObjetivoVentas").value = 0;
+  document.getElementById("pmMetaInstitucional").value = 0;
+  document.getElementById("pmMetaPctFb").value = 50;
+  document.querySelectorAll(".pm-modelo-inp, .pm-inst-trad, .pm-inst-dig").forEach(inp => inp.value = 0);
+
+  try {
+    const { data, error } = await sb
+      .from('presupuesto_medios_mensual')
+      .select('*')
+      .eq('distribuidora', dist)
+      .eq('mes_anio', mes)
+      .maybeSingle();
+
+    if (error) throw error;
+    planMediosActual = data || null;
+
+    if (data) {
+      document.getElementById("pmObjetivoVentas").value = data.objetivo_ventas || 0;
+      document.getElementById("pmMetaInstitucional").value = data.meta_institucional_general || 0;
+      document.getElementById("pmMetaPctFb").value = data.meta_pct_facebook ?? 50;
+
+      const pMod = data.pauta_modelos || {};
+      Object.keys(MODELOS_STELLANTIS).forEach(fam => {
+        const famObj = pMod[fam] || {};
+        MODELOS_STELLANTIS[fam].forEach(mod => {
+          const safeId = `${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_');
+          const el = document.getElementById(`pmMod_${safeId}`);
+          if (el) el.value = famObj[mod] || 0;
+        });
+      });
+
+      const iTrad = data.institucional_tradicional || {};
+      RUBROS_TRADICIONALES.forEach(rub => {
+        const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+        const el = document.getElementById(`pmInstTrad_${safeRub}`);
+        if (el) el.value = iTrad[rub] || 0;
+      });
+
+      const iDig = data.institucional_digital || {};
+      RUBROS_DIGITALES_OTROS.forEach(rub => {
+        const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+        const el = document.getElementById(`pmInstDig_${safeRub}`);
+        if (el) el.value = iDig[rub] || 0;
+      });
+    }
+  } catch (err) {
+    console.error("Error cargando presupuesto_medios_mensual:", err);
+  }
+
+  recalcularTotalesPlanMedios();
+}
+
+function recalcularTotalesPlanMedios() {
+  // 1. Subtotal Pauta por Modelo en Meta
+  let sumModelos = 0;
+  document.querySelectorAll(".pm-modelo-inp").forEach(inp => {
+    sumModelos += parseFloat(inp.value) || 0;
+  });
+  document.getElementById("pmLblSubtotalModelos").innerText = `$${sumModelos.toLocaleString('es-MX')}`;
+
+  // 2. Cálculo Final de Facebook e Instagram
+  const metaInst = parseFloat(document.getElementById("pmMetaInstitucional").value) || 0;
+  let pctFb = parseFloat(document.getElementById("pmMetaPctFb").value);
+  if (isNaN(pctFb)) pctFb = 50;
+  pctFb = Math.max(0, Math.min(100, pctFb));
+  const pctIg = 100 - pctFb;
+
+  const bolsaMetaModelosYGeneral = sumModelos + metaInst;
+  const extraFb = bolsaMetaModelosYGeneral * (pctFb / 100);
+  const extraIg = bolsaMetaModelosYGeneral * (pctIg / 100);
+
+  const autoFb = autoProyectosPorRubro["Facebook"] || 0;
+  const autoIg = autoProyectosPorRubro["Instagram"] || 0;
+
+  const totalFb = autoFb + extraFb;
+  const totalIg = autoIg + extraIg;
+
+  document.getElementById("pmAutoFb").innerText = `$${autoFb.toLocaleString('es-MX')}`;
+  document.getElementById("pmAutoIg").innerText = `$${autoIg.toLocaleString('es-MX')}`;
+  document.getElementById("pmTotalFb").innerText = `$${totalFb.toLocaleString('es-MX')}`;
+  document.getElementById("pmTotalIg").innerText = `$${totalIg.toLocaleString('es-MX')}`;
+
+  // 3. Medios Tradicionales
+  let sumTrad = 0;
+  RUBROS_TRADICIONALES.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    const autoVal = autoProyectosPorRubro[rub] || 0;
+    const instVal = parseFloat(document.getElementById(`pmInstTrad_${safeRub}`).value) || 0;
+    const totRub = autoVal + instVal;
+    sumTrad += totRub;
+
+    document.getElementById(`pmAutoTrad_${safeRub}`).innerText = `$${autoVal.toLocaleString('es-MX')}`;
+    document.getElementById(`pmTotTrad_${safeRub}`).innerText = `$${totRub.toLocaleString('es-MX')}`;
+  });
+  document.getElementById("pmLblSubtotalTrad").innerText = `$${sumTrad.toLocaleString('es-MX')}`;
+
+  // 4. Medios Digitales (Facebook + Instagram + Otros Digitales)
+  let sumOtrosDig = 0;
+  RUBROS_DIGITALES_OTROS.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    const autoVal = autoProyectosPorRubro[rub] || 0;
+    const instVal = parseFloat(document.getElementById(`pmInstDig_${safeRub}`).value) || 0;
+    const totRub = autoVal + instVal;
+    sumOtrosDig += totRub;
+
+    document.getElementById(`pmAutoDig_${safeRub}`).innerText = `$${autoVal.toLocaleString('es-MX')}`;
+    document.getElementById(`pmTotDig_${safeRub}`).innerText = `$${totRub.toLocaleString('es-MX')}`;
+  });
+  const sumDigitalTotal = totalFb + totalIg + sumOtrosDig;
+  document.getElementById("pmLblSubtotalDig").innerText = `$${sumDigitalTotal.toLocaleString('es-MX')}`;
+
+  // 5. KPIs Globales del Reporte
+  const totalInversion = sumTrad + sumDigitalTotal;
+  const objVentas = parseInt(document.getElementById("pmObjetivoVentas").value) || 0;
+  const invPorVeh = objVentas > 0 ? Math.round(totalInversion / objVentas) : 0;
+
+  document.getElementById("pmLblTotalInversion").innerText = `$${totalInversion.toLocaleString('es-MX')}`;
+  document.getElementById("pmLblInversionVehiculo").innerText = `$${invPorVeh.toLocaleString('es-MX')}`;
+
+  return {
+    totalFb, totalIg, sumTrad, sumDigitalTotal, totalInversion, objVentas, invPorVeh
+  };
+}
+
+async function guardarPlanMediosBD() {
+  const dist = document.getElementById("pmDistribuidora").value;
+  const mes = document.getElementById("pmMesAnio").value;
+
+  const pautaModelos = {};
+  Object.keys(MODELOS_STELLANTIS).forEach(fam => {
+    pautaModelos[fam] = {};
+    MODELOS_STELLANTIS[fam].forEach(mod => {
+      const safeId = `${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_');
+      pautaModelos[fam][mod] = parseFloat(document.getElementById(`pmMod_${safeId}`).value) || 0;
+    });
+  });
+
+  const instTrad = {};
+  RUBROS_TRADICIONALES.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    instTrad[rub] = parseFloat(document.getElementById(`pmInstTrad_${safeRub}`).value) || 0;
+  });
+
+  const instDig = {};
+  RUBROS_DIGITALES_OTROS.forEach(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    instDig[rub] = parseFloat(document.getElementById(`pmInstDig_${safeRub}`).value) || 0;
+  });
+
+  const payload = {
+    distribuidora: dist,
+    mes_anio: mes,
+    objetivo_ventas: parseInt(document.getElementById("pmObjetivoVentas").value) || 0,
+    institucional_tradicional: instTrad,
+    institucional_digital: instDig,
+    meta_institucional_general: parseFloat(document.getElementById("pmMetaInstitucional").value) || 0,
+    meta_pct_facebook: parseFloat(document.getElementById("pmMetaPctFb").value) ?? 50,
+    pauta_modelos: pautaModelos,
+    updated_by: usuarioActual.nombre_completo,
+    updated_at: new Date().toISOString()
+  };
+
+  const btn = document.getElementById("btnGuardarPlanMedios");
+  btn.disabled = true;
+  btn.innerText = "Guardando...";
+
+  try {
+    const { error } = await sb
+      .from('presupuesto_medios_mensual')
+      .upsert([payload], { onConflict: 'distribuidora,mes_anio' });
+    if (error) throw error;
+    mostrarToast("Plan de Medios Guardado", `Presupuesto de ${dist} (${mes}) actualizado.`);
+  } catch (err) {
+    alert("Error al guardar Plan de Medios: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "💾 Guardar Plan de Medios";
+  }
+}
+
+async function exportarExcelStellantis() {
+  await guardarPlanMediosBD();
+  const dist = document.getElementById("pmDistribuidora").value;
+  const mes = document.getElementById("pmMesAnio").value;
+  const calc = recalcularTotalesPlanMedios();
+
+  const mando = CADENA_MANDO_DISTRIBUIDORA[dist] || CADENA_MANDO_DISTRIBUIDORA.GrupoCER;
+  const proysMes = proyectosEnMemoria.filter(p => p.distribuidora === dist && obtenerMesDeProyecto(p) === mes);
+
+  const [yyyy, mm] = mes.split('-');
+  const nombresMesCorto = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  const nombresMesLargo = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const nombreHoja = `PLAN DE TRABAJO ${nombresMesCorto[parseInt(mm, 10) - 1]}`;
+  const tituloMes = `${nombresMesLargo[parseInt(mm, 10) - 1]} ${yyyy}`;
+
+  // Construcción de matriz de celdas idéntica al formato oficial de Stellantis
+  const aoa = [];
+  aoa.push(["Nombre del Distribuidor:", "", mando.razonSocial]); // Row 1
+  aoa.push(["Plan de Acción Ventas", mando.vp, mando.gerenteGeneral, "", "", mando.director, "", "", mando.gerentesVentas]); // Row 2
+  aoa.push(["Fecha de Actualización"]); // Row 3
+  aoa.push([new Date().toLocaleDateString('es-MX'), "VP Automotriz", "Gerente General Comercial", "", "", "Director Automotriz", "", "", "Gerentes de Ventas"]); // Row 4
+  aoa.push([
+    "Tema", "Acción / Táctica Comercial", "Canal / Ubicación", "Fechas y Horarios",
+    "Responsable", "Meta Prospectos", "Meta Ventas", "Conversión Esperada (%)",
+    "Prospectos Reales", "Ventas Reales", "Cumplimiento Ventas (%)"
+  ]); // Row 5
+
+  // Filas de Proyectos (mínimo 9 filas como la plantilla)
+  const totalFilasTabla = Math.max(9, proysMes.length);
+  for (let i = 0; i < totalFilasTabla; i++) {
+    const rowExcelNum = 6 + i;
+    const p = proysMes[i];
+    if (p) {
+      const canalesArr = Array.isArray(p.canales_difusion) ? p.canales_difusion : [];
+      const canalUbic = canalesArr.length > 0 ? `${canalesArr.join(", ")} (${p.agencia_o_lugar})` : p.agencia_o_lugar;
+
+      let fechaHorTxt = "";
+      if (p.fecha_tentativa) {
+        fechaHorTxt = `Durante ${tituloMes} (fechas por definir)`;
+      } else {
+        const cr = p.cronograma || {};
+        const diasStr = Array.isArray(cr.dias_activos) && cr.dias_activos.length > 0
+          ? formatearListaFechasLegible(cr.dias_activos)
+          : `${p.fecha_inicio} al ${p.fecha_fin}`;
+        const horStr = cr.modalidad === 'Por dia' ? "Horario personalizado por día" : `${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'}`;
+        fechaHorTxt = `${diasStr} / ${horStr}`;
+      }
+
+      const resps = Array.isArray(p.responsables) ? p.responsables : [];
+      const respStr = p.responsable_resumen || (resps.length > 0 ? resps.map(r => r.nombre).join(", ") : p.creado_por_nombre);
+
+      const sk = p.resumen_seekop || {};
+      const prospReales = p.estatus_calculado === 'Cerrado' ? (sk.total || 0) : 0;
+      const vtasReales = p.estatus_calculado === 'Cerrado' ? (sk.venta || 0) : 0;
+
+      aoa.push([
+        i + 1,
+        `${p.nombre_proyecto}: ${p.objetivo}`,
+        canalUbic,
+        fechaHorTxt,
+        respStr,
+        p.meta_prospectos || 0,
+        p.meta_ventas || 0,
+        { f: `IF(F${rowExcelNum}>0, G${rowExcelNum}/F${rowExcelNum}, 0)` },
+        prospReales,
+        vtasReales,
+        { f: `IF(G${rowExcelNum}>0, J${rowExcelNum}/G${rowExcelNum}, 0)` }
+      ]);
+    } else {
+      aoa.push([i + 1, "", "", "", "", "", "", { f: `IF(F${rowExcelNum}>0, G${rowExcelNum}/F${rowExcelNum}, 0)` }, 0, 0, ""]);
+    }
+  }
+
+  aoa.push([]); // Fila separadora
+  const rPlanMedios = aoa.length + 1;
+  aoa.push(["Plan de Medios"]);
+  const rObjVentas = rPlanMedios + 1;
+  aoa.push(["Objetivo Ventas", calc.objVentas]);
+  const rTotInv = rPlanMedios + 2;
+  const rSubTrad = rPlanMedios + 6;
+  const rSubDig = rPlanMedios + 9;
+  aoa.push(["Total Inversión", { f: `I${rSubTrad}+I${rSubDig}` }]);
+  aoa.push(["Inversión x vehículo", { f: `IF(B${rObjVentas}>0, ROUND(B${rTotInv}/B${rObjVentas},0), 0)` }]);
+  aoa.push([]);
+
+  // Medios Tradicionales
+  aoa.push(["Medios Tradicionales", "Radio", "TV", "Impresos", "Espectaculares", "Centros Comerciales", "Activaciones y Eventos", "Otros", "Subtotal"]);
+  const valsTrad = RUBROS_TRADICIONALES.map(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    return (autoProyectosPorRubro[rub] || 0) + (parseFloat(document.getElementById(`pmInstTrad_${safeRub}`).value) || 0);
+  });
+  aoa.push(["", ...valsTrad, { f: `SUM(B${rSubTrad}:H${rSubTrad})` }]);
+  aoa.push([]);
+
+  // Medios Digitales
+  aoa.push(["Medios Digitales", "Facebook", "Instagram", "TikTok", "Youtube", "Google", "Mercado Libre", "Otros", "Subtotal"]);
+  const valsDigOtros = RUBROS_DIGITALES_OTROS.map(rub => {
+    const safeRub = rub.replace(/[^a-zA-Z0-9]/g, '_');
+    return (autoProyectosPorRubro[rub] || 0) + (parseFloat(document.getElementById(`pmInstDig_${safeRub}`).value) || 0);
+  });
+  aoa.push(["", Math.round(calc.totalFb), Math.round(calc.totalIg), ...valsDigOtros, { f: `SUM(B${rSubDig}:H${rSubDig})` }]);
+  aoa.push([]);
+
+  // Pauta por Modelo (Jeep / Mainstream / LCV)
+  aoa.push(["Pauta Jeep", "", "", "Pauta Mainstream", "", "", "Pauta LCV"]);
+  aoa.push(["Modelo", "Inversión", "", "Modelo", "Inversión", "", "Modelo", "Inversión"]);
+
+  const rInicioModelos = aoa.length + 1;
+  const maxFilasModelos = Math.max(MODELOS_STELLANTIS.Jeep.length, MODELOS_STELLANTIS.Mainstream.length, MODELOS_STELLANTIS.LCV.length);
+
+  for (let mIdx = 0; mIdx < maxFilasModelos; mIdx++) {
+    const mJeep = MODELOS_STELLANTIS.Jeep[mIdx] || "";
+    const vJeep = mJeep ? (parseFloat(document.getElementById(`pmMod_Jeep_${mJeep.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0) : "";
+
+    const mMain = MODELOS_STELLANTIS.Mainstream[mIdx] || "";
+    const vMain = mMain ? (parseFloat(document.getElementById(`pmMod_Mainstream_${mMain.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0) : "";
+
+    const mLcv = MODELOS_STELLANTIS.LCV[mIdx] || "";
+    const vLcv = mLcv ? (parseFloat(document.getElementById(`pmMod_LCV_${mLcv.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0) : "";
+
+    aoa.push([mJeep, vJeep, "", mMain, vMain, "", mLcv, vLcv]);
+  }
+
+  const rFinModelos = aoa.length;
+  aoa.push([
+    "Subtotal", { f: `SUM(B${rInicioModelos}:B${rFinModelos})` }, "",
+    "Subtotal", { f: `SUM(E${rInicioModelos}:E${rFinModelos})` }, "",
+    "Subtotal", { f: `SUM(H${rInicioModelos}:H${rFinModelos})` }
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [
+    { wch: 16 }, { wch: 44 }, { wch: 30 }, { wch: 24 },
+    { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 16 },
+    { wch: 14 }, { wch: 14 }, { wch: 16 }
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, nombreHoja);
+  XLSX.writeFile(wb, `Plan_Trabajo_MKT_${dist}_${mes}.xlsx`);
+  mostrarToast("Excel Descargado", `Se generó Plan_Trabajo_MKT_${dist}_${mes}.xlsx`);
+}
+
+// ==========================================
+// 2.1 EDICIÓN DE PROYECTO
+// ==========================================
 function abrirModalEditarProyecto(id) {
   const p = proyectosEnMemoria.find(item => item.id === id);
   if (!p) return;
 
   document.getElementById("editProyId").value = p.id;
   document.getElementById("editProyNombre").value = p.nombre_proyecto;
+
+  const esTentativa = Boolean(p.fecha_tentativa);
+  document.getElementById("editChkFechaTentativa").checked = esTentativa;
+  document.getElementById("editProyMesTentativo").value = obtenerMesDeProyecto(p);
   document.getElementById("editProyFechaInicio").value = p.fecha_inicio;
   document.getElementById("editProyFechaFin").value = p.fecha_fin;
 
   const cr = p.cronograma || {};
+  const tieneSalteados = Array.isArray(cr.dias_activos) && cr.dias_activos.length > 0;
+  document.getElementById("editChkDiasSalteados").checked = tieneSalteados;
+
+  toggleFechaTentativaEdit();
+  if (tieneSalteados) {
+    generarChipsDiasSalteadosEdit(cr.dias_activos);
+  }
+
   const mod = cr.modalidad || "Uniforme";
   document.getElementById("editModalidadCrono").value = mod;
   document.getElementById("editHoraIni").value = cr.hora_inicio || "09:00";
@@ -1987,11 +3008,59 @@ function abrirModalEditarProyecto(id) {
   if (reqs.length === 0) {
     agregarFilaRequerimientoEdit();
   } else {
-    reqs.forEach(r => agregarFilaRequerimientoEdit(r.concepto, r.costo));
+    reqs.forEach(r => agregarFilaRequerimientoEdit(r.concepto, r.costo, r.rubro_stellantis || "Activaciones y Eventos"));
   }
   recalcularInversionEdit();
 
   document.getElementById("modalEditarProyecto").classList.add("open");
+}
+
+function toggleFechaTentativaEdit() {
+  const esTentativa = document.getElementById("editChkFechaTentativa").checked;
+  document.getElementById("boxEditMesTentativo").classList.toggle("hidden", !esTentativa);
+  document.getElementById("boxEditFechaIni").classList.toggle("hidden", esTentativa);
+  document.getElementById("boxEditFechaFin").classList.toggle("hidden", esTentativa);
+  document.getElementById("lblEditSwitchSalteados").classList.toggle("hidden", esTentativa);
+  if (esTentativa) {
+    document.getElementById("editChkDiasSalteados").checked = false;
+    document.getElementById("boxEditChipsDiasSalteados").classList.add("hidden");
+  }
+}
+
+function onFechasChangeEdit() {
+  if (document.getElementById("editChkDiasSalteados").checked) {
+    generarChipsDiasSalteadosEdit();
+  }
+  if (document.getElementById("editModalidadCrono").value === 'Por dia') {
+    regenerarCronogramaEdicion();
+  }
+}
+
+function generarChipsDiasSalteadosEdit(diasPreseleccionados = null) {
+  const activo = document.getElementById("editChkDiasSalteados").checked;
+  const box = document.getElementById("boxEditChipsDiasSalteados");
+  box.classList.toggle("hidden", !activo);
+  if (!activo) return;
+
+  const fIni = document.getElementById("editProyFechaInicio").value;
+  const fFin = document.getElementById("editProyFechaFin").value;
+  const cont = document.getElementById("editContenedorChipsDiasSalteados");
+  const dias = generarDiasEntreFechas(fIni, fFin);
+
+  const setPrev = diasPreseleccionados ? new Set(diasPreseleccionados) : null;
+  cont.innerHTML = "";
+  dias.forEach(d => {
+    const isSel = setPrev ? setPrev.has(d.iso) : true;
+    const chip = document.createElement("div");
+    chip.className = `dia-chip ${isSel ? 'selected' : ''}`;
+    chip.setAttribute("data-iso", d.iso);
+    chip.innerText = isSel ? `✓ ${d.legible}` : d.legible;
+    chip.onclick = () => {
+      chip.classList.toggle("selected");
+      chip.innerText = chip.classList.contains("selected") ? `✓ ${d.legible}` : d.legible;
+    };
+    cont.appendChild(chip);
+  });
 }
 
 function toggleModalidadCronoEdit(mod, diasExistentes = []) {
@@ -2050,12 +3119,15 @@ function agregarFilaVehiculoEdit(modelo = "", anio = "") {
   cont.appendChild(row);
 }
 
-function agregarFilaRequerimientoEdit(concepto = "", costo = "") {
+function agregarFilaRequerimientoEdit(concepto = "", costo = "", rubro = "Activaciones y Eventos") {
   const cont = document.getElementById("editContenedorRequerimientos");
   const row = document.createElement("div");
   row.className = "req-row edit-req-row";
   row.innerHTML = `
-    <input type="text" class="edit-req-concepto" value="${concepto}" placeholder="Concepto" style="flex: 2; height: 38px;">
+    <input type="text" class="edit-req-concepto" value="${concepto}" placeholder="Concepto" style="flex: 2.2; height: 38px;">
+    <select class="edit-req-rubro" style="flex: 1.4; height: 38px;">
+      ${obtenerOptionsRubros(rubro)}
+    </select>
     <input type="number" class="edit-req-costo" value="${costo}" placeholder="Costo MXN" min="0" step="0.01" style="flex: 1; height: 38px;" oninput="recalcularInversionEdit()">
     <button type="button" class="btn-action-icon" style="color: var(--danger); height: 38px; width: 38px;" onclick="this.parentElement.remove(); recalcularInversionEdit();">✕</button>
   `;
@@ -2073,15 +3145,39 @@ function recalcularInversionEdit() {
 
 async function guardarEdicionProyecto() {
   const id = document.getElementById("editProyId").value;
-  const fInicio = document.getElementById("editProyFechaInicio").value;
-  const fFin = document.getElementById("editProyFechaFin").value;
-  if (fFin < fInicio) {
-    alert("La fecha de fin no puede ser anterior a la fecha de inicio.");
-    return;
+  const esTentativa = document.getElementById("editChkFechaTentativa").checked;
+  let fInicio = "";
+  let fFin = "";
+  let mesObjetivo = "";
+  let diasActivos = null;
+
+  if (esTentativa) {
+    mesObjetivo = document.getElementById("editProyMesTentativo").value;
+    const [y, m] = mesObjetivo.split('-');
+    const ultDia = new Date(parseInt(y), parseInt(m), 0).getDate();
+    fInicio = `${mesObjetivo}-01`;
+    fFin = `${mesObjetivo}-${String(ultDia).padStart(2, '0')}`;
+  } else {
+    fInicio = document.getElementById("editProyFechaInicio").value;
+    fFin = document.getElementById("editProyFechaFin").value;
+    if (fFin < fInicio) {
+      alert("La fecha de fin no puede ser anterior a la fecha de inicio.");
+      return;
+    }
+    mesObjetivo = fInicio.slice(0, 7);
+    if (document.getElementById("editChkDiasSalteados").checked) {
+      diasActivos = Array.from(document.querySelectorAll("#editContenedorChipsDiasSalteados .dia-chip.selected"))
+        .map(c => c.getAttribute("data-iso"));
+      if (diasActivos.length === 0) { alert("Selecciona al menos un día activo."); return; }
+      fInicio = diasActivos[0];
+      fFin = diasActivos[diasActivos.length - 1];
+    }
   }
 
   const modCrono = document.getElementById("editModalidadCrono").value;
   let cronogramaObj = { modalidad: modCrono };
+  if (diasActivos) cronogramaObj.dias_activos = diasActivos;
+
   if (modCrono === 'Uniforme') {
     cronogramaObj.hora_inicio = document.getElementById("editHoraIni").value || "09:00";
     cronogramaObj.hora_fin = document.getElementById("editHoraFin").value || "18:00";
@@ -2108,8 +3204,9 @@ async function guardarEdicionProyecto() {
   const reqs = [];
   document.querySelectorAll("#editContenedorRequerimientos .edit-req-row").forEach(row => {
     const c = row.querySelector(".edit-req-concepto").value.trim();
+    const rub = row.querySelector(".edit-req-rubro").value;
     const m = parseFloat(row.querySelector(".edit-req-costo").value) || 0;
-    if (c || m > 0) reqs.push({ concepto: c || "Partida general", costo: m });
+    if (c || m > 0) reqs.push({ concepto: c || "Partida general", rubro_stellantis: rub, costo: m });
   });
   const nuevaInversion = recalcularInversionEdit();
 
@@ -2117,6 +3214,8 @@ async function guardarEdicionProyecto() {
     nombre_proyecto: document.getElementById("editProyNombre").value.trim(),
     fecha_inicio: fInicio,
     fecha_fin: fFin,
+    fecha_tentativa: esTentativa,
+    mes_objetivo: mesObjetivo,
     cronograma: cronogramaObj,
     tipo_sede: document.getElementById("editProyTipoSede").value,
     agencia_o_lugar: document.getElementById("editProyLugar").value.trim(),
@@ -2264,7 +3363,7 @@ async function guardarResponsablesBD() {
   }
 }
 
-// 2.4 SUBIR CIERRE SEEKOP + CUADRÍCULA TIPO MICROSOFT LISTS
+// 2.4 SUBIR CIERRE SEEKOP + CUADRÍCULA + BITÁCORA
 function clasificarStatusSeekop(statusRaw) {
   const st = (statusRaw || "").toString().trim().toLowerCase();
   if (st === 'entrega' || st === 'post-venta' || st === 'postventa') return 'Venta';
@@ -2281,6 +3380,7 @@ async function abrirModalCierreSeekop(id) {
   document.getElementById("cierreProyectoId").value = id;
   document.getElementById("cierreTituloProyecto").innerText = `Cierre: ${proyectoCierreActual.nombre_proyecto}`;
   document.getElementById("fileSeekopExcel").value = "";
+  document.getElementById("skConclusionesCierre").value = proyectoCierreActual.conclusiones_cierre || "";
 
   const { data: ventasGuardadas } = await sb
     .from('proyectos_ventas_detalle')
@@ -2401,7 +3501,7 @@ function procesarExcelSeekop(input) {
       document.getElementById("boxResumenSeekop").classList.remove("hidden");
 
       renderTablaVentasCierre();
-      mostrarToast("Archivo Clasificado", `Se detectaron ${conteo.total} leads y ${conteo.venta} ventas con modelo, versión y año.`);
+      mostrarToast("Archivo Clasificado", `Se detectaron ${conteo.total} leads y ${conteo.venta} ventas.`);
     } catch (err) {
       alert("Error al leer el Excel de Seekop: " + err.message);
     }
@@ -2550,12 +3650,22 @@ async function recalcularRoiEnVivo(persistirEnProyecto = false) {
   }
 }
 
+async function guardarAvanceCierreYSalir() {
+  const concl = document.getElementById("skConclusionesCierre").value.trim();
+  await recalcularRoiEnVivo(true);
+  await sb.from('proyectos_activaciones').update({ conclusiones_cierre: concl }).eq('id', proyectoCierreActual.id);
+  cerrarModal("modalCierreSeekop");
+  cargarCarteraProyectos();
+}
+
 async function marcarProyectoCerradoDefinitivo() {
   await recalcularRoiEnVivo(true);
+  const concl = document.getElementById("skConclusionesCierre").value.trim();
   try {
     const { error } = await sb.from('proyectos_activaciones').update({
       cerrado_crm: true,
-      fecha_cierre_crm: new Date().toISOString()
+      fecha_cierre_crm: new Date().toISOString(),
+      conclusiones_cierre: concl
     }).eq('id', proyectoCierreActual.id);
 
     if (error) throw error;
@@ -2576,6 +3686,7 @@ function abrirModalDetalleProyecto(id) {
   document.getElementById("detSubtitulo").innerText = `${p.distribuidora} | ${p.agencia_o_lugar}`;
 
   let stClass = "st-sin-empezar";
+  if (p.estatus_calculado === 'Por definir') stClass = "st-por-definir";
   if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
   if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
   if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
@@ -2586,16 +3697,15 @@ function abrirModalDetalleProyecto(id) {
 
   document.getElementById("detBadgeSede").innerText = p.tipo_sede;
   document.getElementById("detCreador").innerText = `${p.creado_por_nombre} (${p.creado_por_area || ''})`;
-  document.getElementById("detFechas").innerText = `${p.fecha_inicio} al ${p.fecha_fin}`;
+  document.getElementById("detFechas").innerHTML = formatearTextoFechasProyecto(p);
 
-  // Cronograma en Ficha
   const boxCrono = document.getElementById("detBoxCronograma");
   const cr = p.cronograma || {};
   if (cr.modalidad === 'Por dia' && Array.isArray(cr.dias)) {
     const items = cr.dias.map(d => `<li><strong>${d.legible}:</strong> [${d.horario}] ${d.actividad}</li>`).join("");
     boxCrono.innerHTML = `<strong style="color:var(--primary);">Cronograma Segmentado por Día:</strong><ul style="margin-left:16px; margin-top:4px;">${items}</ul>`;
   } else {
-    boxCrono.innerHTML = `<strong style="color:var(--primary);">Horario Operativo:</strong> Todos los días de <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
+    boxCrono.innerHTML = `<strong style="color:var(--primary);">Horario Operativo:</strong> De <strong>${cr.hora_inicio || '09:00'} a ${cr.hora_fin || '18:00'} hrs</strong>`;
   }
 
   document.getElementById("detObjetivo").innerText = p.objetivo;
@@ -2619,23 +3729,27 @@ function abrirModalDetalleProyecto(id) {
   tbReq.innerHTML = "";
   const reqs = Array.isArray(p.requerimientos) ? p.requerimientos : [];
   reqs.forEach(r => {
-    tbReq.innerHTML += `<tr><td>${r.concepto}</td><td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td></tr>`;
+    tbReq.innerHTML += `<tr>
+      <td>${r.concepto}</td>
+      <td><span class="folio-pill">${r.rubro_stellantis || 'Activaciones y Eventos'}</span></td>
+      <td style="text-align:right;">$${(parseFloat(r.costo)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
+    </tr>`;
   });
-  tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN</strong></td></tr>`;
+  tbReq.innerHTML += `<tr style="background:var(--primary-soft);"><td colspan="2"><strong>INVERSIÓN TOTAL ESTIMADA</strong></td><td style="text-align:right; color:var(--primary);"><strong>$${(parseFloat(p.inversion_total)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})} MXN</strong></td></tr>`;
 
   const boxResp = document.getElementById("detBoxResponsables");
   const resps = Array.isArray(p.responsables) ? p.responsables : [];
   if (resps.length > 0) {
     boxResp.innerHTML = `<strong>Guardia / Responsables:</strong> ` + resps.map(r => `<span class="folio-pill" style="margin-right:4px;">👤 ${r.nombre} (${r.dias})</span>`).join("");
   } else {
-    boxResp.innerHTML = `<span style="color:var(--text-soft); font-style:italic;">Sin responsables de guardia registrados.</span>`;
+    boxResp.innerHTML = `<span style="color:var(--text-soft); font-style:italic;">Responsable ejecutivo: ${p.responsable_resumen || p.creado_por_nombre}</span>`;
   }
 
   const boxArch = document.getElementById("detBoxArchivos");
   let links = [];
   if (p.archivo_1_url) links.push(`<a href="${p.archivo_1_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_1_nombre || 'Archivo 1'}</a>`);
   if (p.archivo_2_url) links.push(`<a href="${p.archivo_2_url}" target="_blank" style="color:var(--accent); font-weight:700;">📎 ${p.archivo_2_nombre || 'Archivo 2'}</a>`);
-  boxArch.innerHTML = links.length > 0 ? `<strong>Material Adjunto:</strong> ${links.join("  |  ")}` : '';
+  boxArch.innerHTML = links.length > 0 ? `<strong>Material Adjunto:</strong> ${links.join("  |  ")}` : '';
 
   const boxRes = document.getElementById("detBoxResultados");
   if (p.estatus_calculado === 'Cerrado' || (p.resumen_seekop && p.resumen_seekop.total)) {
@@ -2645,6 +3759,9 @@ function abrirModalDetalleProyecto(id) {
     document.getElementById("detResVentas").innerText = res.venta || 0;
     document.getElementById("detResUtilidad").innerText = `$${(parseFloat(p.utilidad_total)||0).toLocaleString("es-MX", {minimumFractionDigits: 2})}`;
     document.getElementById("detResRoi").innerHTML = renderBadgeRoi(p.roi_porcentaje || 0);
+    document.getElementById("detResConclusiones").innerHTML = p.conclusiones_cierre 
+      ? `<strong>Bitácora de Resultados:</strong> ${p.conclusiones_cierre}` 
+      : `<span style="font-style:italic; opacity:0.8;">Sin notas de cierre registradas.</span>`;
   } else {
     boxRes.classList.add("hidden");
   }
@@ -2666,7 +3783,7 @@ function abrirModalDetalleProyecto(id) {
 }
 
 // ==========================================
-// 3. PESTAÑA 3: CRONOGRAMA / GANTT
+// 3. PESTAÑA 3: CRONOGRAMA / GANTT (SOPORTA DÍAS DISCONTINUOS Y POR DEFINIR)
 // ==========================================
 async function cargarVistaGantt() {
   try {
@@ -2700,6 +3817,7 @@ function renderizarTablaGantt() {
   const esCorporativo = (usuarioActual.distribuidoras === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
 
   let activosMes = proyectosEnMemoria.filter(p => {
+    if (p.fecha_tentativa) return obtenerMesDeProyecto(p) === mesVal;
     if (!p.fecha_inicio || !p.fecha_fin) return false;
     return (p.fecha_inicio <= ultimoDiaMesStr && p.fecha_fin >= primerDiaMesStr);
   });
@@ -2731,6 +3849,16 @@ function renderizarTablaGantt() {
     bodyHtml = `<tr><td colspan="${totalDiasMes + 1}" style="text-align:center; padding:24px; color:var(--text-muted);">No hay activaciones programadas en este mes.</td></tr>`;
   } else {
     activosMes.forEach(p => {
+      let barClass = "gbar-sin-empezar";
+      if (p.estatus_calculado === 'Por definir') barClass = "gbar-por-definir";
+      if (p.estatus_calculado === 'En vivo') barClass = "gbar-en-vivo";
+      if (p.estatus_calculado === 'Concluido') barClass = "gbar-concluido";
+      if (p.estatus_calculado === 'Cerrado') barClass = "gbar-cerrado";
+
+      const cr = p.cronograma || {};
+      const tieneSalteados = Array.isArray(cr.dias_activos) && cr.dias_activos.length > 0;
+      const setSalteados = tieneSalteados ? new Set(cr.dias_activos) : null;
+
       const pIni = new Date(p.fecha_inicio + "T00:00:00");
       const pFin = new Date(p.fecha_fin + "T00:00:00");
       const mIni = new Date(year, month, 1);
@@ -2740,11 +3868,6 @@ function renderizarTablaGantt() {
       const endVisible = pFin > mFin ? totalDiasMes : pFin.getDate();
       const spanDias = Math.max(1, (endVisible - startVisible) + 1);
 
-      let barClass = "gbar-sin-empezar";
-      if (p.estatus_calculado === 'En vivo') barClass = "gbar-en-vivo";
-      if (p.estatus_calculado === 'Concluido') barClass = "gbar-concluido";
-      if (p.estatus_calculado === 'Cerrado') barClass = "gbar-cerrado";
-
       let celdasHtml = "";
       for (let d = 1; d <= totalDiasMes; d++) {
         const fechaIter = new Date(year, month, d);
@@ -2753,13 +3876,21 @@ function renderizarTablaGantt() {
         const isToday = (isoIter === hoyStr);
 
         let barHtml = "";
-        if (d === startVisible) {
+        if (tieneSalteados) {
+          if (setSalteados.has(isoIter)) {
+            barHtml = `
+              <div class="gantt-bar ${barClass}" style="left: 2px; right: 2px; justify-content: center; padding: 0 2px;"
+                   title="${p.nombre_proyecto} (${isoIter})"
+                   onclick="abrirModalDetalleProyecto('${p.id}')">●</div>
+            `;
+          }
+        } else if (d === startVisible) {
           const widthPct = (spanDias * 100) - 8;
           barHtml = `
             <div class="gantt-bar ${barClass}" style="left: 4px; width: calc(${widthPct}% + ${(spanDias - 1)}px);"
-                 title="${p.nombre_proyecto} (${p.fecha_inicio} al ${p.fecha_fin}) | Meta: ${p.meta_ventas || 0} ventas"
+                 title="${p.nombre_proyecto} | Meta: ${p.meta_ventas || 0} ventas"
                  onclick="abrirModalDetalleProyecto('${p.id}')">
-              ${p.nombre_proyecto}
+              ${p.fecha_tentativa ? '[Por definir] ' : ''}${p.nombre_proyecto}
             </div>
           `;
         }
@@ -2793,7 +3924,7 @@ function renderizarTablaGantt() {
 }
 
 // ==========================================
-// 4. PESTAÑA 4: DASHBOARD ROI (13 MESES)
+// 4. PESTAÑA 4: DASHBOARD ROI EJECUTIVO (13 MESES + KPIS CONSOLIDADOS)
 // ==========================================
 function obtenerUltimos13Meses() {
   const meses = [];
@@ -2815,6 +3946,16 @@ function obtenerUltimos13Meses() {
   return meses;
 }
 
+function obtenerProyectosDashboardFiltradosPorDist() {
+  const distUser = usuarioActual.distribuidoras;
+  const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
+  if (!esCorporativo) return proyectosEnMemoria;
+
+  const distSel = document.getElementById("filDashDist").value;
+  if (distSel === "TODAS") return proyectosEnMemoria;
+  return proyectosEnMemoria.filter(p => p.distribuidora === distSel);
+}
+
 async function cargarDashboardRoi() {
   try {
     const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('fecha_inicio', { ascending: false });
@@ -2825,9 +3966,7 @@ async function cargarDashboardRoi() {
     const esCorporativo = (distUser === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin');
 
     proyectosEnMemoria = esCorporativo ? todos : todos.filter(p => p.distribuidora === distUser);
-    document.getElementById("subtituloDashboardRoi").innerText = esCorporativo 
-      ? "Consolidado Corporativo: Evolución mensual de ROI en todas las distribuidoras." 
-      : `Indicadores de Distribuidora: Evolución mensual de ROI en ${distUser}.`;
+    const baseDash = obtenerProyectosDashboardFiltradosPorDist();
 
     const lista13Meses = obtenerUltimos13Meses();
     const labels = [];
@@ -2840,11 +3979,11 @@ async function cargarDashboardRoi() {
     selMes.innerHTML = "";
 
     lista13Meses.forEach(m => {
-      const cerradosMes = proyectosEnMemoria.filter(p => 
-        p.estatus_calculado === 'Cerrado' && p.fecha_inicio && p.fecha_inicio.startsWith(m.clave)
+      const cerradosMes = baseDash.filter(p => 
+        p.estatus_calculado === 'Cerrado' && obtenerMesDeProyecto(p) === m.clave
       );
-      const todosMes = proyectosEnMemoria.filter(p => 
-        p.fecha_inicio && p.fecha_inicio.startsWith(m.clave)
+      const todosMes = baseDash.filter(p => 
+        obtenerMesDeProyecto(p) === m.clave
       );
 
       let avg = null;
@@ -2872,9 +4011,58 @@ async function cargarDashboardRoi() {
 
     renderizarGraficaRoi(labels, dataRoiProm, conteoProyectos, pointColors);
     filtrarTablaDashboardMes();
+    actualizarKpisEjecutivosDashboard();
   } catch (err) {
     console.error("Error cargando dashboard:", err);
   }
+}
+
+function actualizarKpisEjecutivosDashboard() {
+  const baseDash = obtenerProyectosDashboardFiltradosPorDist();
+  const periodo = document.getElementById("filDashPeriodo").value;
+  const mesSel = document.getElementById("filDashMes").value;
+  const anioActual = String(new Date().getFullYear());
+
+  let subset = baseDash;
+  if (periodo === "MES") {
+    subset = baseDash.filter(p => obtenerMesDeProyecto(p) === mesSel);
+  } else if (periodo === "ANIO") {
+    subset = baseDash.filter(p => obtenerMesDeProyecto(p).startsWith(anioActual));
+  }
+
+  let invTotal = 0, utilTotal = 0, leadsTotal = 0, vtasTotal = 0;
+  let sumaRoiSimple = 0, cerradosCount = 0;
+
+  subset.forEach(p => {
+    invTotal += parseFloat(p.inversion_total) || 0;
+    if (p.estatus_calculado === 'Cerrado') {
+      cerradosCount++;
+      utilTotal += parseFloat(p.utilidad_total) || 0;
+      sumaRoiSimple += parseFloat(p.roi_porcentaje) || 0;
+      const sk = p.resumen_seekop || {};
+      leadsTotal += parseInt(sk.total) || 0;
+      vtasTotal += parseInt(sk.venta) || 0;
+    }
+  });
+
+  const roiPonderado = invTotal > 0 ? (((utilTotal - invTotal) / invTotal) * 100) : 0;
+  const roiSimple = cerradosCount > 0 ? (sumaRoiSimple / cerradosCount) : 0;
+  const cpl = leadsTotal > 0 ? Math.round(invTotal / leadsTotal) : 0;
+  const cpa = vtasTotal > 0 ? Math.round(invTotal / vtasTotal) : 0;
+
+  document.getElementById("dashKpiInversion").innerText = `$${invTotal.toLocaleString('es-MX', {maximumFractionDigits: 0})}`;
+  document.getElementById("dashKpiProyectosCerrados").innerText = `${cerradosCount} de ${subset.length} proyectos cerrados`;
+  document.getElementById("dashKpiUtilidad").innerText = `$${utilTotal.toLocaleString('es-MX', {maximumFractionDigits: 0})}`;
+  document.getElementById("dashKpiVentasReales").innerText = `${vtasTotal} ventas cerradas Seekop`;
+
+  const elPond = document.getElementById("dashKpiRoiPonderado");
+  elPond.innerText = `${roiPonderado.toFixed(1)}%`;
+  elPond.style.color = roiPonderado >= 0 ? "var(--success)" : "var(--danger)";
+  document.getElementById("dashKpiRoiSimple").innerText = `Prom. simple: ${roiSimple.toFixed(1)}%`;
+
+  document.getElementById("dashKpiCpl").innerText = `$${cpl.toLocaleString('es-MX')}`;
+  document.getElementById("dashKpiLeadsReales").innerText = `${leadsTotal} leads Seekop`;
+  document.getElementById("dashKpiCpa").innerText = `$${cpa.toLocaleString('es-MX')}`;
 }
 
 function renderizarGraficaRoi(labels, dataRoi, conteos, pointColors) {
@@ -2956,24 +4144,28 @@ function renderizarGraficaRoi(labels, dataRoi, conteos, pointColors) {
 
 function filtrarTablaDashboardMes() {
   const mesClave = document.getElementById("filDashMes").value;
+  const baseDash = obtenerProyectosDashboardFiltradosPorDist();
   const tb = document.querySelector("#tblDashboardMes tbody");
   tb.innerHTML = "";
 
-  const listaMes = proyectosEnMemoria.filter(p => p.fecha_inicio && p.fecha_inicio.startsWith(mesClave));
+  const listaMes = baseDash.filter(p => obtenerMesDeProyecto(p) === mesClave);
 
   if (listaMes.length === 0) {
-    tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-muted);">No se realizaron activaciones en el mes seleccionado.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--text-muted);">No se realizaron activaciones en el mes seleccionado.</td></tr>';
     return;
   }
 
   listaMes.forEach(p => {
     let stClass = "st-sin-empezar";
+    if (p.estatus_calculado === 'Por definir') stClass = "st-por-definir";
     if (p.estatus_calculado === 'En vivo') stClass = "st-en-vivo";
     if (p.estatus_calculado === 'Concluido') stClass = "st-concluido";
     if (p.estatus_calculado === 'Cerrado') stClass = "st-cerrado";
 
-    const fIni = new Date(p.fecha_inicio + "T00:00:00").toLocaleDateString('es-MX');
-    const fFin = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX');
+    const sk = p.resumen_seekop || {};
+    const resLeadsVtas = p.estatus_calculado === 'Cerrado'
+      ? `<strong>${sk.total || 0}</strong> / <strong>${sk.venta || 0}</strong>`
+      : `<span style="color:var(--text-soft);">Meta: ${p.meta_prospectos||0}/${p.meta_ventas||0}</span>`;
 
     const roiHtml = p.estatus_calculado === 'Cerrado' 
       ? renderBadgeRoi(p.roi_porcentaje) 
@@ -2982,8 +4174,9 @@ function filtrarTablaDashboardMes() {
     tb.innerHTML += `<tr>
       <td><strong>${p.nombre_proyecto}</strong><br><span style="font-size:10px; color:var(--text-muted);">Por: ${p.creado_por_nombre}</span></td>
       <td><strong>${p.distribuidora}</strong><br><span style="font-size:10px; color:var(--text-muted);">${p.agencia_o_lugar}</span></td>
-      <td style="white-space:nowrap;">${fIni} al ${fFin}</td>
+      <td style="white-space:nowrap;">${formatearTextoFechasProyecto(p)}</td>
       <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
+      <td style="text-align:right;">${resLeadsVtas}</td>
       <td style="text-align:right;">$${(parseFloat(p.inversion_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
       <td style="text-align:right;">$${(parseFloat(p.utilidad_total) || 0).toLocaleString("es-MX", {minimumFractionDigits: 2})}</td>
       <td style="text-align:right;">${roiHtml}</td>
