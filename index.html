@@ -53,9 +53,79 @@
       padding: 16px 20px 40px 20px;
     }
 
-    .hub-shell { max-width: 1460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    /* LAYOUT PRINCIPAL CON SIDEBAR IZQUIERDA RETRÁCTIL DE FILTROS */
+    .app-wrapper {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      min-height: calc(100vh - 56px);
+      align-items: flex-start;
+      gap: 14px;
+    }
 
-    /* TOP BAR + SLIM KPI STRIP */
+    .filters-sidebar {
+      width: 268px;
+      min-width: 268px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 50;
+    }
+
+    .filters-sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      border: none;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      margin-right: -14px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+    .sidebar-header h3 {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-label { font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .filter-control {
+      height: 36px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      font-size: 11px; font-weight: 600; color: var(--text-main); background: #ffffff; outline: none; width: 100%;
+    }
+    .filter-control:focus { border-color: var(--accent); }
+    #globalMes { width: 100% !important; min-width: 100% !important; }
+
+    /* COLUMNA PRINCIPAL */
+    .hub-main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 1. ENCABEZADO + KPIS */
     .hub-topbar {
       background: var(--surface-glass);
       backdrop-filter: blur(16px);
@@ -103,7 +173,7 @@
     .kpi-mini-val { font-size: 16px; font-weight: 800; color: var(--primary); }
     .kpi-mini-sub { font-size: 9px; color: var(--text-soft); font-weight: 600; }
 
-    /* BARRA 1: NAVEGACIÓN DE PESTAÑAS (SEPARADA DE LOS FILTROS) */
+    /* 2. PESTAÑAS */
     .hub-tabs-bar {
       background: var(--surface-glass);
       border: 1px solid #ffffff;
@@ -127,26 +197,7 @@
       box-shadow: 0 4px 12px rgba(11, 30, 66, 0.22);
     }
 
-    /* BARRA 2: FILTROS GLOBALES CON SUBTÍTULO / ETIQUETA */
-    .hub-filters-bar {
-      background: #f8fafc;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      display: flex;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .filter-group { display: flex; flex-direction: column; gap: 4px; }
-    .filter-label { font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .filter-control {
-      height: 34px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
-      font-size: 11px; font-weight: 600; color: var(--text-main); background: #ffffff; outline: none;
-    }
-    .filter-control:focus { border-color: var(--accent); }
-
-    /* CONTENEDOR PRINCIPAL */
+    /* 3. CONTENIDO */
     .hub-content-card {
       background: var(--surface-glass);
       backdrop-filter: blur(16px);
@@ -262,7 +313,10 @@
     .toast { min-width: 240px; padding: 10px 14px; border-radius: 8px; background: #ffffff; box-shadow: var(--shadow-elevated); border-left: 4px solid var(--primary); font-size: 11px; }
     .hidden { display: none !important; }
 
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
+      .app-wrapper { flex-direction: column; }
+      .filters-sidebar { width: 100%; min-width: 100%; position: relative; top: 0; }
+      .filters-sidebar.collapsed { display: none; }
       .col-6, .col-4 { flex: 0 0 100%; width: 100%; }
       .modelos-grid-3 { grid-template-columns: 1fr; }
     }
@@ -272,82 +326,24 @@
 
 <div id="toastContainer"></div>
 
-<div class="hub-shell">
+<div class="app-wrapper">
 
-  <!-- 1. TOPBAR + KPIS -->
-  <header class="hub-topbar">
-    <div class="topbar-header">
-      <div class="brand-group">
-        <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
-        <div>
-          <h1>Hub de Proyectos & Activaciones</h1>
-          <span id="hubSubtituloPerfil">Grupo CER • Planeación, Calendario, Plan de Medios y ROI</span>
-        </div>
-      </div>
-
-      <div class="user-actions-group">
-        <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Excel Ejecutivo</button>
-        <button type="button" class="btn-pill hidden" id="btnAdminAccesos" onclick="abrirModalPadronAccesos()">🔐 Accesos</button>
-        <div class="user-pill" id="hubUserPill">👤 Cargando...</div>
-        <button type="button" class="btn-pill danger" onclick="cerrarSesionLocal()">Salir</button>
-      </div>
+  <!-- PANEL IZQUIERDO RETRÁCTIL: FILTROS GLOBALES -->
+  <aside class="filters-sidebar" id="filtersSidebar">
+    <div class="sidebar-header">
+      <h3>🎛️ Filtros Globales</h3>
+      <button type="button" class="btn-pill" style="height:26px; padding:0 8px; font-size:10px;" onclick="toggleFiltersSidebar()" title="Ocultar panel de filtros">✕</button>
     </div>
 
-    <div class="kpi-strip">
-      <div class="kpi-mini">
-        <span class="kpi-mini-label">Activaciones</span>
-        <span class="kpi-mini-val" id="kpiTotal">0</span>
-        <span class="kpi-mini-sub" id="kpiSubActivos">0 en vivo • 0 por cerrar</span>
-      </div>
-      <div class="kpi-mini">
-        <span class="kpi-mini-label">Inversión Activaciones</span>
-        <span class="kpi-mini-val" id="kpiInversion">$0</span>
-        <span class="kpi-mini-sub" id="kpiSubMetas">Meta: 0 leads / 0 vtas</span>
-      </div>
-      <div class="kpi-mini" style="border-left: 3px solid var(--success);">
-        <span class="kpi-mini-label">Utilidad Cerrada</span>
-        <span class="kpi-mini-val" id="kpiUtilidad" style="color: var(--success);">$0</span>
-        <span class="kpi-mini-sub" id="kpiSubVentasReales">0 ventas Seekop</span>
-      </div>
-      <div class="kpi-mini" style="border-left: 3px solid var(--primary);">
-        <span class="kpi-mini-label">ROI Ponderado</span>
-        <span class="kpi-mini-val" id="kpiRoiPond">0.0%</span>
-        <span class="kpi-mini-sub" id="kpiSubRoiSimple">Prom. simple: 0.0%</span>
-      </div>
-      <div class="kpi-mini">
-        <span class="kpi-mini-label">Costo x Lead (CPL)</span>
-        <span class="kpi-mini-val" id="kpiCpl">$0</span>
-        <span class="kpi-mini-sub" id="kpiSubLeadsReales">0 leads reales</span>
-      </div>
-      <div class="kpi-mini">
-        <span class="kpi-mini-label">Costo x Venta (CPA)</span>
-        <span class="kpi-mini-val" id="kpiCpa">$0</span>
-        <span class="kpi-mini-sub">Inversión / Ventas</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- 2. BARRA INDEPENDIENTE DE PESTAÑAS -->
-  <nav class="hub-tabs-bar">
-    <button type="button" class="tab-btn active" data-tab="lista" onclick="cambiarTab('lista')">📋 Lista</button>
-    <button type="button" class="tab-btn" data-tab="calendario" onclick="cambiarTab('calendario')">📅 Calendario</button>
-    <button type="button" class="tab-btn" data-tab="medios" onclick="cambiarTab('medios')">📊 Medios</button>
-    <button type="button" class="tab-btn" data-tab="historico" onclick="cambiarTab('historico')">📈 Histórico ROI</button>
-  </nav>
-
-  <!-- 3. BARRA INDEPENDIENTE DE FILTROS CON SUBTÍTULOS -->
-  <div class="hub-filters-bar">
     <div class="filter-group">
-      <label class="filter-label" for="globalMes">Mes</label>
-      <div style="display:flex; gap:4px;">
-        <input type="month" id="globalMes" class="filter-control" style="width: 145px; font-weight: 700;" onchange="aplicarFiltrosGlobales()">
-        <button type="button" class="btn-pill" style="height:34px; padding:0 8px;" onclick="document.getElementById('globalMes').value=''; aplicarFiltrosGlobales();">Todo</button>
-      </div>
+      <label class="filter-label" for="globalMes">Mes de Operación</label>
+      <input type="month" id="globalMes" class="filter-control" style="font-weight: 700;" onchange="aplicarFiltrosGlobales()">
+      <button type="button" class="btn-pill" style="height:28px; width:100%; justify-content:center; margin-top:4px; font-size:10px;" onclick="document.getElementById('globalMes').value=''; aplicarFiltrosGlobales();">Ver todo el historial</button>
     </div>
 
     <div class="filter-group" id="wrapFilterDist">
       <label class="filter-label" for="globalDist">Distribuidora</label>
-      <select id="globalDist" class="filter-control" style="width: 165px;" onchange="aplicarFiltrosGlobales()">
+      <select id="globalDist" class="filter-control" onchange="aplicarFiltrosGlobales()">
         <option value="TODAS">Todas las agencias</option>
         <option value="Automaya">Automaya</option>
         <option value="Caribe">Caribe</option>
@@ -358,8 +354,8 @@
 
     <div class="filter-group">
       <label class="filter-label" for="globalEstatus">Estatus</label>
-      <select id="globalEstatus" class="filter-control" style="width: 145px;" onchange="aplicarFiltrosGlobales()">
-        <option value="TODOS">Todos</option>
+      <select id="globalEstatus" class="filter-control" onchange="aplicarFiltrosGlobales()">
+        <option value="TODOS">Todos los estatus</option>
         <option value="Por definir">Por definir</option>
         <option value="Sin empezar">Sin empezar</option>
         <option value="En vivo">En vivo</option>
@@ -368,156 +364,225 @@
       </select>
     </div>
 
-    <div class="filter-group" style="flex:1; min-width: 190px;">
+    <div class="filter-group">
       <label class="filter-label" for="globalBuscar">Búsqueda</label>
-      <input type="text" id="globalBuscar" class="filter-control" style="width:100%;" placeholder="🔍 Buscar por proyecto, sede o responsable..." oninput="aplicarFiltrosGlobales()">
+      <input type="text" id="globalBuscar" class="filter-control" placeholder="🔍 Proyecto, sede o resp..." oninput="aplicarFiltrosGlobales()">
     </div>
+
+    <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+      <button type="button" class="btn-pill" style="width:100%; justify-content:center;" onclick="limpiarTodosFiltros()">🔄 Restablecer filtros</button>
+    </div>
+  </aside>
+
+  <!-- COLUMNA PRINCIPAL: 1. ENCABEZADO CON KPIS -> 2. PESTAÑAS -> 3. CONTENIDO -->
+  <div class="hub-main-column">
+
+    <!-- 1. ENCABEZADO CON KPIS -->
+    <header class="hub-topbar">
+      <div class="topbar-header">
+        <div class="brand-group">
+          <button type="button" class="btn-pill" id="btnToggleFiltros" onclick="toggleFiltersSidebar()" title="Mostrar / Ocultar filtros">
+            ☰ Filtros
+          </button>
+          <img src="logo-grupocer.png" alt="Grupo CER" onerror="this.style.display='none'">
+          <div>
+            <h1>Hub de Proyectos & Activaciones</h1>
+            <span id="hubSubtituloPerfil">Cargando vista...</span>
+          </div>
+        </div>
+
+        <div class="user-actions-group">
+          <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Excel Ejecutivo</button>
+          <button type="button" class="btn-pill hidden" id="btnAdminAccesos" onclick="abrirModalPadronAccesos()">🔐 Accesos</button>
+          <div class="user-pill" id="hubUserPill">👤 Cargando...</div>
+          <button type="button" class="btn-pill danger" onclick="cerrarSesionLocal()">Salir</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Activaciones</span>
+          <span class="kpi-mini-val" id="kpiTotal">0</span>
+          <span class="kpi-mini-sub" id="kpiSubActivos">0 en vivo • 0 por cerrar</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Inversión Activaciones</span>
+          <span class="kpi-mini-val" id="kpiInversion">$0</span>
+          <span class="kpi-mini-sub" id="kpiSubMetas">Meta: 0 leads / 0 vtas</span>
+        </div>
+        <div class="kpi-mini" style="border-left: 3px solid var(--success);">
+          <span class="kpi-mini-label">Utilidad Cerrada</span>
+          <span class="kpi-mini-val" id="kpiUtilidad" style="color: var(--success);">$0</span>
+          <span class="kpi-mini-sub" id="kpiSubVentasReales">0 ventas Seekop</span>
+        </div>
+        <div class="kpi-mini" style="border-left: 3px solid var(--primary);">
+          <span class="kpi-mini-label">ROI Ponderado</span>
+          <span class="kpi-mini-val" id="kpiRoiPond">0.0%</span>
+          <span class="kpi-mini-sub" id="kpiSubRoiSimple">Prom. simple: 0.0%</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Costo x Lead (CPL)</span>
+          <span class="kpi-mini-val" id="kpiCpl">$0</span>
+          <span class="kpi-mini-sub" id="kpiSubLeadsReales">0 leads reales</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">Costo x Venta (CPA)</span>
+          <span class="kpi-mini-val" id="kpiCpa">$0</span>
+          <span class="kpi-mini-sub">Inversión / Ventas</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. PESTAÑAS -->
+    <nav class="hub-tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="lista" onclick="cambiarTab('lista')">📋 Lista</button>
+      <button type="button" class="tab-btn" data-tab="calendario" onclick="cambiarTab('calendario')">📅 Calendario</button>
+      <button type="button" class="tab-btn" data-tab="medios" onclick="cambiarTab('medios')">📊 Medios</button>
+      <button type="button" class="tab-btn" data-tab="historico" onclick="cambiarTab('historico')">📈 Histórico ROI</button>
+    </nav>
+
+    <!-- 3. CONTENIDO -->
+    <main class="hub-content-card">
+
+      <!-- PESTAÑA 1: LISTA -->
+      <section id="tabLista">
+        <div class="view-toolbar">
+          <div>
+            <h2>Cartera de Activaciones (Edición Rápida)</h2>
+            <p>Haz clic sobre cualquier celda (Proyecto, Fechas, Metas, Inversión, Guardia o ROI) para editarla al momento.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-pill" id="btnMisProy" onclick="toggleMisProyectos()">👤 Mis proyectos</button>
+            <button type="button" class="btn-pill primary" style="height: 36px; padding: 0 16px;" onclick="abrirModalNuevoProyecto()">➕ Nuevo Proyecto</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="modern-table" id="tblHubLista">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Proyecto / Sede</th>
+                <th style="width: 15%;">Fechas / Días</th>
+                <th style="width: 10%;">Estatus</th>
+                <th style="width: 14%;">Metas (Leads / Vtas)</th>
+                <th style="width: 12%; text-align: right;">Inversión</th>
+                <th style="width: 11%;">Guardia / Resp.</th>
+                <th style="width: 8%; text-align: right;">ROI</th>
+                <th style="width: 6%; text-align: center;">Acc.</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: CALENDARIO -->
+      <section id="tabCalendario" class="hidden">
+        <div class="view-toolbar">
+          <div>
+            <h2>Calendario / Cronograma de Activaciones</h2>
+            <p>Mostrando ocupación del mes seleccionado. Haz clic en cualquier barra para editar sus fechas.</p>
+          </div>
+          <div style="display: flex; gap: 12px; font-size: 10px; font-weight: 800; flex-wrap: wrap;">
+            <span style="color:#64748b;">⬜ Por definir</span>
+            <span style="color:#d97706;">🟠 Sin empezar</span>
+            <span style="color:#059669;">🟢 En vivo</span>
+            <span style="color:#4338ca;">🔵 Concluido</span>
+            <span style="color:#0f172a;">⬛ Cerrado</span>
+          </div>
+        </div>
+        <div class="gantt-container" id="contenedorGantt"></div>
+      </section>
+
+      <!-- PESTAÑA 3: MEDIOS (1. TRADICIONALES -> 2. DIGITALES -> 3. PAUTAS) -->
+      <section id="tabMedios" class="hidden">
+        <div class="view-toolbar">
+          <div>
+            <h2>Plan de Medios & Pauta por Modelo</h2>
+            <p id="lblMediosContexto">Los gastos de proyectos se suman automáticamente; aquí agregas la bolsa institucional y la pauta por modelo en Meta.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-pill primary" onclick="guardarPlanMediosBD()">💾 Guardar Medios</button>
+            <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Guardar y Descargar Excel</button>
+          </div>
+        </div>
+
+        <div id="boxMediosAvisoFiltro" class="hidden" style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:14px;">
+          Selecciona un <strong>Mes</strong> y una <strong>Distribuidora</strong> específica en el panel izquierdo de filtros para editar y guardar el Plan de Medios.
+        </div>
+
+        <div id="boxMediosEditor">
+          <div style="background: var(--primary-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+            <div class="form-group" style="width: 170px;">
+              <label class="form-label">Objetivo Ventas Agencia</label>
+              <input type="number" id="pmObjetivoVentas" min="0" style="height:34px; font-weight:800;" oninput="recalcularTotalesPlanMedios()">
+            </div>
+
+            <div style="display: flex; gap: 16px; background: #fff; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);">
+              <div>
+                <div style="font-size:9px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Inversión Medios Mes</div>
+                <div style="font-size:16px; font-weight:800; color:var(--primary);" id="pmLblTotalInversion">$0</div>
+              </div>
+              <div style="border-left:1px solid var(--border-subtle); padding-left:14px;">
+                <div style="font-size:9px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Inversión x Vehículo</div>
+                <div style="font-size:16px; font-weight:800; color:var(--accent);" id="pmLblInversionVehiculo">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">1. Medios Tradicionales (Proyectos + Bolsa Institucional)</span>
+            <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal: <span id="pmLblSubtotalTrad">$0</span></span>
+          </div>
+          <div class="medios-card-grid" id="pmGridTradicionales"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">2. Medios Digitales (Meta + Otros Canales)</span>
+            <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal Digital: <span id="pmLblSubtotalDig">$0</span></span>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+              <div class="form-group" style="width:190px;">
+                <label class="form-label">Pauta Institucional Meta ($)</label>
+                <input type="number" id="pmMetaInstitucional" min="0" step="100" value="0" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
+              </div>
+              <div class="form-group" style="width:120px;">
+                <label class="form-label">% Facebook</label>
+                <input type="number" id="pmMetaPctFb" min="0" max="100" value="50" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
+              </div>
+              <button type="button" class="btn-pill" style="height:34px;" onclick="document.getElementById('pmMetaPctFb').value=50; recalcularTotalesPlanMedios();">⚖️ 50/50</button>
+            </div>
+            <div style="font-size:11px; color:var(--primary); font-weight:700;">
+              FB Final: <strong id="pmTotalFb">$0</strong>  |  IG Final: <strong id="pmTotalIg">$0</strong>
+            </div>
+          </div>
+          <div class="medios-card-grid" id="pmGridDigitales"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">3. Pautas por Modelo en Meta (Jeep / Mainstream / LCV)</span>
+            <span style="font-size:11px; font-weight:800; color:var(--accent);">Subtotal Pautas: <span id="pmLblSubtotalModelos">$0</span></span>
+          </div>
+          <div class="modelos-grid-3" id="pmContenedorModelos"></div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: HISTÓRICO ROI -->
+      <section id="tabHistorico" class="hidden">
+        <div class="view-toolbar">
+          <div>
+            <h2>Evolución Histórica de ROI (Últimos 13 Meses)</h2>
+            <p>Tendencia de rendimiento de proyectos cerrados respetando los filtros globales.</p>
+          </div>
+          <div style="display:flex; gap:12px; font-size:11px; font-weight:700;">
+            <span style="color:var(--success);">🟢 ROI ≥ 0%</span>
+            <span style="color:var(--danger);">🔴 ROI < 0%</span>
+          </div>
+        </div>
+        <div class="chart-canvas-box"><canvas id="canvasRoiTimeline"></canvas></div>
+      </section>
+
+    </main>
   </div>
-
-  <!-- 4. CONTENIDO -->
-  <main class="hub-content-card">
-
-    <!-- PESTAÑA 1: LISTA -->
-    <section id="tabLista">
-      <div class="view-toolbar">
-        <div>
-          <h2>Cartera de Activaciones (Edición Rápida)</h2>
-          <p>Haz clic sobre cualquier celda (Proyecto, Fechas, Metas, Inversión, Guardia o ROI) para editarla al momento.</p>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-pill" id="btnMisProy" onclick="toggleMisProyectos()">👤 Mis proyectos</button>
-          <button type="button" class="btn-pill primary" style="height: 36px; padding: 0 16px;" onclick="abrirModalNuevoProyecto()">➕ Nuevo Proyecto</button>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <table class="modern-table" id="tblHubLista">
-          <thead>
-            <tr>
-              <th style="width: 24%;">Proyecto / Sede</th>
-              <th style="width: 15%;">Fechas / Días</th>
-              <th style="width: 10%;">Estatus</th>
-              <th style="width: 14%;">Metas (Leads / Vtas)</th>
-              <th style="width: 12%; text-align: right;">Inversión</th>
-              <th style="width: 11%;">Guardia / Resp.</th>
-              <th style="width: 8%; text-align: right;">ROI</th>
-              <th style="width: 6%; text-align: center;">Acc.</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: CALENDARIO -->
-    <section id="tabCalendario" class="hidden">
-      <div class="view-toolbar">
-        <div>
-          <h2>Calendario / Cronograma de Activaciones</h2>
-          <p>Mostrando ocupación del mes seleccionado. Haz clic en cualquier barra para editar sus fechas.</p>
-        </div>
-        <div style="display: flex; gap: 12px; font-size: 10px; font-weight: 800; flex-wrap: wrap;">
-          <span style="color:#64748b;">⬜ Por definir</span>
-          <span style="color:#d97706;">🟠 Sin empezar</span>
-          <span style="color:#059669;">🟢 En vivo</span>
-          <span style="color:#4338ca;">🔵 Concluido</span>
-          <span style="color:#0f172a;">⬛ Cerrado</span>
-        </div>
-      </div>
-      <div class="gantt-container" id="contenedorGantt"></div>
-    </section>
-
-    <!-- PESTAÑA 3: MEDIOS (ORDEN: 1. TRADICIONALES -> 2. DIGITALES -> 3. PAUTAS) -->
-    <section id="tabMedios" class="hidden">
-      <div class="view-toolbar">
-        <div>
-          <h2>Plan de Medios & Pauta por Modelo</h2>
-          <p id="lblMediosContexto">Los gastos de proyectos se suman automáticamente; aquí agregas la bolsa institucional y la pauta por modelo en Meta.</p>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-pill primary" onclick="guardarPlanMediosBD()">💾 Guardar Medios</button>
-          <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Guardar y Descargar Excel</button>
-        </div>
-      </div>
-
-      <div id="boxMediosAvisoFiltro" class="hidden" style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:14px;">
-        Selecciona un <strong>Mes</strong> y una <strong>Distribuidora</strong> específica en los filtros superiores para editar y guardar el Plan de Medios.
-      </div>
-
-      <div id="boxMediosEditor">
-        <div style="background: var(--primary-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
-          <div class="form-group" style="width: 170px;">
-            <label class="form-label">Objetivo Ventas Agencia</label>
-            <input type="number" id="pmObjetivoVentas" min="0" style="height:34px; font-weight:800;" oninput="recalcularTotalesPlanMedios()">
-          </div>
-
-          <div style="display: flex; gap: 16px; background: #fff; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);">
-            <div>
-              <div style="font-size:9px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Inversión Medios Mes</div>
-              <div style="font-size:16px; font-weight:800; color:var(--primary);" id="pmLblTotalInversion">$0</div>
-            </div>
-            <div style="border-left:1px solid var(--border-subtle); padding-left:14px;">
-              <div style="font-size:9px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Inversión x Vehículo</div>
-              <div style="font-size:16px; font-weight:800; color:var(--accent);" id="pmLblInversionVehiculo">$0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1. MEDIOS TRADICIONALES -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">1. Medios Tradicionales (Proyectos + Bolsa Institucional)</span>
-          <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal: <span id="pmLblSubtotalTrad">$0</span></span>
-        </div>
-        <div class="medios-card-grid" id="pmGridTradicionales"></div>
-
-        <!-- 2. MEDIOS DIGITALES -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">2. Medios Digitales (Meta + Otros Canales)</span>
-          <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal Digital: <span id="pmLblSubtotalDig">$0</span></span>
-        </div>
-        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
-            <div class="form-group" style="width:190px;">
-              <label class="form-label">Pauta Institucional Meta ($)</label>
-              <input type="number" id="pmMetaInstitucional" min="0" step="100" value="0" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
-            </div>
-            <div class="form-group" style="width:120px;">
-              <label class="form-label">% Facebook</label>
-              <input type="number" id="pmMetaPctFb" min="0" max="100" value="50" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
-            </div>
-            <button type="button" class="btn-pill" style="height:34px;" onclick="document.getElementById('pmMetaPctFb').value=50; recalcularTotalesPlanMedios();">⚖️ 50/50</button>
-          </div>
-          <div style="font-size:11px; color:var(--primary); font-weight:700;">
-            FB Final: <strong id="pmTotalFb">$0</strong>  |  IG Final: <strong id="pmTotalIg">$0</strong>
-          </div>
-        </div>
-        <div class="medios-card-grid" id="pmGridDigitales"></div>
-
-        <!-- 3. PAUTAS POR MODELO EN META -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">3. Pautas por Modelo en Meta (Jeep / Mainstream / LCV)</span>
-          <span style="font-size:11px; font-weight:800; color:var(--accent);">Subtotal Pautas: <span id="pmLblSubtotalModelos">$0</span></span>
-        </div>
-        <div class="modelos-grid-3" id="pmContenedorModelos"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 4: HISTÓRICO ROI -->
-    <section id="tabHistorico" class="hidden">
-      <div class="view-toolbar">
-        <div>
-          <h2>Evolución Histórica de ROI (Últimos 13 Meses)</h2>
-          <p>Tendencia de rendimiento de proyectos cerrados respetando los filtros globales.</p>
-        </div>
-        <div style="display:flex; gap:12px; font-size:11px; font-weight:700;">
-          <span style="color:var(--success);">🟢 ROI ≥ 0%</span>
-          <span style="color:var(--danger);">🔴 ROI < 0%</span>
-        </div>
-      </div>
-      <div class="chart-canvas-box"><canvas id="canvasRoiTimeline"></canvas></div>
-    </section>
-
-  </main>
 </div>
 
 <!-- MODAL LOGIN -->
@@ -568,7 +633,6 @@
           </select>
         </div>
 
-        <!-- PROYECTO COLABORATIVO -->
         <div class="col-12" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:10px 12px;">
           <label class="form-label" style="color:#6d28d9;">🤝 Proyecto Colaborativo (Opcional): ¿Participan otras distribuidoras?</label>
           <div style="font-size:10px; color:#5b21b6; margin-bottom:6px;">Se creará una copia vinculada para cada agencia marcada para que suban sus propios leads y cierres de Seekop por separado.</div>
@@ -802,6 +866,9 @@ let ventasCierreTemp = [];
 let proyectoCierreActual = null;
 
 window.onload = function() {
+  if (localStorage.getItem("grupocer_filters_collapsed") === "1") {
+    document.getElementById("filtersSidebar").classList.add("collapsed");
+  }
   const hoy = new Date();
   const mesAct = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
   document.getElementById("globalMes").value = mesAct;
@@ -809,6 +876,23 @@ window.onload = function() {
   renderEsqueletoMedios();
   verificarSesion();
 };
+
+function toggleFiltersSidebar() {
+  const sbEl = document.getElementById("filtersSidebar");
+  sbEl.classList.toggle("collapsed");
+  localStorage.setItem("grupocer_filters_collapsed", sbEl.classList.contains("collapsed") ? "1" : "0");
+}
+
+function limpiarTodosFiltros() {
+  const hoy = new Date();
+  document.getElementById("globalMes").value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  if (document.getElementById("globalDist")) document.getElementById("globalDist").value = "TODAS";
+  document.getElementById("globalEstatus").value = "TODOS";
+  document.getElementById("globalBuscar").value = "";
+  filtroMisProyectos = false;
+  document.getElementById("btnMisProy").classList.remove("primary");
+  aplicarFiltrosGlobales();
+}
 
 function mostrarToast(titulo, msg) {
   const c = document.getElementById("toastContainer");
@@ -877,9 +961,6 @@ async function initHub() {
 
   document.getElementById("btnAdminAccesos").classList.toggle("hidden", !esAdmin);
   document.getElementById("wrapFilterDist").classList.toggle("hidden", !esGlobal);
-  document.getElementById("hubSubtituloPerfil").innerText = esGlobal
-    ? "Vista Global • Todas las agencias"
-    : `Distribuidora: ${usuarioActual.distribuidoras}`;
 
   if (esAdmin) await cargarPadronMemoria();
   await cargarProyectosBD();
@@ -945,6 +1026,12 @@ function aplicarFiltrosGlobales() {
 }
 
 function actualizarKpisTop(lista) {
+  const fMes = document.getElementById("globalMes").value;
+  const fDist = esUsuarioGlobal() ? document.getElementById("globalDist").value : usuarioActual.distribuidoras;
+  const textoDist = (fDist === "TODAS") ? "Todas las agencias" : fDist;
+  const textoMes = fMes ? fMes : "Todo el historial";
+  document.getElementById("hubSubtituloPerfil").innerText = `Mostrando: ${textoDist} • ${textoMes} (${lista.length} activaciones)`;
+
   let enVivo = 0, concl = 0, inv = 0, util = 0, leadsM = 0, vtasM = 0, leadsR = 0, vtasR = 0, sumRoi = 0, cerr = 0;
   lista.forEach(p => {
     if (p.estatus_calculado === 'En vivo') enVivo++;
@@ -1334,7 +1421,7 @@ async function guardarPlanMediosBD() {
 // ==========================================
 async function exportarExcelEjecutivo() {
   const ctx = getContextoMedios();
-  if (!ctx.valido) { alert("Selecciona un Mes y una Distribuidora específica en los filtros superiores para generar el Excel Ejecutivo."); return; }
+  if (!ctx.valido) { alert("Selecciona un Mes y una Distribuidora específica en el panel de filtros para generar el Excel Ejecutivo."); return; }
   await guardarPlanMediosBD();
   const calc = recalcularTotalesPlanMedios();
   const mando = CADENA_MANDO[ctx.dist] || CADENA_MANDO.Automaya;
@@ -1351,7 +1438,6 @@ async function exportarExcelEjecutivo() {
     { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 11 }
   ];
 
-  // TÍTULO CORPORATIVO
   ws.mergeCells('A1:M1');
   const titleCell = ws.getCell('A1');
   titleCell.value = `PLAN DE TRABAJO COMERCIAL Y MEDIOS — ${mando.razon} (${ctx.mes})`;
@@ -1360,7 +1446,6 @@ async function exportarExcelEjecutivo() {
   titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
   ws.getRow(1).height = 30;
 
-  // CADENA DE MANDO
   ws.mergeCells('A2:M2');
   const mandoCell = ws.getCell('A2');
   mandoCell.value = `VP: ${mando.vp}   |   Director: ${mando.dir}   |   Gte. General: ${mando.gg}   |   Gerentes Ventas: ${mando.gv}`;
@@ -1369,7 +1454,6 @@ async function exportarExcelEjecutivo() {
   mandoCell.alignment = { vertical: 'middle', horizontal: 'center' };
   ws.getRow(2).height = 20;
 
-  // TARJETAS RESUMEN EJECUTIVO
   ws.addRow([]);
   ws.mergeCells('A4:B4'); ws.getCell('A4').value = 'OBJETIVO VENTAS AGENCIA';
   ws.mergeCells('C4:D4'); ws.getCell('C4').value = 'TOTAL INVERSIÓN MEDIOS';
@@ -1399,7 +1483,6 @@ async function exportarExcelEjecutivo() {
   });
   ws.getRow(5).height = 24;
 
-  // BLOQUE 1: TABLA DE ACTIVACIONES
   ws.addRow([]);
   const headers = ['#', 'Activación / Objetivo', 'Sede / Ubicación', 'Fechas', 'Responsable', 'Meta Leads', 'Meta Vtas', '% Conv.', 'Leads Real', 'Vtas Real', 'Inversión', 'Utilidad', 'ROI %'];
   const hRow = ws.addRow(headers);
@@ -1415,19 +1498,11 @@ async function exportarExcelEjecutivo() {
     const sk = p.resumen_seekop || {};
     const fTxt = p.fecha_tentativa ? `Por definir (${ctx.mes})` : ((p.cronograma?.dias_activos?.length) ? fmtFechasLegibles(p.cronograma.dias_activos) : `${p.fecha_inicio} al ${p.fecha_fin}`);
     const r = ws.addRow([
-      idx + 1,
-      `${p.nombre_proyecto}\n${p.objetivo || ''}`,
-      p.agencia_o_lugar,
-      fTxt,
-      p.responsable_resumen || p.creado_por_nombre,
-      p.meta_prospectos || 0,
-      p.meta_ventas || 0,
-      null,
+      idx + 1, `${p.nombre_proyecto}\n${p.objetivo || ''}`, p.agencia_o_lugar, fTxt,
+      p.responsable_resumen || p.creado_por_nombre, p.meta_prospectos || 0, p.meta_ventas || 0, null,
       p.estatus_calculado === 'Cerrado' ? (sk.total || 0) : 0,
       p.estatus_calculado === 'Cerrado' ? (sk.venta || 0) : 0,
-      parseFloat(p.inversion_total) || 0,
-      parseFloat(p.utilidad_total) || 0,
-      null
+      parseFloat(p.inversion_total) || 0, parseFloat(p.utilidad_total) || 0, null
     ]);
     const rn = r.number;
     r.getCell(8).value = { formula: `IF(F${rn}>0, G${rn}/F${rn}, 0)` };
@@ -1443,7 +1518,6 @@ async function exportarExcelEjecutivo() {
     r.height = 30;
   });
 
-  // BLOQUE 2: MEDIOS TRADICIONALES Y DIGITALES
   ws.addRow([]);
   const tTrad = ws.addRow(['1. MEDIOS TRADICIONALES (PROYECTOS + INSTITUCIONAL)']);
   ws.mergeCells(`A${tTrad.number}:I${tTrad.number}`);
@@ -1466,7 +1540,6 @@ async function exportarExcelEjecutivo() {
   vDig.getCell(9).value = { formula: `SUM(B${vDig.number}:H${vDig.number})` };
   vDig.eachCell((c, i) => { if (i>1) { c.numFmt='$#,##0'; c.font={size:9, bold: i===9}; c.border=thinBorder; c.alignment={horizontal:'right'}; }});
 
-  // BLOQUE 3: PAUTAS POR MODELO
   ws.addRow([]);
   const tMod = ws.addRow(['3. PAUTA POR MODELO EN META (JEEP / MAINSTREAM / LCV)']);
   ws.mergeCells(`A${tMod.number}:H${tMod.number}`);
