@@ -6,6 +6,7 @@
   <title>Hub de Proyectos & Activaciones | Grupo CER</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +19,7 @@
       --primary-soft: #edf2f9;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
-      --surface-glass: rgba(255, 255, 255, 0.92);
+      --surface-glass: rgba(255, 255, 255, 0.94);
       --border-subtle: rgba(226, 232, 240, 0.95);
       --border-strong: rgba(203, 213, 225, 0.95);
       --text-main: #0f172a;
@@ -52,13 +53,7 @@
       padding: 16px 20px 40px 20px;
     }
 
-    .hub-shell {
-      max-width: 1460px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .hub-shell { max-width: 1460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 
     /* TOP BAR + SLIM KPI STRIP */
     .hub-topbar {
@@ -72,17 +67,10 @@
       flex-direction: column;
       gap: 12px;
     }
-
     .topbar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;
     }
-
     .brand-group { display: flex; align-items: center; gap: 10px; }
     .brand-group img { height: 32px; }
     .brand-group h1 { font-size: 15px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; }
@@ -92,7 +80,6 @@
     .user-pill {
       background: var(--primary-soft); border: 1px solid #cbd5e1; border-radius: 999px;
       padding: 5px 12px; font-size: 11px; font-weight: 700; color: var(--primary);
-      display: inline-flex; align-items: center; gap: 6px;
     }
 
     .btn-pill {
@@ -107,43 +94,29 @@
     .btn-pill.success:hover { filter: brightness(1.06); }
     .btn-pill.danger { color: var(--danger); }
 
-    /* CINTA DISCRETA DE KPIS */
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .kpi-mini {
-      background: #f8fafc;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;
     }
     .kpi-mini-label { font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .kpi-mini-val { font-size: 16px; font-weight: 800; color: var(--primary); }
     .kpi-mini-sub { font-size: 9px; color: var(--text-soft); font-weight: 600; }
 
-    /* BARRA DE PESTAÑAS + FILTROS GLOBALES (EN LA MISMA LÍNEA) */
-    .hub-controls-bar {
+    /* BARRA 1: NAVEGACIÓN DE PESTAÑAS (SEPARADA DE LOS FILTROS) */
+    .hub-tabs-bar {
       background: var(--surface-glass);
-      backdrop-filter: blur(16px);
       border: 1px solid #ffffff;
       border-radius: var(--radius-md);
-      padding: 10px 14px;
+      padding: 8px 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
-      gap: 10px;
+      align-items: center;
     }
-
-    .hub-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab-btn {
-      height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent;
+      height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent;
       background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
     }
@@ -154,14 +127,26 @@
       box-shadow: 0 4px 12px rgba(11, 30, 66, 0.22);
     }
 
-    .hub-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* BARRA 2: FILTROS GLOBALES CON SUBTÍTULO / ETIQUETA */
+    .hub-filters-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label { font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .filter-control {
       height: 34px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
       font-size: 11px; font-weight: 600; color: var(--text-main); background: #ffffff; outline: none;
     }
     .filter-control:focus { border-color: var(--accent); }
 
-    /* CONTENEDOR PRINCIPAL DEL HUB */
+    /* CONTENEDOR PRINCIPAL */
     .hub-content-card {
       background: var(--surface-glass);
       backdrop-filter: blur(16px);
@@ -169,51 +154,35 @@
       border-radius: var(--radius-lg);
       padding: 18px 20px;
       box-shadow: var(--shadow-card);
-      min-height: 460px;
+      min-height: 440px;
     }
-
-    .view-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .view-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .view-toolbar h2 { font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
     .view-toolbar p { font-size: 11px; color: var(--text-muted); }
 
-    /* TABLA TIPO MICROSOFT LISTS (CELDAS CLICABLES PARA EDICIÓN PUNTUAL) */
+    /* TABLA */
     .table-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; background: #ffffff; }
     .modern-table { width: 100%; border-collapse: collapse; font-size: 11px; }
     .modern-table th {
-      background: #f8fafc; color: var(--primary); font-weight: 800; padding: 10px 10px;
+      background: #f8fafc; color: var(--primary); font-weight: 800; padding: 10px;
       text-align: left; border-bottom: 1.5px solid var(--border-subtle); white-space: nowrap;
       text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;
     }
     .modern-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
-
-    .cell-editable {
-      cursor: pointer;
-      border-radius: 6px;
-      transition: background 0.15s, box-shadow 0.15s;
-    }
-    .cell-editable:hover {
-      background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1px #93c5fd;
-    }
-    .cell-edit-hint { font-size: 9px; color: var(--accent); opacity: 0; margin-left: 4px; transition: opacity 0.15s; }
+    .cell-editable { cursor: pointer; border-radius: 6px; transition: background 0.15s; }
+    .cell-editable:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1px #93c5fd; }
+    .cell-edit-hint { font-size: 9px; color: var(--accent); opacity: 0; margin-left: 4px; }
     .cell-editable:hover .cell-edit-hint { opacity: 1; }
 
-    /* ESTATUS Y BADGES */
-    .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    /* BADGES */
+    .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
     .st-por-definir { background: #f1f5f9; color: #475569; border: 1px dashed #94a3b8; }
     .st-sin-empezar { background: #fef3c7; color: #b45309; }
-    .st-en-vivo     { background: #dcfce7; color: #15803d; animation: pulse 1.8s infinite; }
+    .st-en-vivo     { background: #dcfce7; color: #15803d; }
     .st-concluido   { background: #e0e7ff; color: #4338ca; }
     .st-cerrado     { background: #0f172a; color: #ffffff; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
 
+    .colab-pill { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 9px; font-weight: 800; background: #ede9fe; color: #6d28d9; margin-left: 4px; }
     .roi-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
     .roi-pos { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .roi-neg { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
@@ -223,31 +192,22 @@
     .gantt-container { border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow-x: auto; background: #ffffff; }
     .gantt-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1050px; }
     .gantt-table th, .gantt-table td { border: 1px solid #e2e8f0; padding: 0; height: 42px; }
-    .gantt-task-col {
-      width: 245px !important; position: sticky; left: 0; background: #f8fafc; z-index: 5;
-      padding: 6px 10px !important; text-align: left; border-right: 2px solid #cbd5e1 !important;
-    }
+    .gantt-task-col { width: 245px !important; position: sticky; left: 0; background: #f8fafc; z-index: 5; padding: 6px 10px !important; text-align: left; border-right: 2px solid #cbd5e1 !important; }
     .gantt-day-header { text-align: center; font-size: 9px; font-weight: 800; color: var(--text-muted); background: #f8fafc; }
     .gantt-day-header.weekend { background: #f1f5f9; color: #94a3b8; }
     .gantt-day-header.today { background: #eff6ff; color: var(--accent); border-bottom: 2px solid var(--accent) !important; }
     .gantt-cell { position: relative; background: #ffffff; }
     .gantt-cell.weekend { background: #fafafa; }
     .gantt-cell.today { background: rgba(37, 99, 235, 0.04); }
-    .gantt-bar {
-      position: absolute; top: 6px; height: 28px; border-radius: 6px; z-index: 3;
-      display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 800;
-      color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-    .gantt-bar:hover { filter: brightness(1.08); transform: scaleY(1.05); }
+    .gantt-bar { position: absolute; top: 6px; height: 28px; border-radius: 6px; z-index: 3; display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     .gbar-por-definir { background: linear-gradient(90deg, #94a3b8, #64748b); }
     .gbar-sin-empezar { background: linear-gradient(90deg, #f59e0b, #d97706); }
     .gbar-en-vivo     { background: linear-gradient(90deg, #10b981, #059669); }
     .gbar-concluido   { background: linear-gradient(90deg, #6366f1, #4338ca); }
     .gbar-cerrado     { background: linear-gradient(90deg, #1e293b, #0f172a); }
 
-    /* MEDIOS (3 CAPAS) */
-    .medios-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    /* MEDIOS */
+    .medios-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
     .medio-box { background: #f8fafc; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 10px; display: flex; flex-direction: column; gap: 5px; }
     .medio-box-title { font-size: 11px; font-weight: 800; color: var(--primary); }
     .medio-auto-line { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; background: #ffffff; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border-subtle); }
@@ -272,7 +232,6 @@
       font-size: 12px; color: var(--text-main); background: #ffffff; outline: none; width: 100%;
     }
     textarea { height: auto; min-height: 76px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
     .locked-input { background: #f1f5f9 !important; color: var(--text-muted) !important; cursor: not-allowed; }
 
     .switch-label {
@@ -281,51 +240,22 @@
       padding: 6px 12px; border-radius: 999px; user-select: none;
     }
     .cal-dias-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .dia-chip {
-      padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
-      background: #ffffff; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; user-select: none;
-    }
+    .dia-chip { padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #ffffff; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; user-select: none; }
     .dia-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
     .req-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-    .btn-add-line {
-      background: var(--primary-soft); color: var(--primary); border: 1px dashed var(--primary);
-      padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-add-line:hover { background: var(--primary); color: #ffffff; }
-
-    .btn-submit {
-      height: 40px; border-radius: 8px; font-size: 12px; font-weight: 800; padding: 0 18px;
-      background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
-      color: #ffffff; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-action-icon {
-      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer;
-      font-size: 12px; padding: 4px 7px; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .btn-action-icon:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn-add-line { background: var(--primary-soft); color: var(--primary); border: 1px dashed var(--primary); padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-submit { height: 40px; border-radius: 8px; font-size: 12px; font-weight: 800; padding: 0 18px; background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%); color: #ffffff; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-action-icon { background: #ffffff; border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer; font-size: 12px; padding: 4px 7px; }
 
     .grid-table td { padding: 0 !important; border-right: 1px solid var(--border-subtle); }
     .grid-table td.readonly-cell { padding: 6px 10px !important; background: #f8fafc; }
     .grid-input { width: 100% !important; height: 34px !important; border: 2px solid transparent !important; border-radius: 0 !important; font-size: 11px !important; }
-    .grid-input:focus { border-color: var(--accent) !important; }
+    .file-drop-box { border: 2px dashed var(--border-strong); border-radius: 10px; padding: 14px; text-align: center; background: #f8fafc; cursor: pointer; }
 
-    .file-drop-box {
-      border: 2px dashed var(--border-strong); border-radius: 10px; padding: 14px;
-      text-align: center; background: #f8fafc; cursor: pointer;
-    }
-    .file-drop-box:hover { border-color: var(--accent); background: var(--accent-soft); }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(11, 30, 66, 0.65); backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; z-index: 10000;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(11, 30, 66, 0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .modal-box {
-      background: #ffffff; border-radius: var(--radius-lg); width: 96%; max-width: 820px;
-      max-height: 92vh; overflow-y: auto; padding: 24px; box-shadow: var(--shadow-elevated);
-    }
+    .modal-box { background: #ffffff; border-radius: var(--radius-lg); width: 96%; max-width: 820px; max-height: 92vh; overflow-y: auto; padding: 24px; box-shadow: var(--shadow-elevated); }
 
     .chart-canvas-box { position: relative; height: 320px; width: 100%; }
     #toastContainer { position: fixed; top: 18px; right: 18px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; }
@@ -342,12 +272,9 @@
 
 <div id="toastContainer"></div>
 
-<!-- ========================================== -->
-<!-- HUB PRINCIPAL (SIN SIDEBAR, 100% ANCHO)    -->
-<!-- ========================================== -->
 <div class="hub-shell">
 
-  <!-- 1. CINTA SUPERIOR: MARCA + KPIS DISCRETOS + ACCIONES -->
+  <!-- 1. TOPBAR + KPIS -->
   <header class="hub-topbar">
     <div class="topbar-header">
       <div class="brand-group">
@@ -359,15 +286,13 @@
       </div>
 
       <div class="user-actions-group">
-        <button type="button" class="btn-pill success" onclick="exportarExcelUnicaHoja()">📥 Excel del Mes</button>
-        <button type="button" class="btn-pill" onclick="descargarFichaTecnicaMes()">📄 PDF Ejecutivo</button>
+        <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Excel Ejecutivo</button>
         <button type="button" class="btn-pill hidden" id="btnAdminAccesos" onclick="abrirModalPadronAccesos()">🔐 Accesos</button>
         <div class="user-pill" id="hubUserPill">👤 Cargando...</div>
         <button type="button" class="btn-pill danger" onclick="cerrarSesionLocal()">Salir</button>
       </div>
     </div>
 
-    <!-- KPIS SUPERIORES DISCRETOS (REACTIVOS A FILTROS) -->
     <div class="kpi-strip">
       <div class="kpi-mini">
         <span class="kpi-mini-label">Activaciones</span>
@@ -402,45 +327,57 @@
     </div>
   </header>
 
-  <!-- 2. BARRA DE 4 PESTAÑAS + FILTROS GLOBALES (AFECTAN A LAS 4 AL MISMO TIEMPO) -->
-  <div class="hub-controls-bar">
-    <nav class="hub-tabs">
-      <button type="button" class="tab-btn active" data-tab="lista" onclick="cambiarTab('lista')">📋 Lista</button>
-      <button type="button" class="tab-btn" data-tab="calendario" onclick="cambiarTab('calendario')">📅 Calendario</button>
-      <button type="button" class="tab-btn" data-tab="medios" onclick="cambiarTab('medios')">📊 Medios</button>
-      <button type="button" class="tab-btn" data-tab="historico" onclick="cambiarTab('historico')">📈 Histórico ROI</button>
-    </nav>
+  <!-- 2. BARRA INDEPENDIENTE DE PESTAÑAS -->
+  <nav class="hub-tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="lista" onclick="cambiarTab('lista')">📋 Lista</button>
+    <button type="button" class="tab-btn" data-tab="calendario" onclick="cambiarTab('calendario')">📅 Calendario</button>
+    <button type="button" class="tab-btn" data-tab="medios" onclick="cambiarTab('medios')">📊 Medios</button>
+    <button type="button" class="tab-btn" data-tab="historico" onclick="cambiarTab('historico')">📈 Histórico ROI</button>
+  </nav>
 
-    <div class="hub-filters">
-      <input type="month" id="globalMes" class="filter-control" style="width: 145px; font-weight: 700;" onchange="aplicarFiltrosGlobales()" title="Filtrar por Mes">
-      <button type="button" class="btn-pill" style="height:34px; padding:0 8px;" title="Ver todos los meses" onclick="document.getElementById('globalMes').value=''; aplicarFiltrosGlobales();">Todo</button>
+  <!-- 3. BARRA INDEPENDIENTE DE FILTROS CON SUBTÍTULOS -->
+  <div class="hub-filters-bar">
+    <div class="filter-group">
+      <label class="filter-label" for="globalMes">Mes</label>
+      <div style="display:flex; gap:4px;">
+        <input type="month" id="globalMes" class="filter-control" style="width: 145px; font-weight: 700;" onchange="aplicarFiltrosGlobales()">
+        <button type="button" class="btn-pill" style="height:34px; padding:0 8px;" onclick="document.getElementById('globalMes').value=''; aplicarFiltrosGlobales();">Todo</button>
+      </div>
+    </div>
 
-      <select id="globalDist" class="filter-control" style="width: 155px;" onchange="aplicarFiltrosGlobales()">
-        <option value="TODAS">Todas las Dist.</option>
+    <div class="filter-group" id="wrapFilterDist">
+      <label class="filter-label" for="globalDist">Distribuidora</label>
+      <select id="globalDist" class="filter-control" style="width: 165px;" onchange="aplicarFiltrosGlobales()">
+        <option value="TODAS">Todas las agencias</option>
         <option value="Automaya">Automaya</option>
         <option value="Caribe">Caribe</option>
         <option value="Chetumal">Chetumal</option>
         <option value="Millenium">Millenium</option>
-        <option value="GrupoCER">GrupoCER</option>
       </select>
+    </div>
 
-      <select id="globalEstatus" class="filter-control" style="width: 135px;" onchange="aplicarFiltrosGlobales()">
-        <option value="TODOS">Todos estatus</option>
+    <div class="filter-group">
+      <label class="filter-label" for="globalEstatus">Estatus</label>
+      <select id="globalEstatus" class="filter-control" style="width: 145px;" onchange="aplicarFiltrosGlobales()">
+        <option value="TODOS">Todos</option>
         <option value="Por definir">Por definir</option>
         <option value="Sin empezar">Sin empezar</option>
         <option value="En vivo">En vivo</option>
         <option value="Concluido">Concluido</option>
         <option value="Cerrado">Cerrado</option>
       </select>
+    </div>
 
-      <input type="text" id="globalBuscar" class="filter-control" style="width: 190px;" placeholder="🔍 Buscar proyecto / sede..." oninput="aplicarFiltrosGlobales()">
+    <div class="filter-group" style="flex:1; min-width: 190px;">
+      <label class="filter-label" for="globalBuscar">Búsqueda</label>
+      <input type="text" id="globalBuscar" class="filter-control" style="width:100%;" placeholder="🔍 Buscar por proyecto, sede o responsable..." oninput="aplicarFiltrosGlobales()">
     </div>
   </div>
 
-  <!-- 3. CONTENIDO DINÁMICO DE LAS 4 PESTAÑAS -->
+  <!-- 4. CONTENIDO -->
   <main class="hub-content-card">
 
-    <!-- PESTAÑA 1: LISTA (EDICIÓN POR CAMPO TIPO MICROSOFT LISTS) -->
+    <!-- PESTAÑA 1: LISTA -->
     <section id="tabLista">
       <div class="view-toolbar">
         <div>
@@ -472,12 +409,12 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 2: CALENDARIO (GANTT) -->
+    <!-- PESTAÑA 2: CALENDARIO -->
     <section id="tabCalendario" class="hidden">
       <div class="view-toolbar">
         <div>
           <h2>Calendario / Cronograma de Activaciones</h2>
-          <p id="lblCalendarioMes">Mostrando ocupación del mes seleccionado. Haz clic en cualquier barra para ver su detalle.</p>
+          <p>Mostrando ocupación del mes seleccionado. Haz clic en cualquier barra para editar sus fechas.</p>
         </div>
         <div style="display: flex; gap: 12px; font-size: 10px; font-weight: 800; flex-wrap: wrap;">
           <span style="color:#64748b;">⬜ Por definir</span>
@@ -490,16 +427,16 @@
       <div class="gantt-container" id="contenedorGantt"></div>
     </section>
 
-    <!-- PESTAÑA 3: PLAN DE MEDIOS (3 CAPAS: PROYECTOS + META MODELOS + INSTITUCIONAL) -->
+    <!-- PESTAÑA 3: MEDIOS (ORDEN: 1. TRADICIONALES -> 2. DIGITALES -> 3. PAUTAS) -->
     <section id="tabMedios" class="hidden">
       <div class="view-toolbar">
         <div>
-          <h2>Plan de Medios & Pauta por Modelo (3 Capas)</h2>
-          <p id="lblMediosContexto">Los gastos etiquetados en proyectos se suman automáticamente; aquí solo agregas pauta por modelo en Meta e institucional.</p>
+          <h2>Plan de Medios & Pauta por Modelo</h2>
+          <p id="lblMediosContexto">Los gastos de proyectos se suman automáticamente; aquí agregas la bolsa institucional y la pauta por modelo en Meta.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-pill primary" id="btnGuardarMedios" onclick="guardarPlanMediosBD()">💾 Guardar Medios</button>
-          <button type="button" class="btn-pill success" onclick="exportarExcelUnicaHoja()">📥 Guardar y Descargar Excel</button>
+          <button type="button" class="btn-pill primary" onclick="guardarPlanMediosBD()">💾 Guardar Medios</button>
+          <button type="button" class="btn-pill success" onclick="exportarExcelEjecutivo()">📥 Guardar y Descargar Excel</button>
         </div>
       </div>
 
@@ -508,21 +445,10 @@
       </div>
 
       <div id="boxMediosEditor">
-        <div style="background: var(--primary-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
-          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-            <div class="form-group" style="width: 155px;">
-              <label class="form-label">Objetivo Ventas Agencia</label>
-              <input type="number" id="pmObjetivoVentas" min="0" style="height:34px; font-weight:800;" oninput="recalcularTotalesPlanMedios()">
-            </div>
-            <div class="form-group" style="width: 185px;">
-              <label class="form-label">Pauta Institucional Meta ($)</label>
-              <input type="number" id="pmMetaInstitucional" min="0" step="100" value="0" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
-            </div>
-            <div class="form-group" style="width: 125px;">
-              <label class="form-label">% Facebook</label>
-              <input type="number" id="pmMetaPctFb" min="0" max="100" value="50" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
-            </div>
-            <button type="button" class="btn-pill" style="margin-top: 15px;" onclick="document.getElementById('pmMetaPctFb').value=50; recalcularTotalesPlanMedios();">⚖️ 50/50</button>
+        <div style="background: var(--primary-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+          <div class="form-group" style="width: 170px;">
+            <label class="form-label">Objetivo Ventas Agencia</label>
+            <input type="number" id="pmObjetivoVentas" min="0" style="height:34px; font-weight:800;" oninput="recalcularTotalesPlanMedios()">
           </div>
 
           <div style="display: flex; gap: 16px; background: #fff; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);">
@@ -537,49 +463,64 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
-          <span style="font-size:11px; font-weight:800; color:var(--primary); text-transform:uppercase;">1. Pauta por Modelo en Meta (Facebook + Instagram)</span>
-          <span style="font-size:11px; color:var(--text-muted);">FB Final: <strong id="pmTotalFb">$0</strong> | IG Final: <strong id="pmTotalIg">$0</strong> | Modelos: <strong id="pmLblSubtotalModelos" style="color:var(--accent);">$0</strong></span>
-        </div>
-        <div class="modelos-grid-3" id="pmContenedorModelos" style="margin-bottom:18px;"></div>
-
+        <!-- 1. MEDIOS TRADICIONALES -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:11px; font-weight:800; color:var(--primary); text-transform:uppercase;">2. Medios Tradicionales (Proyectos + Bolsa Institucional)</span>
+          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">1. Medios Tradicionales (Proyectos + Bolsa Institucional)</span>
           <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal: <span id="pmLblSubtotalTrad">$0</span></span>
         </div>
         <div class="medios-card-grid" id="pmGridTradicionales"></div>
 
+        <!-- 2. MEDIOS DIGITALES -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:11px; font-weight:800; color:var(--primary); text-transform:uppercase;">3. Otros Medios Digitales (Complemento a Meta)</span>
-          <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal Digital (Inc. Meta): <span id="pmLblSubtotalDig">$0</span></span>
+          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">2. Medios Digitales (Meta + Otros Canales)</span>
+          <span style="font-size:11px; font-weight:800; color:var(--primary);">Subtotal Digital: <span id="pmLblSubtotalDig">$0</span></span>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="form-group" style="width:190px;">
+              <label class="form-label">Pauta Institucional Meta ($)</label>
+              <input type="number" id="pmMetaInstitucional" min="0" step="100" value="0" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
+            </div>
+            <div class="form-group" style="width:120px;">
+              <label class="form-label">% Facebook</label>
+              <input type="number" id="pmMetaPctFb" min="0" max="100" value="50" style="height:34px; font-weight:700;" oninput="recalcularTotalesPlanMedios()">
+            </div>
+            <button type="button" class="btn-pill" style="height:34px;" onclick="document.getElementById('pmMetaPctFb').value=50; recalcularTotalesPlanMedios();">⚖️ 50/50</button>
+          </div>
+          <div style="font-size:11px; color:var(--primary); font-weight:700;">
+            FB Final: <strong id="pmTotalFb">$0</strong>  |  IG Final: <strong id="pmTotalIg">$0</strong>
+          </div>
         </div>
         <div class="medios-card-grid" id="pmGridDigitales"></div>
+
+        <!-- 3. PAUTAS POR MODELO EN META -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">3. Pautas por Modelo en Meta (Jeep / Mainstream / LCV)</span>
+          <span style="font-size:11px; font-weight:800; color:var(--accent);">Subtotal Pautas: <span id="pmLblSubtotalModelos">$0</span></span>
+        </div>
+        <div class="modelos-grid-3" id="pmContenedorModelos"></div>
       </div>
     </section>
 
-    <!-- PESTAÑA 4: HISTÓRICO ROI (13 MESES) -->
+    <!-- PESTAÑA 4: HISTÓRICO ROI -->
     <section id="tabHistorico" class="hidden">
       <div class="view-toolbar">
         <div>
           <h2>Evolución Histórica de ROI (Últimos 13 Meses)</h2>
-          <p>Tendencia de rendimiento de proyectos cerrados respetando los filtros globales de distribuidora y estatus.</p>
+          <p>Tendencia de rendimiento de proyectos cerrados respetando los filtros globales.</p>
         </div>
         <div style="display:flex; gap:12px; font-size:11px; font-weight:700;">
           <span style="color:var(--success);">🟢 ROI ≥ 0%</span>
           <span style="color:var(--danger);">🔴 ROI < 0%</span>
         </div>
       </div>
-      <div class="chart-canvas-box">
-        <canvas id="canvasRoiTimeline"></canvas>
-      </div>
+      <div class="chart-canvas-box"><canvas id="canvasRoiTimeline"></canvas></div>
     </section>
 
   </main>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: LOGIN                               -->
-<!-- ========================================== -->
+<!-- MODAL LOGIN -->
 <div class="modal-overlay" id="modalLogin">
   <div class="modal-box" style="max-width: 400px; text-align: center;">
     <img src="logo-grupocer.png" alt="Grupo CER" style="height: 44px; margin-bottom: 10px;" onerror="this.style.display='none'">
@@ -593,9 +534,7 @@
   </div>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: NUEVO PROYECTO (FORM COMPLETO)      -->
-<!-- ========================================== -->
+<!-- MODAL NUEVO PROYECTO (CON COLABORACIÓN MULTI-DISTRIBUIDORA) -->
 <div class="modal-overlay" id="modalNuevoProyecto">
   <div class="modal-box" style="max-width: 820px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:14px;">
@@ -604,11 +543,10 @@
     </div>
 
     <form id="formNuevoProyecto" onsubmit="event.preventDefault(); guardarNuevoProyecto();">
-      <!-- MODO DELEGADO EXCLUSIVO ADMIN -->
       <div id="boxAdminImpersonate" class="hidden" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
           <strong style="font-size:11px; color:var(--primary);">👑 Modo Admin — Registrar a nombre de:</strong>
-          <div style="font-size:10px; color:var(--text-muted);">Cambia automáticamente la distribuidora y agencias sin cerrar tu sesión.</div>
+          <div style="font-size:10px; color:var(--text-muted);">Cambia automáticamente el autor sin cerrar tu sesión.</div>
         </div>
         <select id="selAdminPublicarComo" style="max-width:300px; height:34px; font-weight:700;" onchange="onCambiarUsuarioDelegado()">
           <option value="">-- Mi usuario Admin --</option>
@@ -618,11 +556,28 @@
       <div class="form-grid">
         <div class="col-6 form-group">
           <label class="form-label">Nombre del Proyecto *</label>
-          <input type="text" id="proyNombre" required placeholder="Ej. Venta Nocturna, Autoshow, Prospección Bancaria...">
+          <input type="text" id="proyNombre" required placeholder="Ej. Salón del Automóvil, Venta Nocturna...">
         </div>
         <div class="col-6 form-group">
-          <label class="form-label">Distribuidora</label>
-          <input type="text" id="proyDistDisplay" class="locked-input" readonly>
+          <label class="form-label">Distribuidora Principal *</label>
+          <select id="proyDistSelect" onchange="poblarAgenciasNew(this.value)">
+            <option value="Automaya">Automaya</option>
+            <option value="Caribe">Caribe</option>
+            <option value="Chetumal">Chetumal</option>
+            <option value="Millenium">Millenium</option>
+          </select>
+        </div>
+
+        <!-- PROYECTO COLABORATIVO -->
+        <div class="col-12" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:10px 12px;">
+          <label class="form-label" style="color:#6d28d9;">🤝 Proyecto Colaborativo (Opcional): ¿Participan otras distribuidoras?</label>
+          <div style="font-size:10px; color:#5b21b6; margin-bottom:6px;">Se creará una copia vinculada para cada agencia marcada para que suban sus propios leads y cierres de Seekop por separado.</div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;" id="contColabChecks">
+            <label class="switch-label"><input type="checkbox" class="chk-colab" value="Automaya"> Automaya</label>
+            <label class="switch-label"><input type="checkbox" class="chk-colab" value="Caribe"> Caribe</label>
+            <label class="switch-label"><input type="checkbox" class="chk-colab" value="Chetumal"> Chetumal</label>
+            <label class="switch-label"><input type="checkbox" class="chk-colab" value="Millenium"> Millenium</label>
+          </div>
         </div>
 
         <div class="col-12" style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -678,25 +633,16 @@
 
         <div class="col-12 form-group">
           <label class="form-label">Objetivo *</label>
-          <textarea id="proyObjetivo" required style="min-height:56px;" placeholder="Qué se busca lograr..."></textarea>
+          <textarea id="proyObjetivo" required style="min-height:56px;"></textarea>
         </div>
         <div class="col-12 form-group">
           <label class="form-label">Estrategia / Mecánica *</label>
-          <textarea id="proyEstrategia" required style="min-height:56px;" placeholder="Promociones, dinámica o pauta..."></textarea>
+          <textarea id="proyEstrategia" required style="min-height:56px;"></textarea>
         </div>
 
-        <div class="col-4 form-group">
-          <label class="form-label">Meta Prospectos *</label>
-          <input type="number" id="proyMetaProspectos" min="0" value="0" oninput="calcConvNew()">
-        </div>
-        <div class="col-4 form-group">
-          <label class="form-label">Meta Ventas *</label>
-          <input type="number" id="proyMetaVentas" min="0" value="0" oninput="calcConvNew()">
-        </div>
-        <div class="col-4 form-group">
-          <label class="form-label">% Conversión (Auto)</label>
-          <input type="text" id="proyMetaConversion" class="locked-input" readonly value="0.0%">
-        </div>
+        <div class="col-4 form-group"><label class="form-label">Meta Prospectos *</label><input type="number" id="proyMetaProspectos" min="0" value="0" oninput="calcConvNew()"></div>
+        <div class="col-4 form-group"><label class="form-label">Meta Ventas *</label><input type="number" id="proyMetaVentas" min="0" value="0" oninput="calcConvNew()"></div>
+        <div class="col-4 form-group"><label class="form-label">% Conversión (Auto)</label><input type="text" id="proyMetaConversion" class="locked-input" readonly value="0.0%"></div>
 
         <div class="col-12">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -716,34 +662,29 @@
   </div>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: EDICIÓN RÁPIDA POR CAMPO (POPOVER)  -->
-<!-- ========================================== -->
+<!-- MODAL QUICK EDIT -->
 <div class="modal-overlay" id="modalQuickEdit">
   <div class="modal-box" style="max-width: 560px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--primary); padding-bottom:8px; margin-bottom:12px;">
       <h3 style="font-size:14px; color:var(--primary); text-transform:uppercase;" id="qeTitulo">Editar Campo</h3>
       <button type="button" style="border:none; background:none; font-size:16px; cursor:pointer;" onclick="cerrarModal('modalQuickEdit')">✕</button>
     </div>
-    <input type="hidden" id="qeProyectoId">
-    <input type="hidden" id="qeModo">
+    <input type="hidden" id="qeProyectoId"><input type="hidden" id="qeModo">
     <div id="qeCuerpo"></div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
       <button type="button" class="btn-pill" style="height:36px;" onclick="cerrarModal('modalQuickEdit')">Cancelar</button>
-      <button type="button" class="btn-submit" style="height:36px;" id="btnGuardarQuickEdit" onclick="guardarQuickEdit()">💾 Guardar</button>
+      <button type="button" class="btn-submit" style="height:36px;" onclick="guardarQuickEdit()">💾 Guardar</button>
     </div>
   </div>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: CIERRE SEEKOP + CUADRÍCULA + BITÁCORA-->
-<!-- ========================================== -->
+<!-- MODAL CIERRE SEEKOP -->
 <div class="modal-overlay" id="modalCierreSeekop">
   <div class="modal-box" style="max-width: 1020px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:12px;">
       <div>
         <h3 style="font-size:15px; color:var(--primary); text-transform:uppercase;" id="cierreTituloProyecto">Cierre Seekop & ROI</h3>
-        <span style="font-size:11px; color:var(--text-muted);">Carga el Excel de Seekop, edita utilidades (soporta Ctrl+V desde Excel) y anota aprendizajes.</span>
+        <span style="font-size:11px; color:var(--text-muted);">Carga el Excel de Seekop, edita utilidades y anota aprendizajes.</span>
       </div>
       <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;" onclick="cerrarModal('modalCierreSeekop')">✕</button>
     </div>
@@ -762,15 +703,9 @@
         <div class="kpi-mini"><span class="kpi-mini-label">Inversión</span><span class="kpi-mini-val" id="skInversionLbl">$0</span></div>
         <div class="kpi-mini"><span class="kpi-mini-label">Utilidad / ROI</span><span class="kpi-mini-val" id="skRoiLbl">0%</span></div>
       </div>
-
       <div class="table-container" style="max-height:260px; overflow-y:auto; margin-bottom:12px;">
         <table class="modern-table grid-table" id="tblVentasCierre">
-          <thead>
-            <tr>
-              <th>Cliente</th><th>Status</th><th>Ejecutivo</th>
-              <th style="width:130px;">Modelo</th><th style="width:165px;">Versión</th><th style="width:70px;">Año</th><th style="width:115px;">Utilidad MXN</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Cliente</th><th>Status</th><th>Ejecutivo</th><th style="width:130px;">Modelo</th><th style="width:165px;">Versión</th><th style="width:70px;">Año</th><th style="width:115px;">Utilidad MXN</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -780,7 +715,6 @@
       <label class="form-label">Bitácora de Resultados / Aprendizajes</label>
       <textarea id="skConclusionesCierre" style="min-height:60px;" placeholder="Conclusiones post-evento..."></textarea>
     </div>
-
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button type="button" class="btn-pill" style="height:38px;" onclick="guardarAvanceCierreYSalir()">Guardar Avance</button>
       <button type="button" class="btn-submit" style="background:var(--success); height:38px;" onclick="marcarProyectoCerradoDefinitivo()">🏁 Cerrar Proyecto Definitivo</button>
@@ -788,9 +722,7 @@
   </div>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: PADRÓN DE ACCESOS (SOLO ADMIN)      -->
-<!-- ========================================== -->
+<!-- MODAL PADRÓN DE ACCESOS (SOLO ADMIN) -->
 <div class="modal-overlay" id="modalPadronAccesos">
   <div class="modal-box" style="max-width: 900px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:12px;">
@@ -804,7 +736,6 @@
     <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
       <select id="filUsrDist" class="filter-control" style="width:170px;" onchange="filtrarTablaUsuarios()">
         <option value="TODAS">Todas Dist.</option>
-        <option value="GrupoCER">GrupoCER</option>
         <option value="Automaya">Automaya</option>
         <option value="Caribe">Caribe</option>
         <option value="Chetumal">Chetumal</option>
@@ -820,18 +751,9 @@
         <div class="col-4 form-group"><label class="form-label">Nombre Completo *</label><input type="text" id="usrNombre"></div>
         <div class="col-4 form-group"><label class="form-label">Correo Corporativo *</label><input type="email" id="usrEmail"></div>
         <div class="col-4 form-group"><label class="form-label">Teléfono</label><input type="text" id="usrTelefono"></div>
-        <div class="col-4 form-group">
-          <label class="form-label">Área *</label>
-          <select id="usrArea"><option value="Coorp">Coorp</option><option value="Ventas">Ventas</option><option value="Marketing">Marketing</option><option value="BDC">BDC</option><option value="Admin">Admin</option></select>
-        </div>
-        <div class="col-4 form-group">
-          <label class="form-label">Distribuidora *</label>
-          <select id="usrDist"><option value="GrupoCER">GrupoCER</option><option value="Automaya">Automaya</option><option value="Caribe">Caribe</option><option value="Chetumal">Chetumal</option><option value="Millenium">Millenium</option></select>
-        </div>
-        <div class="col-4 form-group">
-          <label class="form-label">Rol *</label>
-          <select id="usrRol"><option value="Operativo">Operativo</option><option value="Gerencias">Gerencias</option><option value="Directivo">Directivo</option><option value="Admin">Admin</option></select>
-        </div>
+        <div class="col-4 form-group"><label class="form-label">Área *</label><select id="usrArea"><option value="Coorp">Coorp</option><option value="Ventas">Ventas</option><option value="Marketing">Marketing</option><option value="BDC">BDC</option><option value="Admin">Admin</option></select></div>
+        <div class="col-4 form-group"><label class="form-label">Distribuidora *</label><select id="usrDist"><option value="Automaya">Automaya</option><option value="Caribe">Caribe</option><option value="Chetumal">Chetumal</option><option value="Millenium">Millenium</option></select></div>
+        <div class="col-4 form-group"><label class="form-label">Rol *</label><select id="usrRol"><option value="Operativo">Operativo</option><option value="Gerencias">Gerencias</option><option value="Directivo">Directivo</option><option value="Admin">Admin</option></select></div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
         <button type="button" class="btn-pill" onclick="document.getElementById('boxFormUsuario').classList.add('hidden')">Cancelar</button>
@@ -862,16 +784,15 @@ const MODELOS_STELLANTIS = {
   LCV: ["Partner Rapid", "Partner", "Expert", "Manager", "Ram 700", "1200", "1500", "HD", "Ram 4000"]
 };
 const CADENA_MANDO = {
-  Caribe: { razon: '"AUTOMOTRIZ CARIBE"', vp: "GENOVEVA CERVERA", gg: "DANTE DIAZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "CHRYSTIAN JARDINES / GERARDO TENORIO / JORGE CASTILLO" },
-  Automaya: { razon: '"AUTOMAYA"', vp: "GENOVEVA CERVERA", gg: "HAROLDO NUÑEZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "RUBEN PENICHE / NADIM DAHER" },
-  Chetumal: { razon: '"CHETUMAL AUTOMOTORES"', vp: "GENOVEVA CERVERA", gg: "MARIA RODRIGUEZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "MARIA RODRIGUEZ" },
-  Millenium: { razon: '"MILLENIUM MOTORS"', vp: "GENOVEVA CERVERA", gg: "GERENCIA MILLENIUM", dir: "JUAN JOSE MARTINEZ CANTU", gv: "GERENCIA VENTAS MILLENIUM" },
-  GrupoCER: { razon: '"CORPORATIVO GRUPO CER"', vp: "GENOVEVA CERVERA", gg: "GERENCIA GENERAL", dir: "JUAN JOSE MARTINEZ CANTU", gv: "GERENTES DE VENTAS" }
+  Caribe: { razon: "AUTOMOTRIZ CARIBE", vp: "GENOVEVA CERVERA", gg: "DANTE DIAZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "CHRYSTIAN JARDINES / GERARDO TENORIO / JORGE CASTILLO" },
+  Automaya: { razon: "AUTOMAYA", vp: "GENOVEVA CERVERA", gg: "HAROLDO NUÑEZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "RUBEN PENICHE / NADIM DAHER" },
+  Chetumal: { razon: "CHETUMAL AUTOMOTORES", vp: "GENOVEVA CERVERA", gg: "MARIA RODRIGUEZ", dir: "JUAN JOSE MARTINEZ CANTU", gv: "MARIA RODRIGUEZ" },
+  Millenium: { razon: "MILLENIUM MOTORS", vp: "GENOVEVA CERVERA", gg: "GERENCIA MILLENIUM", dir: "JUAN JOSE MARTINEZ CANTU", gv: "GERENCIA VENTAS MILLENIUM" }
 };
 
 let usuarioActual = null;
 let usuarioDelegado = null;
-let proyectosBase = []; // Todos los permitidos por distribuidora del usuario
+let proyectosBase = [];
 let usuariosMemoria = [];
 let filtroMisProyectos = false;
 let tabActual = 'lista';
@@ -899,24 +820,17 @@ function mostrarToast(titulo, msg) {
 }
 function cerrarModal(id) { document.getElementById(id).classList.remove("open"); }
 function obtenerMesProy(p) { return p.mes_objetivo || (p.fecha_inicio ? p.fecha_inicio.slice(0, 7) : ""); }
-function optionsRubros(sel = "Activaciones y Eventos") {
-  return TODOS_RUBROS_STELLANTIS.map(r => `<option value="${r}" ${r === sel ? 'selected' : ''}>${r}</option>`).join("");
-}
-
+function optionsRubros(sel = "Activaciones y Eventos") { return TODOS_RUBROS_STELLANTIS.map(r => `<option value="${r}" ${r === sel ? 'selected' : ''}>${r}</option>`).join(""); }
 function generarDiasRango(fIni, fFin) {
-  const out = [];
-  if (!fIni || !fFin || fFin < fIni) return out;
-  let d = new Date(fIni + "T00:00:00");
-  const end = new Date(fFin + "T00:00:00");
+  const out = []; if (!fIni || !fFin || fFin < fIni) return out;
+  let d = new Date(fIni + "T00:00:00"), end = new Date(fFin + "T00:00:00");
   while (d <= end) {
     out.push({ iso: d.toISOString().split('T')[0], legible: d.toLocaleDateString('es-MX', { weekday: 'short', day: '2-digit', month: 'short' }) });
     d.setDate(d.getDate() + 1);
   }
   return out;
 }
-function fmtFechasLegibles(arr) {
-  return [...arr].sort().map(iso => new Date(iso + "T00:00:00").toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })).join(", ");
-}
+function fmtFechasLegibles(arr) { return [...arr].sort().map(iso => new Date(iso + "T00:00:00").toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })).join(", "); }
 function fmtTextoFecha(p) {
   if (p.fecha_tentativa) return `<span style="color:var(--text-muted); font-style:italic;">Por definir (${obtenerMesProy(p)})</span>`;
   const cr = p.cronograma || {};
@@ -925,16 +839,18 @@ function fmtTextoFecha(p) {
   const b = new Date(p.fecha_fin + "T00:00:00").toLocaleDateString('es-MX', { day:'2-digit', month:'short' });
   return a === b ? a : `${a} al ${b}`;
 }
+function esUsuarioGlobal() {
+  return usuarioActual && (usuarioActual.rol_interfaz === 'Admin' || usuarioActual.rol_interfaz === 'Directivo' || usuarioActual.distribuidoras === 'GrupoCER');
+}
 
 // ==========================================
-// 0. SESIÓN
+// SESIÓN
 // ==========================================
 function verificarSesion() {
   const saved = localStorage.getItem("grupocer_proyectos_user");
   if (saved) { usuarioActual = JSON.parse(saved); initHub(); }
   else document.getElementById("modalLogin").classList.add("open");
 }
-
 async function verificarIdentidadCorreo() {
   const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   if (!email) return;
@@ -950,19 +866,19 @@ async function verificarIdentidadCorreo() {
     initHub();
   } catch (e) { alert("Error: " + e.message); btn.disabled = false; btn.innerText = "🔐 Ingresar al Hub"; }
 }
-function cerrarSesionLocal() {
-  if (confirm("¿Cerrar sesión?")) { localStorage.removeItem("grupocer_proyectos_user"); location.reload(); }
-}
+function cerrarSesionLocal() { if (confirm("¿Cerrar sesión?")) { localStorage.removeItem("grupocer_proyectos_user"); location.reload(); } }
 
 async function initHub() {
-  document.getElementById("hubUserPill").innerText = `👤 ${usuarioActual.nombre_completo} (${usuarioActual.distribuidoras})`;
   const esAdmin = usuarioActual.rol_interfaz === 'Admin';
-  const esCorp = usuarioActual.distribuidoras === 'GrupoCER' || esAdmin;
+  const esGlobal = esUsuarioGlobal();
+  document.getElementById("hubUserPill").innerText = esGlobal
+    ? `👤 ${usuarioActual.nombre_completo} (${usuarioActual.rol_interfaz})`
+    : `👤 ${usuarioActual.nombre_completo} (${usuarioActual.distribuidoras})`;
 
   document.getElementById("btnAdminAccesos").classList.toggle("hidden", !esAdmin);
-  document.getElementById("globalDist").classList.toggle("hidden", !esCorp);
-  document.getElementById("hubSubtituloPerfil").innerText = esCorp
-    ? "Vista Corporativa Global • Todas las distribuidoras"
+  document.getElementById("wrapFilterDist").classList.toggle("hidden", !esGlobal);
+  document.getElementById("hubSubtituloPerfil").innerText = esGlobal
+    ? "Vista Global • Todas las agencias"
     : `Distribuidora: ${usuarioActual.distribuidoras}`;
 
   if (esAdmin) await cargarPadronMemoria();
@@ -985,25 +901,24 @@ async function cargarProyectosBD() {
   const { data, error } = await sb.from('vista_proyectos_activaciones').select('*').order('fecha_inicio', { ascending: false });
   if (error) { alert("Error cargando datos: " + error.message); return; }
   const todos = data || [];
-  const esCorp = usuarioActual.distribuidoras === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin';
-  proyectosBase = esCorp ? todos : todos.filter(p => p.distribuidora === usuarioActual.distribuidoras);
+  proyectosBase = esUsuarioGlobal() ? todos : todos.filter(p => p.distribuidora === usuarioActual.distribuidoras);
   aplicarFiltrosGlobales();
 }
 
 // ==========================================
-// FILTROS GLOBALES (AFECTAN A LAS 4 PESTAÑAS Y A LOS KPIS)
+// FILTROS GLOBALES
 // ==========================================
 function obtenerProyectosFiltrados(ignorarMes = false) {
   const fMes = document.getElementById("globalMes").value;
   const fDist = document.getElementById("globalDist").value;
   const fEst = document.getElementById("globalEstatus").value;
   const fTxt = document.getElementById("globalBuscar").value.toLowerCase().trim();
-  const esCorp = usuarioActual.distribuidoras === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin';
+  const esGlobal = esUsuarioGlobal();
 
   return proyectosBase.filter(p => {
     if (filtroMisProyectos && p.creado_por_email !== usuarioActual.email_corporativo) return false;
     if (!ignorarMes && fMes && obtenerMesProy(p) !== fMes) return false;
-    if (esCorp && fDist !== "TODAS" && p.distribuidora !== fDist) return false;
+    if (esGlobal && fDist !== "TODAS" && p.distribuidora !== fDist) return false;
     if (fEst !== "TODOS" && p.estatus_calculado !== fEst) return false;
     if (fTxt && !(`${p.nombre_proyecto} ${p.agencia_o_lugar} ${p.creado_por_nombre}`.toLowerCase().includes(fTxt))) return false;
     return true;
@@ -1038,19 +953,13 @@ function actualizarKpisTop(lista) {
     leadsM += parseInt(p.meta_prospectos) || 0;
     vtasM += parseInt(p.meta_ventas) || 0;
     if (p.estatus_calculado === 'Cerrado') {
-      cerr++;
-      util += parseFloat(p.utilidad_total) || 0;
-      sumRoi += parseFloat(p.roi_porcentaje) || 0;
+      cerr++; util += parseFloat(p.utilidad_total) || 0; sumRoi += parseFloat(p.roi_porcentaje) || 0;
       const sk = p.resumen_seekop || {};
-      leadsR += parseInt(sk.total) || 0;
-      vtasR += parseInt(sk.venta) || 0;
+      leadsR += parseInt(sk.total) || 0; vtasR += parseInt(sk.venta) || 0;
     }
   });
   const roiPond = inv > 0 ? ((util - inv) / inv) * 100 : 0;
   const roiSimp = cerr > 0 ? sumRoi / cerr : 0;
-  const cpl = leadsR > 0 ? Math.round(inv / leadsR) : 0;
-  const cpa = vtasR > 0 ? Math.round(inv / vtasR) : 0;
-
   document.getElementById("kpiTotal").innerText = lista.length;
   document.getElementById("kpiSubActivos").innerText = `${enVivo} en vivo • ${concl} por cerrar`;
   document.getElementById("kpiInversion").innerText = `$${inv.toLocaleString('es-MX', {maximumFractionDigits:0})}`;
@@ -1058,32 +967,21 @@ function actualizarKpisTop(lista) {
   document.getElementById("kpiUtilidad").innerText = `$${util.toLocaleString('es-MX', {maximumFractionDigits:0})}`;
   document.getElementById("kpiSubVentasReales").innerText = `${vtasR} ventas Seekop (${cerr} cerr.)`;
   const elRoi = document.getElementById("kpiRoiPond");
-  elRoi.innerText = `${roiPond.toFixed(1)}%`;
-  elRoi.style.color = roiPond >= 0 ? "var(--success)" : "var(--danger)";
+  elRoi.innerText = `${roiPond.toFixed(1)}%`; elRoi.style.color = roiPond >= 0 ? "var(--success)" : "var(--danger)";
   document.getElementById("kpiSubRoiSimple").innerText = `Prom. simple: ${roiSimp.toFixed(1)}%`;
-  document.getElementById("kpiCpl").innerText = `$${cpl.toLocaleString('es-MX')}`;
+  document.getElementById("kpiCpl").innerText = `$${(leadsR > 0 ? Math.round(inv / leadsR) : 0).toLocaleString('es-MX')}`;
   document.getElementById("kpiSubLeadsReales").innerText = `${leadsR} leads reales`;
-  document.getElementById("kpiCpa").innerText = `$${cpa.toLocaleString('es-MX')}`;
+  document.getElementById("kpiCpa").innerText = `$${(vtasR > 0 ? Math.round(inv / vtasR) : 0).toLocaleString('es-MX')}`;
 }
-
-function toggleMisProyectos() {
-  filtroMisProyectos = !filtroMisProyectos;
-  document.getElementById("btnMisProy").classList.toggle("primary", filtroMisProyectos);
-  aplicarFiltrosGlobales();
-}
+function toggleMisProyectos() { filtroMisProyectos = !filtroMisProyectos; document.getElementById("btnMisProy").classList.toggle("primary", filtroMisProyectos); aplicarFiltrosGlobales(); }
 
 // ==========================================
-// PESTAÑA 1: LISTA CON EDICIÓN POR CAMPO
+// LISTA
 // ==========================================
 function renderLista(lista) {
-  const tb = document.querySelector("#tblHubLista tbody");
-  tb.innerHTML = "";
-  if (lista.length === 0) {
-    tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--text-muted);">No hay proyectos con los filtros actuales. Usa <strong>➕ Nuevo Proyecto</strong> para agregar uno.</td></tr>';
-    return;
-  }
+  const tb = document.querySelector("#tblHubLista tbody"); tb.innerHTML = "";
+  if (lista.length === 0) { tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--text-muted);">No hay proyectos con los filtros actuales.</td></tr>'; return; }
   const esAdmin = usuarioActual.rol_interfaz === 'Admin';
-
   lista.forEach(p => {
     let stClass = "st-sin-empezar";
     if (p.estatus_calculado === 'Por definir') stClass = "st-por-definir";
@@ -1095,34 +993,19 @@ function renderLista(lista) {
     const clsEd = editable ? "cell-editable" : "";
     const resps = Array.isArray(p.responsables) ? p.responsables : [];
     const respTxt = resps.length > 0 ? resps.map(r => r.nombre).join(", ") : (p.responsable_resumen || "Sin asignar");
-    const roiHtml = p.estatus_calculado === 'Cerrado'
-      ? `<span class="roi-pill ${p.roi_porcentaje >= 0 ? 'roi-pos' : 'roi-neg'}">${parseFloat(p.roi_porcentaje).toFixed(1)}%</span>`
-      : `<span style="color:var(--text-soft);">--</span>`;
+    const colabBadge = p.grupo_evento_id ? `<span class="colab-pill" title="Evento colaborativo multi-distribuidora">🤝 Colab</span>` : '';
+    const roiHtml = p.estatus_calculado === 'Cerrado' ? `<span class="roi-pill ${p.roi_porcentaje >= 0 ? 'roi-pos' : 'roi-neg'}">${parseFloat(p.roi_porcentaje).toFixed(1)}%</span>` : `<span style="color:var(--text-soft);">--</span>`;
 
     tb.innerHTML += `<tr>
-      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','info')"` : ''}>
-        <strong>${p.nombre_proyecto}</strong><span class="cell-edit-hint">✏️</span><br>
-        <span style="font-size:10px; color:var(--text-muted);">${p.distribuidora} • ${p.agencia_o_lugar}</span>
-      </td>
-      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','fechas')"` : ''}>
-        ${fmtTextoFecha(p)}<span class="cell-edit-hint">✏️</span>
-      </td>
+      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','info')"` : ''}><strong>${p.nombre_proyecto}</strong>${colabBadge}<span class="cell-edit-hint">✏️</span><br><span style="font-size:10px; color:var(--text-muted);">${p.distribuidora} • ${p.agencia_o_lugar}</span></td>
+      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','fechas')"` : ''}>${fmtTextoFecha(p)}<span class="cell-edit-hint">✏️</span></td>
       <td><span class="status-badge ${stClass}">${p.estatus_calculado}</span></td>
-      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','metas')"` : ''}>
-        <strong>${p.meta_prospectos || 0}</strong> leads / <strong>${p.meta_ventas || 0}</strong> vtas<span class="cell-edit-hint">✏️</span><br>
-        <span style="font-size:10px; color:var(--text-muted);">Conv: ${p.meta_conversion || 0}%</span>
-      </td>
-      <td class="${clsEd}" style="text-align:right; font-weight:700;" ${editable ? `onclick="abrirQuickEdit('${p.id}','inversion')"` : ''}>
-        $${(parseFloat(p.inversion_total) || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}<span class="cell-edit-hint">✏️</span>
-      </td>
-      <td class="cell-editable" onclick="abrirQuickEdit('${p.id}','guardia')" style="font-size:10px;">
-        ${respTxt}<span class="cell-edit-hint">✏️</span>
-      </td>
-      <td class="cell-editable" style="text-align:right;" onclick="abrirCierreSeekop('${p.id}')" title="Abrir Cierre Seekop y ROI">
-        ${roiHtml}
-      </td>
+      <td class="${clsEd}" ${editable ? `onclick="abrirQuickEdit('${p.id}','metas')"` : ''}><strong>${p.meta_prospectos || 0}</strong> leads / <strong>${p.meta_ventas || 0}</strong> vtas<span class="cell-edit-hint">✏️</span><br><span style="font-size:10px; color:var(--text-muted);">Conv: ${p.meta_conversion || 0}%</span></td>
+      <td class="${clsEd}" style="text-align:right; font-weight:700;" ${editable ? `onclick="abrirQuickEdit('${p.id}','inversion')"` : ''}>$${(parseFloat(p.inversion_total) || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}<span class="cell-edit-hint">✏️</span></td>
+      <td class="cell-editable" onclick="abrirQuickEdit('${p.id}','guardia')" style="font-size:10px;">${respTxt}<span class="cell-edit-hint">✏️</span></td>
+      <td class="cell-editable" style="text-align:right;" onclick="abrirCierreSeekop('${p.id}')">${roiHtml}</td>
       <td style="text-align:center; white-space:nowrap;">
-        <button class="btn-action-icon" title="Cierre Seekop / ROI" onclick="abrirCierreSeekop('${p.id}')">📈</button>
+        <button class="btn-action-icon" title="Cierre Seekop" onclick="abrirCierreSeekop('${p.id}')">📈</button>
         ${(esAdmin || editable) ? `<button class="btn-action-icon" style="color:var(--danger);" title="Eliminar" onclick="borrarProyecto('${p.id}','${p.nombre_proyecto.replace(/'/g,'')}')">🗑️</button>` : ''}
       </td>
     </tr>`;
@@ -1130,162 +1013,109 @@ function renderLista(lista) {
 }
 
 // ==========================================
-// EDICIÓN PUNTUAL POR CAMPO (MODAL QUICK EDIT)
+// QUICK EDIT
 // ==========================================
 function abrirQuickEdit(id, modo) {
-  const p = proyectosBase.find(x => x.id === id);
-  if (!p) return;
+  const p = proyectosBase.find(x => x.id === id); if (!p) return;
   document.getElementById("qeProyectoId").value = id;
   document.getElementById("qeModo").value = modo;
-  const cont = document.getElementById("qeCuerpo");
-  const tit = document.getElementById("qeTitulo");
-
+  const cont = document.getElementById("qeCuerpo"), tit = document.getElementById("qeTitulo");
   if (modo === 'info') {
     tit.innerText = "Editar Proyecto / Sede / Estrategia";
-    cont.innerHTML = `<div class="form-grid">
-      <div class="col-12 form-group"><label class="form-label">Nombre del Proyecto</label><input type="text" id="qeNombre" value="${p.nombre_proyecto}"></div>
-      <div class="col-6 form-group"><label class="form-label">Tipo Sede</label><select id="qeTipoSede"><option value="Dentro de Agencia" ${p.tipo_sede==='Dentro de Agencia'?'selected':''}>Dentro de Agencia</option><option value="Fuera de Agencia" ${p.tipo_sede==='Fuera de Agencia'?'selected':''}>Fuera de Agencia</option></select></div>
-      <div class="col-6 form-group"><label class="form-label">Agencia / Ubicación</label><input type="text" id="qeLugar" value="${p.agencia_o_lugar}"></div>
-      <div class="col-12 form-group"><label class="form-label">Objetivo</label><textarea id="qeObj">${p.objetivo || ''}</textarea></div>
-      <div class="col-12 form-group"><label class="form-label">Estrategia</label><textarea id="qeEst">${p.estrategia || ''}</textarea></div>
-    </div>`;
+    cont.innerHTML = `<div class="form-grid"><div class="col-12 form-group"><label class="form-label">Nombre</label><input type="text" id="qeNombre" value="${p.nombre_proyecto}"></div><div class="col-6 form-group"><label class="form-label">Tipo Sede</label><select id="qeTipoSede"><option value="Dentro de Agencia" ${p.tipo_sede==='Dentro de Agencia'?'selected':''}>Dentro de Agencia</option><option value="Fuera de Agencia" ${p.tipo_sede==='Fuera de Agencia'?'selected':''}>Fuera de Agencia</option></select></div><div class="col-6 form-group"><label class="form-label">Agencia / Ubicación</label><input type="text" id="qeLugar" value="${p.agencia_o_lugar}"></div><div class="col-12 form-group"><label class="form-label">Objetivo</label><textarea id="qeObj">${p.objetivo || ''}</textarea></div><div class="col-12 form-group"><label class="form-label">Estrategia</label><textarea id="qeEst">${p.estrategia || ''}</textarea></div></div>`;
   } else if (modo === 'fechas') {
     const cr = p.cronograma || {};
-    const diasAct = Array.isArray(cr.dias_activos) ? cr.dias_activos : [];
     tit.innerText = "Editar Fechas / Días Activos";
-    cont.innerHTML = `<div class="form-grid">
-      <div class="col-12"><label class="switch-label"><input type="checkbox" id="qeTentativa" ${p.fecha_tentativa?'checked':''}> 🗓️ Fecha por definir (Solo mes objetivo)</label></div>
-      <div class="col-12 form-group"><label class="form-label">Mes Objetivo</label><input type="month" id="qeMesObj" value="${obtenerMesProy(p)}"></div>
-      <div class="col-6 form-group"><label class="form-label">Fecha Inicio</label><input type="date" id="qeFIni" value="${p.fecha_inicio}"></div>
-      <div class="col-6 form-group"><label class="form-label">Fecha Fin</label><input type="date" id="qeFFin" value="${p.fecha_fin}"></div>
-      <div class="col-12 form-group"><label class="form-label">Días salteados (separados por coma YYYY-MM-DD, opcional)</label><input type="text" id="qeDiasSalteados" value="${diasAct.join(', ')}" placeholder="Ej. 2026-12-08, 2026-12-09, 2026-12-14"></div>
-    </div>`;
+    cont.innerHTML = `<div class="form-grid"><div class="col-12"><label class="switch-label"><input type="checkbox" id="qeTentativa" ${p.fecha_tentativa?'checked':''}> 🗓️ Fecha por definir (Solo mes objetivo)</label></div><div class="col-12 form-group"><label class="form-label">Mes Objetivo</label><input type="month" id="qeMesObj" value="${obtenerMesProy(p)}"></div><div class="col-6 form-group"><label class="form-label">Fecha Inicio</label><input type="date" id="qeFIni" value="${p.fecha_inicio}"></div><div class="col-6 form-group"><label class="form-label">Fecha Fin</label><input type="date" id="qeFFin" value="${p.fecha_fin}"></div><div class="col-12 form-group"><label class="form-label">Días salteados (YYYY-MM-DD, separados por coma)</label><input type="text" id="qeDiasSalteados" value="${(cr.dias_activos||[]).join(', ')}"></div></div>`;
   } else if (modo === 'metas') {
     tit.innerText = "Editar Metas Comerciales";
-    cont.innerHTML = `<div class="form-grid">
-      <div class="col-6 form-group"><label class="form-label">Meta Prospectos</label><input type="number" id="qeLeads" min="0" value="${p.meta_prospectos || 0}"></div>
-      <div class="col-6 form-group"><label class="form-label">Meta Ventas</label><input type="number" id="qeVentas" min="0" value="${p.meta_ventas || 0}"></div>
-    </div>`;
+    cont.innerHTML = `<div class="form-grid"><div class="col-6 form-group"><label class="form-label">Meta Prospectos</label><input type="number" id="qeLeads" min="0" value="${p.meta_prospectos || 0}"></div><div class="col-6 form-group"><label class="form-label">Meta Ventas</label><input type="number" id="qeVentas" min="0" value="${p.meta_ventas || 0}"></div></div>`;
   } else if (modo === 'inversion') {
     tit.innerText = "Editar Partidas de Inversión";
     cont.innerHTML = `<div id="qeContReqs"></div><button type="button" class="btn-add-line" onclick="addReqRow('qeContReqs', 'qeInvTotal')">➕ Agregar Partida</button><div style="text-align:right; font-weight:800; color:var(--primary); margin-top:8px;">Total: <span id="qeInvTotal">$0.00</span></div>`;
-    const reqs = Array.isArray(p.requerimientos) && p.requerimientos.length ? p.requerimientos : [{concepto:'', rubro_stellantis:'Activaciones y Eventos', costo:0}];
-    reqs.forEach(r => addReqRow('qeContReqs', 'qeInvTotal', r.concepto, r.rubro_stellantis || 'Activaciones y Eventos', r.costo));
+    (Array.isArray(p.requerimientos) && p.requerimientos.length ? p.requerimientos : [{concepto:'', rubro_stellantis:'Activaciones y Eventos', costo:0}]).forEach(r => addReqRow('qeContReqs', 'qeInvTotal', r.concepto, r.rubro_stellantis || 'Activaciones y Eventos', r.costo));
   } else if (modo === 'guardia') {
     tit.innerText = "Editar Responsable / Guardia";
-    cont.innerHTML = `<div class="form-group"><label class="form-label">Responsable Resumen (Para tabla y Excel)</label><input type="text" id="qeRespRes" value="${p.responsable_resumen || ''}" placeholder="Ej. GTE VTAS / 4 AV"></div>`;
+    cont.innerHTML = `<div class="form-group"><label class="form-label">Responsable Resumen</label><input type="text" id="qeRespRes" value="${p.responsable_resumen || ''}"></div>`;
   }
   document.getElementById("modalQuickEdit").classList.add("open");
 }
 
 function addReqRow(contId, lblTotalId, concepto = '', rubro = 'Activaciones y Eventos', costo = '') {
   const c = document.getElementById(contId);
-  const div = document.createElement("div");
-  div.className = "req-row";
-  div.innerHTML = `
-    <input type="text" class="rq-conc" value="${concepto}" placeholder="Concepto" style="flex:2; height:34px;">
-    <select class="rq-rub" style="flex:1.4; height:34px;">${optionsRubros(rubro)}</select>
-    <input type="number" class="rq-cos" value="${costo}" placeholder="MXN" min="0" step="0.01" style="flex:1; height:34px;" oninput="recalcReqSum('${contId}','${lblTotalId}')">
-    <button type="button" class="btn-action-icon" style="color:var(--danger); height:34px;" onclick="this.parentElement.remove(); recalcReqSum('${contId}','${lblTotalId}')">✕</button>
-  `;
-  c.appendChild(div);
-  recalcReqSum(contId, lblTotalId);
+  const div = document.createElement("div"); div.className = "req-row";
+  div.innerHTML = `<input type="text" class="rq-conc" value="${concepto}" placeholder="Concepto" style="flex:2; height:34px;"><select class="rq-rub" style="flex:1.4; height:34px;">${optionsRubros(rubro)}</select><input type="number" class="rq-cos" value="${costo}" placeholder="MXN" min="0" step="0.01" style="flex:1; height:34px;" oninput="recalcReqSum('${contId}','${lblTotalId}')"><button type="button" class="btn-action-icon" style="color:var(--danger); height:34px;" onclick="this.parentElement.remove(); recalcReqSum('${contId}','${lblTotalId}')">✕</button>`;
+  c.appendChild(div); recalcReqSum(contId, lblTotalId);
 }
 function recalcReqSum(contId, lblTotalId) {
-  let s = 0;
-  document.querySelectorAll(`#${contId} .rq-cos`).forEach(i => s += parseFloat(i.value) || 0);
-  const el = document.getElementById(lblTotalId);
-  if (el) el.innerText = `$${s.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
-  return s;
+  let s = 0; document.querySelectorAll(`#${contId} .rq-cos`).forEach(i => s += parseFloat(i.value) || 0);
+  const el = document.getElementById(lblTotalId); if (el) el.innerText = `$${s.toLocaleString('es-MX', {minimumFractionDigits:2})}`; return s;
 }
-
 async function guardarQuickEdit() {
-  const id = document.getElementById("qeProyectoId").value;
-  const modo = document.getElementById("qeModo").value;
-  const p = proyectosBase.find(x => x.id === id);
+  const id = document.getElementById("qeProyectoId").value, modo = document.getElementById("qeModo").value, p = proyectosBase.find(x => x.id === id);
   let payload = {};
-
-  if (modo === 'info') {
-    payload = {
-      nombre_proyecto: document.getElementById("qeNombre").value.trim(),
-      tipo_sede: document.getElementById("qeTipoSede").value,
-      agencia_o_lugar: document.getElementById("qeLugar").value.trim(),
-      objetivo: document.getElementById("qeObj").value.trim(),
-      estrategia: document.getElementById("qeEst").value.trim()
-    };
-  } else if (modo === 'fechas') {
-    const tent = document.getElementById("qeTentativa").checked;
-    const mesObj = document.getElementById("qeMesObj").value;
-    let fIni = document.getElementById("qeFIni").value;
-    let fFin = document.getElementById("qeFFin").value;
+  if (modo === 'info') payload = { nombre_proyecto: document.getElementById("qeNombre").value.trim(), tipo_sede: document.getElementById("qeTipoSede").value, agencia_o_lugar: document.getElementById("qeLugar").value.trim(), objetivo: document.getElementById("qeObj").value.trim(), estrategia: document.getElementById("qeEst").value.trim() };
+  else if (modo === 'fechas') {
+    const tent = document.getElementById("qeTentativa").checked, mesObj = document.getElementById("qeMesObj").value;
+    let fIni = document.getElementById("qeFIni").value, fFin = document.getElementById("qeFFin").value;
     const cr = { ...(p.cronograma || {}) };
-    if (tent && mesObj) {
-      const [y,m] = mesObj.split('-');
-      fIni = `${mesObj}-01`; fFin = `${mesObj}-${String(new Date(+y,+m,0).getDate()).padStart(2,'0')}`;
-      delete cr.dias_activos;
-    } else {
-      const rawSalt = document.getElementById("qeDiasSalteados").value.trim();
-      if (rawSalt) {
-        const arr = rawSalt.split(',').map(s => s.trim()).filter(Boolean).sort();
-        cr.dias_activos = arr; fIni = arr[0]; fFin = arr[arr.length - 1];
-      } else delete cr.dias_activos;
-    }
+    if (tent && mesObj) { const [y,m] = mesObj.split('-'); fIni = `${mesObj}-01`; fFin = `${mesObj}-${String(new Date(+y,+m,0).getDate()).padStart(2,'0')}`; delete cr.dias_activos; }
+    else { const rs = document.getElementById("qeDiasSalteados").value.trim(); if (rs) { const arr = rs.split(',').map(s=>s.trim()).filter(Boolean).sort(); cr.dias_activos = arr; fIni = arr[0]; fFin = arr[arr.length-1]; } else delete cr.dias_activos; }
     payload = { fecha_tentativa: tent, mes_objetivo: mesObj || fIni.slice(0,7), fecha_inicio: fIni, fecha_fin: fFin, cronograma: cr };
   } else if (modo === 'metas') {
-    const l = parseInt(document.getElementById("qeLeads").value) || 0;
-    const v = parseInt(document.getElementById("qeVentas").value) || 0;
+    const l = parseInt(document.getElementById("qeLeads").value) || 0, v = parseInt(document.getElementById("qeVentas").value) || 0;
     payload = { meta_prospectos: l, meta_ventas: v, meta_conversion: l > 0 ? +((v/l)*100).toFixed(2) : 0 };
   } else if (modo === 'inversion') {
-    const reqs = [];
-    document.querySelectorAll("#qeContReqs .req-row").forEach(r => {
-      const c = r.querySelector(".rq-conc").value.trim();
-      const rub = r.querySelector(".rq-rub").value;
-      const m = parseFloat(r.querySelector(".rq-cos").value) || 0;
-      if (c || m > 0) reqs.push({ concepto: c || "Partida general", rubro_stellantis: rub, costo: m });
-    });
+    const reqs = []; document.querySelectorAll("#qeContReqs .req-row").forEach(r => { const c = r.querySelector(".rq-conc").value.trim(), rub = r.querySelector(".rq-rub").value, m = parseFloat(r.querySelector(".rq-cos").value) || 0; if (c || m > 0) reqs.push({ concepto: c || "Partida general", rubro_stellantis: rub, costo: m }); });
     payload = { requerimientos: reqs, inversion_total: recalcReqSum('qeContReqs', 'qeInvTotal') };
-  } else if (modo === 'guardia') {
-    payload = { responsable_resumen: document.getElementById("qeRespRes").value.trim() };
-  }
+  } else if (modo === 'guardia') payload = { responsable_resumen: document.getElementById("qeRespRes").value.trim() };
 
   const { error } = await sb.from('proyectos_activaciones').update(payload).eq('id', id);
-  if (error) { alert("Error guardando: " + error.message); return; }
-  mostrarToast("Campo Actualizado", "Guardado en Supabase.");
-  cerrarModal("modalQuickEdit");
-  await cargarProyectosBD();
+  if (error) { alert(error.message); return; }
+  mostrarToast("Actualizado", "Cambios guardados."); cerrarModal("modalQuickEdit"); await cargarProyectosBD();
 }
 
 // ==========================================
-// NUEVO PROYECTO (MODAL COMPLETO)
+// NUEVO PROYECTO + COLABORACIÓN
 // ==========================================
 function abrirModalNuevoProyecto() {
   document.getElementById("formNuevoProyecto").reset();
   document.getElementById("contNewReqs").innerHTML = "";
   addReqRow('contNewReqs', 'lblNewInvTotal');
+  document.querySelectorAll(".chk-colab").forEach(c => c.checked = false);
   usuarioDelegado = null;
+
   const esAdmin = usuarioActual.rol_interfaz === 'Admin';
   document.getElementById("boxAdminImpersonate").classList.toggle("hidden", !esAdmin);
-  document.getElementById("proyDistDisplay").value = usuarioActual.distribuidoras;
-  poblarAgenciasNew(usuarioActual.distribuidoras);
+
+  const selDist = document.getElementById("proyDistSelect");
+  if (esUsuarioGlobal()) {
+    selDist.disabled = false;
+    const filActual = document.getElementById("globalDist").value;
+    selDist.value = (filActual && filActual !== 'TODAS') ? filActual : 'Automaya';
+  } else {
+    selDist.value = usuarioActual.distribuidoras;
+    selDist.disabled = true;
+  }
+  poblarAgenciasNew(selDist.value);
   document.getElementById("modalNuevoProyecto").classList.add("open");
 }
 function onCambiarUsuarioDelegado() {
   const id = document.getElementById("selAdminPublicarComo").value;
   usuarioDelegado = id ? usuariosMemoria.find(u => u.id === id) : null;
-  const target = usuarioDelegado || usuarioActual;
-  document.getElementById("proyDistDisplay").value = target.distribuidoras;
-  poblarAgenciasNew(target.distribuidoras);
+  if (usuarioDelegado && usuarioDelegado.distribuidoras !== 'GrupoCER') {
+    document.getElementById("proyDistSelect").value = usuarioDelegado.distribuidoras;
+    poblarAgenciasNew(usuarioDelegado.distribuidoras);
+  }
 }
 function poblarAgenciasNew(dist) {
   const mapa = {
     Automaya: ['Automaya - Montejo', 'Automaya - Itzáes', 'Automaya - Valladolid', 'Automaya (Todas)'],
     Caribe: ['Automotriz Caribe - Cancún', 'Automotriz Caribe - Playa del Carmen', 'Caribe (Ambas)'],
     Chetumal: ['Chetumal Automotores (Matriz)'],
-    Millenium: ['Millenium Motors (Mitsubishi)'],
-    GrupoCER: ['Automaya - Montejo', 'Automotriz Caribe - Cancún', 'Chetumal Automotores', 'Millenium Motors', 'Corporativo Grupo CER']
+    Millenium: ['Millenium Motors (Mitsubishi)']
   };
-  const sel = document.getElementById("proySelectAgencia");
-  sel.innerHTML = (mapa[dist] || mapa.GrupoCER).map(a => `<option value="${a}">${a}</option>`).join("");
+  document.getElementById("proySelectAgencia").innerHTML = (mapa[dist] || mapa.Automaya).map(a => `<option value="${a}">${a}</option>`).join("");
 }
 function toggleFechaTentativaNew() {
   const t = document.getElementById("chkFechaTentativa").checked;
@@ -1300,11 +1130,9 @@ function generarChipsSalteadosNew() {
   document.getElementById("boxNewChipsSalteados").classList.toggle("hidden", !on);
   if (!on) return;
   const dias = generarDiasRango(document.getElementById("proyFechaInicio").value, document.getElementById("proyFechaFin").value);
-  const c = document.getElementById("contNewChipsSalteados");
-  c.innerHTML = "";
+  const c = document.getElementById("contNewChipsSalteados"); c.innerHTML = "";
   dias.forEach(d => {
-    const ch = document.createElement("div");
-    ch.className = "dia-chip selected"; ch.dataset.iso = d.iso; ch.innerText = `✓ ${d.legible}`;
+    const ch = document.createElement("div"); ch.className = "dia-chip selected"; ch.dataset.iso = d.iso; ch.innerText = `✓ ${d.legible}`;
     ch.onclick = () => { ch.classList.toggle("selected"); ch.innerText = ch.classList.contains("selected") ? `✓ ${d.legible}` : d.legible; };
     c.appendChild(ch);
   });
@@ -1315,8 +1143,7 @@ function toggleTipoSedeNew() {
   document.getElementById("boxNewLugarExt").classList.toggle("hidden", d);
 }
 function calcConvNew() {
-  const l = parseFloat(document.getElementById("proyMetaProspectos").value) || 0;
-  const v = parseFloat(document.getElementById("proyMetaVentas").value) || 0;
+  const l = parseFloat(document.getElementById("proyMetaProspectos").value) || 0, v = parseFloat(document.getElementById("proyMetaVentas").value) || 0;
   document.getElementById("proyMetaConversion").value = `${(l > 0 ? (v/l)*100 : 0).toFixed(1)}%`;
 }
 
@@ -1339,151 +1166,115 @@ async function guardarNuevoProyecto() {
   }
   const reqs = [];
   document.querySelectorAll("#contNewReqs .req-row").forEach(r => {
-    const c = r.querySelector(".rq-conc").value.trim();
-    const rub = r.querySelector(".rq-rub").value;
-    const m = parseFloat(r.querySelector(".rq-cos").value) || 0;
+    const c = r.querySelector(".rq-conc").value.trim(), rub = r.querySelector(".rq-rub").value, m = parseFloat(r.querySelector(".rq-cos").value) || 0;
     if (c || m > 0) reqs.push({ concepto: c || "Partida general", rubro_stellantis: rub, costo: m });
   });
   const inv = recalcReqSum('contNewReqs', 'lblNewInvTotal');
-  const l = parseInt(document.getElementById("proyMetaProspectos").value) || 0;
-  const v = parseInt(document.getElementById("proyMetaVentas").value) || 0;
+  const l = parseInt(document.getElementById("proyMetaProspectos").value) || 0, v = parseInt(document.getElementById("proyMetaVentas").value) || 0;
   const autor = usuarioDelegado || usuarioActual;
+  const distPrincipal = document.getElementById("proyDistSelect").value;
+  const invitadas = Array.from(document.querySelectorAll(".chk-colab:checked")).map(c => c.value).filter(d => d !== distPrincipal);
+  const todasDist = [distPrincipal, ...invitadas];
+  const grupoId = invitadas.length > 0 ? crypto.randomUUID() : null;
   const tSede = document.getElementById("proyTipoSede").value;
   const lugar = tSede === 'Dentro de Agencia' ? document.getElementById("proySelectAgencia").value : document.getElementById("proyLugarExterno").value.trim();
 
-  const { error } = await sb.from('proyectos_activaciones').insert([{
+  const registros = todasDist.map(dist => ({
     nombre_proyecto: document.getElementById("proyNombre").value.trim(),
     fecha_inicio: fIni, fecha_fin: fFin, fecha_tentativa: tent, mes_objetivo: mesObj, cronograma: cr,
-    tipo_sede: tSede, distribuidora: autor.distribuidoras, agencia_o_lugar: lugar,
+    tipo_sede: tSede, distribuidora: dist, agencia_o_lugar: lugar,
     responsable_resumen: document.getElementById("proyRespResumen").value.trim(),
     objetivo: document.getElementById("proyObjetivo").value.trim(),
     estrategia: document.getElementById("proyEstrategia").value.trim(),
     meta_prospectos: l, meta_ventas: v, meta_conversion: l > 0 ? +((v/l)*100).toFixed(2) : 0,
-    requerimientos: reqs, inversion_total: inv, autorizado: true,
+    requerimientos: dist === distPrincipal ? reqs : [],
+    inversion_total: dist === distPrincipal ? inv : 0,
+    autorizado: true, grupo_evento_id: grupoId, distribuidoras_invitadas: todasDist,
     creado_por_nombre: autor.nombre_completo, creado_por_email: autor.email_corporativo, creado_por_area: autor.area,
     registrado_por_admin: usuarioDelegado ? usuarioActual.nombre_completo : null
-  }]);
+  }));
+
+  const { error } = await sb.from('proyectos_activaciones').insert(registros);
   if (error) { alert("Error: " + error.message); return; }
-  mostrarToast("Proyecto Publicado", `Registrado en ${autor.distribuidoras}.`);
+  mostrarToast("Publicado", invitadas.length ? `Creado para ${todasDist.join(", ")}` : `Registrado en ${distPrincipal}`);
   cerrarModal("modalNuevoProyecto");
   await cargarProyectosBD();
 }
 
 async function borrarProyecto(id, nom) {
   if (!confirm(`¿Eliminar "${nom}" definitivamente?`)) return;
-  const { error } = await sb.from('proyectos_activaciones').delete().eq('id', id);
-  if (error) { alert(error.message); return; }
-  mostrarToast("Eliminado", "Proyecto borrado.");
-  await cargarProyectosBD();
+  await sb.from('proyectos_activaciones').delete().eq('id', id);
+  mostrarToast("Eliminado", "Proyecto borrado."); await cargarProyectosBD();
 }
 
 // ==========================================
-// PESTAÑA 2: CALENDARIO (GANTT)
+// GANTT
 // ==========================================
 function renderGantt(lista) {
   let mesVal = document.getElementById("globalMes").value;
-  if (!mesVal) {
-    const h = new Date();
-    mesVal = `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}`;
-  }
-  const [yStr, mStr] = mesVal.split('-');
-  const y = +yStr, m = +mStr - 1;
-  const totalDias = new Date(y, m + 1, 0).getDate();
-  const letras = ['D','L','M','M','J','V','S'];
-  const hoyIso = new Date().toISOString().split('T')[0];
-
+  if (!mesVal) { const h = new Date(); mesVal = `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}`; }
+  const [yStr, mStr] = mesVal.split('-'), y = +yStr, m = +mStr - 1;
+  const totalDias = new Date(y, m + 1, 0).getDate(), letras = ['D','L','M','M','J','V','S'], hoyIso = new Date().toISOString().split('T')[0];
   let th = "";
-  for (let d = 1; d <= totalDias; d++) {
-    const dow = new Date(y, m, d).getDay();
-    const iso = `${yStr}-${mStr}-${String(d).padStart(2,'0')}`;
-    th += `<th class="gantt-day-header ${(dow===0||dow===6)?'weekend':''} ${iso===hoyIso?'today':''}"><div>${letras[dow]}</div><div>${d}</div></th>`;
-  }
-
+  for (let d = 1; d <= totalDias; d++) { const dow = new Date(y, m, d).getDay(), iso = `${yStr}-${mStr}-${String(d).padStart(2,'0')}`; th += `<th class="gantt-day-header ${(dow===0||dow===6)?'weekend':''} ${iso===hoyIso?'today':''}"><div>${letras[dow]}</div><div>${d}</div></th>`; }
   let body = "";
   if (lista.length === 0) body = `<tr><td colspan="${totalDias+1}" style="text-align:center; padding:24px; color:var(--text-muted);">Sin activaciones para los filtros actuales.</td></tr>`;
-  else {
-    lista.forEach(p => {
-      let bCls = "gbar-sin-empezar";
-      if (p.estatus_calculado === 'Por definir') bCls = "gbar-por-definir";
-      if (p.estatus_calculado === 'En vivo') bCls = "gbar-en-vivo";
-      if (p.estatus_calculado === 'Concluido') bCls = "gbar-concluido";
-      if (p.estatus_calculado === 'Cerrado') bCls = "gbar-cerrado";
-
-      const cr = p.cronograma || {};
-      const setSalt = Array.isArray(cr.dias_activos) && cr.dias_activos.length ? new Set(cr.dias_activos) : null;
-      const pIni = new Date(p.fecha_inicio + "T00:00:00"), pFin = new Date(p.fecha_fin + "T00:00:00");
-      const mIni = new Date(y, m, 1), mFin = new Date(y, m, totalDias);
-      const st = pIni < mIni ? 1 : pIni.getDate(), en = pFin > mFin ? totalDias : pFin.getDate();
-      const span = Math.max(1, en - st + 1);
-
-      let tds = "";
-      for (let d = 1; d <= totalDias; d++) {
-        const dow = new Date(y, m, d).getDay();
-        const iso = `${yStr}-${mStr}-${String(d).padStart(2,'0')}`;
-        let bar = "";
-        if (setSalt && setSalt.has(iso)) bar = `<div class="gantt-bar ${bCls}" style="left:2px; right:2px; justify-content:center;" onclick="abrirQuickEdit('${p.id}','fechas')">●</div>`;
-        else if (!setSalt && d === st) bar = `<div class="gantt-bar ${bCls}" style="left:3px; width:calc(${span*100}% - 6px + ${span-1}px);" onclick="abrirQuickEdit('${p.id}','fechas')">${p.fecha_tentativa?'[Por definir] ':''}${p.nombre_proyecto}</div>`;
-        tds += `<td class="gantt-cell ${(dow===0||dow===6)?'weekend':''} ${iso===hoyIso?'today':''}">${bar}</td>`;
-      }
-      body += `<tr><td class="gantt-task-col"><div style="font-weight:800; color:var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.nombre_proyecto}</div><div style="font-size:9px; color:var(--text-muted);">${p.distribuidora} • ${p.agencia_o_lugar}</div></td>${tds}</tr>`;
-    });
-  }
+  else lista.forEach(p => {
+    let bCls = "gbar-sin-empezar";
+    if (p.estatus_calculado === 'Por definir') bCls = "gbar-por-definir";
+    if (p.estatus_calculado === 'En vivo') bCls = "gbar-en-vivo";
+    if (p.estatus_calculado === 'Concluido') bCls = "gbar-concluido";
+    if (p.estatus_calculado === 'Cerrado') bCls = "gbar-cerrado";
+    const cr = p.cronograma || {}, setSalt = Array.isArray(cr.dias_activos) && cr.dias_activos.length ? new Set(cr.dias_activos) : null;
+    const pIni = new Date(p.fecha_inicio + "T00:00:00"), pFin = new Date(p.fecha_fin + "T00:00:00"), mIni = new Date(y, m, 1), mFin = new Date(y, m, totalDias);
+    const st = pIni < mIni ? 1 : pIni.getDate(), en = pFin > mFin ? totalDias : pFin.getDate(), span = Math.max(1, en - st + 1);
+    let tds = "";
+    for (let d = 1; d <= totalDias; d++) {
+      const dow = new Date(y, m, d).getDay(), iso = `${yStr}-${mStr}-${String(d).padStart(2,'0')}`;
+      let bar = "";
+      if (setSalt && setSalt.has(iso)) bar = `<div class="gantt-bar ${bCls}" style="left:2px; right:2px; justify-content:center;" onclick="abrirQuickEdit('${p.id}','fechas')">●</div>`;
+      else if (!setSalt && d === st) bar = `<div class="gantt-bar ${bCls}" style="left:3px; width:calc(${span*100}% - 6px + ${span-1}px);" onclick="abrirQuickEdit('${p.id}','fechas')">${p.fecha_tentativa?'[Por definir] ':''}${p.nombre_proyecto}</div>`;
+      tds += `<td class="gantt-cell ${(dow===0||dow===6)?'weekend':''} ${iso===hoyIso?'today':''}">${bar}</td>`;
+    }
+    body += `<tr><td class="gantt-task-col"><div style="font-weight:800; color:var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.nombre_proyecto}</div><div style="font-size:9px; color:var(--text-muted);">${p.distribuidora} • ${p.agencia_o_lugar}</div></td>${tds}</tr>`;
+  });
   document.getElementById("contenedorGantt").innerHTML = `<table class="gantt-table"><thead><tr><th class="gantt-task-col">Proyecto / Sede</th>${th}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 // ==========================================
-// PESTAÑA 3: PLAN DE MEDIOS (3 CAPAS)
+// MEDIOS
 // ==========================================
 function renderEsqueletoMedios() {
-  const cm = document.getElementById("pmContenedorModelos"); cm.innerHTML = "";
-  Object.keys(MODELOS_STELLANTIS).forEach(fam => {
-    const rows = MODELOS_STELLANTIS[fam].map(mod => {
-      const id = `${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_');
-      return `<div class="modelo-row-inp"><span>${mod}</span><input type="number" class="pm-modelo-inp" id="pmMod_${id}" min="0" step="100" value="0" oninput="recalcularTotalesPlanMedios()"></div>`;
-    }).join("");
-    cm.innerHTML += `<div class="marca-panel"><h4>Pauta ${fam}</h4>${rows}</div>`;
-  });
-
   const gt = document.getElementById("pmGridTradicionales"); gt.innerHTML = "";
-  RUBROS_TRADICIONALES.forEach(r => {
-    const id = r.replace(/[^a-zA-Z0-9]/g, '_');
-    gt.innerHTML += `<div class="medio-box"><div class="medio-box-title">${r}</div><div class="medio-auto-line"><span>Proyectos:</span><strong id="pmAutoT_${id}">$0</strong></div><input type="number" id="pmInstT_${id}" placeholder="Institucional $" min="0" step="100" value="0" style="height:30px; text-align:right;" oninput="recalcularTotalesPlanMedios()"><div class="medio-total-line"><span>Total:</span><span id="pmTotT_${id}">$0</span></div></div>`;
-  });
+  RUBROS_TRADICIONALES.forEach(r => { const id = r.replace(/[^a-zA-Z0-9]/g, '_'); gt.innerHTML += `<div class="medio-box"><div class="medio-box-title">${r}</div><div class="medio-auto-line"><span>Proyectos:</span><strong id="pmAutoT_${id}">$0</strong></div><input type="number" id="pmInstT_${id}" placeholder="Institucional $" min="0" step="100" value="0" style="height:30px; text-align:right;" oninput="recalcularTotalesPlanMedios()"><div class="medio-total-line"><span>Total:</span><span id="pmTotT_${id}">$0</span></div></div>`; });
 
   const gd = document.getElementById("pmGridDigitales"); gd.innerHTML = "";
-  RUBROS_DIGITALES_OTROS.forEach(r => {
-    const id = r.replace(/[^a-zA-Z0-9]/g, '_');
-    gd.innerHTML += `<div class="medio-box"><div class="medio-box-title">${r}</div><div class="medio-auto-line"><span>Proyectos:</span><strong id="pmAutoD_${id}">$0</strong></div><input type="number" id="pmInstD_${id}" placeholder="Institucional $" min="0" step="100" value="0" style="height:30px; text-align:right;" oninput="recalcularTotalesPlanMedios()"><div class="medio-total-line"><span>Total:</span><span id="pmTotD_${id}">$0</span></div></div>`;
+  RUBROS_DIGITALES_OTROS.forEach(r => { const id = r.replace(/[^a-zA-Z0-9]/g, '_'); gd.innerHTML += `<div class="medio-box"><div class="medio-box-title">${r}</div><div class="medio-auto-line"><span>Proyectos:</span><strong id="pmAutoD_${id}">$0</strong></div><input type="number" id="pmInstD_${id}" placeholder="Institucional $" min="0" step="100" value="0" style="height:30px; text-align:right;" oninput="recalcularTotalesPlanMedios()"><div class="medio-total-line"><span>Total:</span><span id="pmTotD_${id}">$0</span></div></div>`; });
+
+  const cm = document.getElementById("pmContenedorModelos"); cm.innerHTML = "";
+  Object.keys(MODELOS_STELLANTIS).forEach(fam => {
+    const rows = MODELOS_STELLANTIS[fam].map(mod => { const id = `${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_'); return `<div class="modelo-row-inp"><span>${mod}</span><input type="number" class="pm-modelo-inp" id="pmMod_${id}" min="0" step="100" value="0" oninput="recalcularTotalesPlanMedios()"></div>`; }).join("");
+    cm.innerHTML += `<div class="marca-panel"><h4>Pauta ${fam}</h4>${rows}</div>`;
   });
 }
 
 function getContextoMedios() {
   const mes = document.getElementById("globalMes").value;
-  const esCorp = usuarioActual.distribuidoras === 'GrupoCER' || usuarioActual.rol_interfaz === 'Admin';
-  const dist = esCorp ? document.getElementById("globalDist").value : usuarioActual.distribuidoras;
+  const dist = esUsuarioGlobal() ? document.getElementById("globalDist").value : usuarioActual.distribuidoras;
   return { mes, dist, valido: Boolean(mes && dist && dist !== 'TODAS') };
 }
-
 async function cargarEditorMedios() {
   const ctx = getContextoMedios();
   document.getElementById("boxMediosAvisoFiltro").classList.toggle("hidden", ctx.valido);
   document.getElementById("boxMediosEditor").classList.toggle("hidden", !ctx.valido);
   if (!ctx.valido) return;
-
   document.getElementById("lblMediosContexto").innerText = `Editando Plan de Medios de ${ctx.dist} • Periodo ${ctx.mes}`;
 
-  autoRubrosMes = {};
-  TODOS_RUBROS_STELLANTIS.forEach(r => autoRubrosMes[r] = 0);
+  autoRubrosMes = {}; TODOS_RUBROS_STELLANTIS.forEach(r => autoRubrosMes[r] = 0);
   proyectosBase.filter(p => p.distribuidora === ctx.dist && obtenerMesProy(p) === ctx.mes).forEach(p => {
-    (Array.isArray(p.requerimientos) ? p.requerimientos : []).forEach(r => {
-      const rub = r.rubro_stellantis || "Activaciones y Eventos";
-      autoRubrosMes[rub] = (autoRubrosMes[rub] || 0) + (parseFloat(r.costo) || 0);
-    });
+    (Array.isArray(p.requerimientos) ? p.requerimientos : []).forEach(r => { const rub = r.rubro_stellantis || "Activaciones y Eventos"; autoRubrosMes[rub] = (autoRubrosMes[rub] || 0) + (parseFloat(r.costo) || 0); });
   });
-
-  document.getElementById("pmObjetivoVentas").value = 0;
-  document.getElementById("pmMetaInstitucional").value = 0;
-  document.getElementById("pmMetaPctFb").value = 50;
+  document.getElementById("pmObjetivoVentas").value = 0; document.getElementById("pmMetaInstitucional").value = 0; document.getElementById("pmMetaPctFb").value = 50;
   document.querySelectorAll(".pm-modelo-inp, [id^='pmInstT_'], [id^='pmInstD_']").forEach(el => el.value = 0);
 
   const { data } = await sb.from('presupuesto_medios_mensual').select('*').eq('distribuidora', ctx.dist).eq('mes_anio', ctx.mes).maybeSingle();
@@ -1491,29 +1282,17 @@ async function cargarEditorMedios() {
     document.getElementById("pmObjetivoVentas").value = data.objetivo_ventas || 0;
     document.getElementById("pmMetaInstitucional").value = data.meta_institucional_general || 0;
     document.getElementById("pmMetaPctFb").value = data.meta_pct_facebook ?? 50;
-    Object.keys(MODELOS_STELLANTIS).forEach(fam => {
-      const fo = (data.pauta_modelos || {})[fam] || {};
-      MODELOS_STELLANTIS[fam].forEach(mod => {
-        const el = document.getElementById(`pmMod_${`${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_')}`);
-        if (el) el.value = fo[mod] || 0;
-      });
-    });
+    Object.keys(MODELOS_STELLANTIS).forEach(fam => { const fo = (data.pauta_modelos || {})[fam] || {}; MODELOS_STELLANTIS[fam].forEach(mod => { const el = document.getElementById(`pmMod_${`${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_')}`); if (el) el.value = fo[mod] || 0; }); });
     RUBROS_TRADICIONALES.forEach(r => { const el = document.getElementById(`pmInstT_${r.replace(/[^a-zA-Z0-9]/g, '_')}`); if (el) el.value = (data.institucional_tradicional || {})[r] || 0; });
     RUBROS_DIGITALES_OTROS.forEach(r => { const el = document.getElementById(`pmInstD_${r.replace(/[^a-zA-Z0-9]/g, '_')}`); if (el) el.value = (data.institucional_digital || {})[r] || 0; });
   }
   recalcularTotalesPlanMedios();
 }
-
 function recalcularTotalesPlanMedios() {
-  let sumMod = 0;
-  document.querySelectorAll(".pm-modelo-inp").forEach(i => sumMod += parseFloat(i.value) || 0);
+  let sumMod = 0; document.querySelectorAll(".pm-modelo-inp").forEach(i => sumMod += parseFloat(i.value) || 0);
   document.getElementById("pmLblSubtotalModelos").innerText = `$${sumMod.toLocaleString('es-MX')}`;
-
   const metaInst = parseFloat(document.getElementById("pmMetaInstitucional").value) || 0;
-  let pctFb = parseFloat(document.getElementById("pmMetaPctFb").value);
-  if (isNaN(pctFb)) pctFb = 50;
-  pctFb = Math.max(0, Math.min(100, pctFb));
-
+  let pctFb = parseFloat(document.getElementById("pmMetaPctFb").value); if (isNaN(pctFb)) pctFb = 50; pctFb = Math.max(0, Math.min(100, pctFb));
   const bolsaMeta = sumMod + metaInst;
   const totalFb = (autoRubrosMes["Facebook"] || 0) + bolsaMeta * (pctFb / 100);
   const totalIg = (autoRubrosMes["Instagram"] || 0) + bolsaMeta * ((100 - pctFb) / 100);
@@ -1521,164 +1300,233 @@ function recalcularTotalesPlanMedios() {
   document.getElementById("pmTotalIg").innerText = `$${totalIg.toLocaleString('es-MX')}`;
 
   let sumTrad = 0;
-  RUBROS_TRADICIONALES.forEach(r => {
-    const id = r.replace(/[^a-zA-Z0-9]/g, '_');
-    const a = autoRubrosMes[r] || 0, ins = parseFloat(document.getElementById(`pmInstT_${id}`).value) || 0;
-    sumTrad += a + ins;
-    document.getElementById(`pmAutoT_${id}`).innerText = `$${a.toLocaleString('es-MX')}`;
-    document.getElementById(`pmTotT_${id}`).innerText = `$${(a+ins).toLocaleString('es-MX')}`;
-  });
+  RUBROS_TRADICIONALES.forEach(r => { const id = r.replace(/[^a-zA-Z0-9]/g, '_'), a = autoRubrosMes[r] || 0, ins = parseFloat(document.getElementById(`pmInstT_${id}`).value) || 0; sumTrad += a + ins; document.getElementById(`pmAutoT_${id}`).innerText = `$${a.toLocaleString('es-MX')}`; document.getElementById(`pmTotT_${id}`).innerText = `$${(a+ins).toLocaleString('es-MX')}`; });
   document.getElementById("pmLblSubtotalTrad").innerText = `$${sumTrad.toLocaleString('es-MX')}`;
 
   let sumOtrosD = 0;
-  RUBROS_DIGITALES_OTROS.forEach(r => {
-    const id = r.replace(/[^a-zA-Z0-9]/g, '_');
-    const a = autoRubrosMes[r] || 0, ins = parseFloat(document.getElementById(`pmInstD_${id}`).value) || 0;
-    sumOtrosD += a + ins;
-    document.getElementById(`pmAutoD_${id}`).innerText = `$${a.toLocaleString('es-MX')}`;
-    document.getElementById(`pmTotD_${id}`).innerText = `$${(a+ins).toLocaleString('es-MX')}`;
-  });
+  RUBROS_DIGITALES_OTROS.forEach(r => { const id = r.replace(/[^a-zA-Z0-9]/g, '_'), a = autoRubrosMes[r] || 0, ins = parseFloat(document.getElementById(`pmInstD_${id}`).value) || 0; sumOtrosD += a + ins; document.getElementById(`pmAutoD_${id}`).innerText = `$${a.toLocaleString('es-MX')}`; document.getElementById(`pmTotD_${id}`).innerText = `$${(a+ins).toLocaleString('es-MX')}`; });
   const sumDig = totalFb + totalIg + sumOtrosD;
   document.getElementById("pmLblSubtotalDig").innerText = `$${sumDig.toLocaleString('es-MX')}`;
 
-  const totalInv = sumTrad + sumDig;
-  const objV = parseInt(document.getElementById("pmObjetivoVentas").value) || 0;
+  const totalInv = sumTrad + sumDig, objV = parseInt(document.getElementById("pmObjetivoVentas").value) || 0;
   document.getElementById("pmLblTotalInversion").innerText = `$${totalInv.toLocaleString('es-MX')}`;
   document.getElementById("pmLblInversionVehiculo").innerText = `$${(objV > 0 ? Math.round(totalInv / objV) : 0).toLocaleString('es-MX')}`;
-  return { totalFb, totalIg, sumTrad, sumDig, totalInv, objV };
+  return { totalFb, totalIg, sumTrad, sumDig, sumMod, totalInv, objV };
 }
-
 async function guardarPlanMediosBD() {
-  const ctx = getContextoMedios();
-  if (!ctx.valido) { alert("Selecciona Mes y Distribuidora."); return; }
-  const pm = {};
-  Object.keys(MODELOS_STELLANTIS).forEach(fam => {
-    pm[fam] = {};
-    MODELOS_STELLANTIS[fam].forEach(mod => { pm[fam][mod] = parseFloat(document.getElementById(`pmMod_${`${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0; });
-  });
+  const ctx = getContextoMedios(); if (!ctx.valido) return;
+  const pm = {}; Object.keys(MODELOS_STELLANTIS).forEach(fam => { pm[fam] = {}; MODELOS_STELLANTIS[fam].forEach(mod => { pm[fam][mod] = parseFloat(document.getElementById(`pmMod_${`${fam}_${mod}`.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0; }); });
   const iT = {}, iD = {};
   RUBROS_TRADICIONALES.forEach(r => iT[r] = parseFloat(document.getElementById(`pmInstT_${r.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0);
   RUBROS_DIGITALES_OTROS.forEach(r => iD[r] = parseFloat(document.getElementById(`pmInstD_${r.replace(/[^a-zA-Z0-9]/g, '_')}`).value) || 0);
-
   const { error } = await sb.from('presupuesto_medios_mensual').upsert([{
-    distribuidora: ctx.dist, mes_anio: ctx.mes,
-    objetivo_ventas: parseInt(document.getElementById("pmObjetivoVentas").value) || 0,
+    distribuidora: ctx.dist, mes_anio: ctx.mes, objetivo_ventas: parseInt(document.getElementById("pmObjetivoVentas").value) || 0,
     meta_institucional_general: parseFloat(document.getElementById("pmMetaInstitucional").value) || 0,
     meta_pct_facebook: parseFloat(document.getElementById("pmMetaPctFb").value) ?? 50,
     pauta_modelos: pm, institucional_tradicional: iT, institucional_digital: iD,
     updated_by: usuarioActual.nombre_completo, updated_at: new Date().toISOString()
   }], { onConflict: 'distribuidora,mes_anio' });
-  if (error) { alert(error.message); return; }
-  mostrarToast("Plan de Medios Guardado", `${ctx.dist} • ${ctx.mes}`);
+  if (error) alert(error.message); else mostrarToast("Guardado", `Medios ${ctx.dist} (${ctx.mes})`);
 }
 
 // ==========================================
-// EXPORTAR EXCEL EN 1 SOLA HOJA LIMPIA Y ORDENADA
+// EXCEL EJECUTIVO CON FORMATO REAL (EXCELJS - 1 SOLA HOJA)
 // ==========================================
-async function exportarExcelUnicaHoja() {
+async function exportarExcelEjecutivo() {
   const ctx = getContextoMedios();
-  if (!ctx.valido) {
-    alert("Selecciona un Mes y una Distribuidora específica en los filtros superiores para descargar el reporte.");
-    return;
-  }
+  if (!ctx.valido) { alert("Selecciona un Mes y una Distribuidora específica en los filtros superiores para generar el Excel Ejecutivo."); return; }
   await guardarPlanMediosBD();
   const calc = recalcularTotalesPlanMedios();
-  const mando = CADENA_MANDO[ctx.dist] || CADENA_MANDO.GrupoCER;
+  const mando = CADENA_MANDO[ctx.dist] || CADENA_MANDO.Automaya;
   const proys = obtenerProyectosFiltrados(false);
 
-  const aoa = [];
-  aoa.push([`PLAN DE TRABAJO COMERCIAL Y MEDIOS — ${mando.razon}`, "", "", "", "", "", "", "", "PERIODO:", ctx.mes]);
-  aoa.push(["VP Automotriz:", mando.vp, "Director Automotriz:", mando.dir, "Gte. General:", mando.gg, "Gerentes Ventas:", mando.gv]);
-  aoa.push([]);
-  aoa.push(["RESUMEN EJECUTIVO DEL MES", "Objetivo Ventas:", calc.objV, "Total Inversión Medios:", calc.totalInv, "Inversión x Vehículo:", calc.objV > 0 ? Math.round(calc.totalInv / calc.objV) : 0]);
-  aoa.push([]);
-  aoa.push(["#", "Activación / Táctica Comercial", "Sede / Canal", "Fechas y Horarios", "Responsable", "Meta Leads", "Meta Ventas", "% Conv. Esp.", "Leads Reales", "Ventas Reales", "Inversión Proy.", "Utilidad", "ROI (%)"]);
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(`Resumen ${ctx.mes}`, { views: [{ showGridLines: true }] });
+
+  const NAVY = 'FF0B1E42', BLUE = 'FF2563EB', SOFT = 'FFEDF2F9', ZEBRA = 'FFF8FAFC', BORDER = 'FFCBD5E1', WHITE = 'FFFFFFFF';
+  const thinBorder = { top: {style:'thin', color:{argb:BORDER}}, left: {style:'thin', color:{argb:BORDER}}, bottom: {style:'thin', color:{argb:BORDER}}, right: {style:'thin', color:{argb:BORDER}} };
+
+  ws.columns = [
+    { width: 6 }, { width: 38 }, { width: 22 }, { width: 20 }, { width: 16 },
+    { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 11 }
+  ];
+
+  // TÍTULO CORPORATIVO
+  ws.mergeCells('A1:M1');
+  const titleCell = ws.getCell('A1');
+  titleCell.value = `PLAN DE TRABAJO COMERCIAL Y MEDIOS — ${mando.razon} (${ctx.mes})`;
+  titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: WHITE } };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+  titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+  ws.getRow(1).height = 30;
+
+  // CADENA DE MANDO
+  ws.mergeCells('A2:M2');
+  const mandoCell = ws.getCell('A2');
+  mandoCell.value = `VP: ${mando.vp}   |   Director: ${mando.dir}   |   Gte. General: ${mando.gg}   |   Gerentes Ventas: ${mando.gv}`;
+  mandoCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: NAVY } };
+  mandoCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SOFT } };
+  mandoCell.alignment = { vertical: 'middle', horizontal: 'center' };
+  ws.getRow(2).height = 20;
+
+  // TARJETAS RESUMEN EJECUTIVO
+  ws.addRow([]);
+  ws.mergeCells('A4:B4'); ws.getCell('A4').value = 'OBJETIVO VENTAS AGENCIA';
+  ws.mergeCells('C4:D4'); ws.getCell('C4').value = 'TOTAL INVERSIÓN MEDIOS';
+  ws.mergeCells('E4:F4'); ws.getCell('E4').value = 'INVERSIÓN X VEHÍCULO';
+  ws.mergeCells('G4:I4'); ws.getCell('G4').value = 'TOTAL ACTIVACIONES';
+  ws.mergeCells('J4:M4'); ws.getCell('J4').value = 'INVERSIÓN EN ACTIVACIONES';
+  ['A4','C4','E4','G4','J4'].forEach(ref => {
+    const c = ws.getCell(ref);
+    c.font = { size: 9, bold: true, color: { argb: 'FF475569' } };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SOFT } };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+    c.border = thinBorder;
+  });
+  ws.getRow(4).height = 18;
+
+  const sumInvProy = proys.reduce((a, b) => a + (parseFloat(b.inversion_total) || 0), 0);
+  ws.mergeCells('A5:B5'); ws.getCell('A5').value = calc.objV; ws.getCell('A5').numFmt = '#,##0';
+  ws.mergeCells('C5:D5'); ws.getCell('C5').value = calc.totalInv; ws.getCell('C5').numFmt = '$#,##0';
+  ws.mergeCells('E5:F5'); ws.getCell('E5').value = calc.objV > 0 ? Math.round(calc.totalInv / calc.objV) : 0; ws.getCell('E5').numFmt = '$#,##0';
+  ws.mergeCells('G5:I5'); ws.getCell('G5').value = proys.length; ws.getCell('G5').numFmt = '#,##0';
+  ws.mergeCells('J5:M5'); ws.getCell('J5').value = sumInvProy; ws.getCell('J5').numFmt = '$#,##0';
+  ['A5','C5','E5','G5','J5'].forEach(ref => {
+    const c = ws.getCell(ref);
+    c.font = { size: 13, bold: true, color: { argb: NAVY } };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+    c.border = thinBorder;
+  });
+  ws.getRow(5).height = 24;
+
+  // BLOQUE 1: TABLA DE ACTIVACIONES
+  ws.addRow([]);
+  const headers = ['#', 'Activación / Objetivo', 'Sede / Ubicación', 'Fechas', 'Responsable', 'Meta Leads', 'Meta Vtas', '% Conv.', 'Leads Real', 'Vtas Real', 'Inversión', 'Utilidad', 'ROI %'];
+  const hRow = ws.addRow(headers);
+  hRow.height = 24;
+  hRow.eachCell(c => {
+    c.font = { size: 10, bold: true, color: { argb: WHITE } };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+    c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    c.border = thinBorder;
+  });
 
   proys.forEach((p, idx) => {
-    const r = 7 + idx;
     const sk = p.resumen_seekop || {};
     const fTxt = p.fecha_tentativa ? `Por definir (${ctx.mes})` : ((p.cronograma?.dias_activos?.length) ? fmtFechasLegibles(p.cronograma.dias_activos) : `${p.fecha_inicio} al ${p.fecha_fin}`);
-    aoa.push([
-      idx + 1, `${p.nombre_proyecto} — ${p.objetivo}`, p.agencia_o_lugar, fTxt,
+    const r = ws.addRow([
+      idx + 1,
+      `${p.nombre_proyecto}\n${p.objetivo || ''}`,
+      p.agencia_o_lugar,
+      fTxt,
       p.responsable_resumen || p.creado_por_nombre,
-      p.meta_prospectos || 0, p.meta_ventas || 0, { f: `IF(F${r}>0, G${r}/F${r}, 0)` },
+      p.meta_prospectos || 0,
+      p.meta_ventas || 0,
+      null,
       p.estatus_calculado === 'Cerrado' ? (sk.total || 0) : 0,
       p.estatus_calculado === 'Cerrado' ? (sk.venta || 0) : 0,
       parseFloat(p.inversion_total) || 0,
       parseFloat(p.utilidad_total) || 0,
-      { f: `IF(K${r}>0, (L${r}-K${r})/K${r}, 0)` }
+      null
     ]);
+    const rn = r.number;
+    r.getCell(8).value = { formula: `IF(F${rn}>0, G${rn}/F${rn}, 0)` };
+    r.getCell(13).value = { formula: `IF(K${rn}>0, (L${rn}-K${rn})/K${rn}, 0)` };
+    r.eachCell((c, col) => {
+      c.font = { size: 9, color: { argb: 'FF0F172A' } };
+      c.border = thinBorder;
+      c.alignment = { vertical: 'middle', wrapText: col === 2 || col === 3 || col === 4, horizontal: col >= 6 || col === 1 ? 'center' : 'left' };
+      if (idx % 2 === 1) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ZEBRA } };
+    });
+    r.getCell(8).numFmt = '0.0%'; r.getCell(13).numFmt = '0.0%';
+    r.getCell(11).numFmt = '$#,##0'; r.getCell(12).numFmt = '$#,##0';
+    r.height = 30;
   });
 
-  aoa.push([]);
-  aoa.push(["PLAN DE MEDIOS CONSOLIDADO (PROYECTOS + INSTITUCIONAL + PAUTA MODELOS)"]);
-  const rSubTrad = aoa.length + 2;
-  aoa.push(["Medios Tradicionales", ...RUBROS_TRADICIONALES, "Subtotal"]);
-  aoa.push(["", ...RUBROS_TRADICIONALES.map(r => (autoRubrosMes[r]||0) + (parseFloat(document.getElementById(`pmInstT_${r.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0)), { f: `SUM(B${rSubTrad}:H${rSubTrad})` }]);
+  // BLOQUE 2: MEDIOS TRADICIONALES Y DIGITALES
+  ws.addRow([]);
+  const tTrad = ws.addRow(['1. MEDIOS TRADICIONALES (PROYECTOS + INSTITUCIONAL)']);
+  ws.mergeCells(`A${tTrad.number}:I${tTrad.number}`);
+  tTrad.getCell(1).font = { size: 10, bold: true, color: { argb: WHITE } };
+  tTrad.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+  const hTrad = ws.addRow(['', ...RUBROS_TRADICIONALES, 'Subtotal']);
+  hTrad.eachCell((c, i) => { if (i>1) { c.font={size:9,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SOFT}}; c.alignment={horizontal:'center'}; c.border=thinBorder; }});
+  const vTrad = ws.addRow(['', ...RUBROS_TRADICIONALES.map(r => (autoRubrosMes[r]||0) + (parseFloat(document.getElementById(`pmInstT_${r.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0)), null]);
+  vTrad.getCell(9).value = { formula: `SUM(B${vTrad.number}:H${vTrad.number})` };
+  vTrad.eachCell((c, i) => { if (i>1) { c.numFmt='$#,##0'; c.font={size:9, bold: i===9}; c.border=thinBorder; c.alignment={horizontal:'right'}; }});
 
-  const rSubDig = aoa.length + 2;
-  aoa.push(["Medios Digitales", "Facebook", "Instagram", ...RUBROS_DIGITALES_OTROS, "Subtotal"]);
-  aoa.push(["", Math.round(calc.totalFb), Math.round(calc.totalIg), ...RUBROS_DIGITALES_OTROS.map(r => (autoRubrosMes[r]||0) + (parseFloat(document.getElementById(`pmInstD_${r.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0)), { f: `SUM(B${rSubDig}:H${rSubDig})` }]);
+  ws.addRow([]);
+  const tDig = ws.addRow(['2. MEDIOS DIGITALES (META + OTROS CANALES)']);
+  ws.mergeCells(`A${tDig.number}:I${tDig.number}`);
+  tDig.getCell(1).font = { size: 10, bold: true, color: { argb: WHITE } };
+  tDig.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+  const hDig = ws.addRow(['', 'Facebook', 'Instagram', ...RUBROS_DIGITALES_OTROS, 'Subtotal']);
+  hDig.eachCell((c, i) => { if (i>1) { c.font={size:9,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SOFT}}; c.alignment={horizontal:'center'}; c.border=thinBorder; }});
+  const vDig = ws.addRow(['', Math.round(calc.totalFb), Math.round(calc.totalIg), ...RUBROS_DIGITALES_OTROS.map(r => (autoRubrosMes[r]||0) + (parseFloat(document.getElementById(`pmInstD_${r.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0)), null]);
+  vDig.getCell(9).value = { formula: `SUM(B${vDig.number}:H${vDig.number})` };
+  vDig.eachCell((c, i) => { if (i>1) { c.numFmt='$#,##0'; c.font={size:9, bold: i===9}; c.border=thinBorder; c.alignment={horizontal:'right'}; }});
 
-  aoa.push([]);
-  aoa.push(["PAUTA POR MODELO EN META (DESGLOSE JEEP / MAINSTREAM / LCV)"]);
-  aoa.push(["Pauta Jeep", "Inversión", "", "Pauta Mainstream", "Inversión", "", "Pauta LCV", "Inversión"]);
-  const rModIni = aoa.length + 1;
+  // BLOQUE 3: PAUTAS POR MODELO
+  ws.addRow([]);
+  const tMod = ws.addRow(['3. PAUTA POR MODELO EN META (JEEP / MAINSTREAM / LCV)']);
+  ws.mergeCells(`A${tMod.number}:H${tMod.number}`);
+  tMod.getCell(1).font = { size: 10, bold: true, color: { argb: WHITE } };
+  tMod.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+  const hMod = ws.addRow(['Jeep', 'Inversión', '', 'Mainstream', 'Inversión', '', 'LCV', 'Inversión']);
+  hMod.eachCell((c, i) => { if (i!==3 && i!==6) { c.font={size:9,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SOFT}}; c.border=thinBorder; c.alignment={horizontal:'center'}; }});
+
+  const iniM = ws.rowCount + 1;
   const maxM = Math.max(MODELOS_STELLANTIS.Jeep.length, MODELOS_STELLANTIS.Mainstream.length, MODELOS_STELLANTIS.LCV.length);
   for (let i = 0; i < maxM; i++) {
     const mj = MODELOS_STELLANTIS.Jeep[i] || "", mm = MODELOS_STELLANTIS.Mainstream[i] || "", ml = MODELOS_STELLANTIS.LCV[i] || "";
-    aoa.push([
+    const rm = ws.addRow([
       mj, mj ? (parseFloat(document.getElementById(`pmMod_Jeep_${mj.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0) : "", "",
       mm, mm ? (parseFloat(document.getElementById(`pmMod_Mainstream_${mm.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0) : "", "",
       ml, ml ? (parseFloat(document.getElementById(`pmMod_LCV_${ml.replace(/[^a-zA-Z0-9]/g,'_')}`).value)||0) : ""
     ]);
+    [1,2,4,5,7,8].forEach(col => { rm.getCell(col).border = thinBorder; rm.getCell(col).font = { size: 9 }; });
+    [2,5,8].forEach(col => { if (typeof rm.getCell(col).value === 'number') rm.getCell(col).numFmt = '$#,##0'; });
   }
-  const rModFin = aoa.length;
-  aoa.push(["Subtotal", { f: `SUM(B${rModIni}:B${rModFin})` }, "", "Subtotal", { f: `SUM(E${rModIni}:E${rModFin})` }, "", "Subtotal", { f: `SUM(H${rModIni}:H${rModFin})` }]);
+  const finM = ws.rowCount;
+  const totM = ws.addRow(['Subtotal Jeep', {formula:`SUM(B${iniM}:B${finM})`}, '', 'Subtotal Mainstream', {formula:`SUM(E${iniM}:E${finM})`}, '', 'Subtotal LCV', {formula:`SUM(H${iniM}:H${finM})`}]);
+  [1,2,4,5,7,8].forEach(col => { totM.getCell(col).border = thinBorder; totM.getCell(col).font = { size: 9, bold: true }; totM.getCell(col).fill = { type:'pattern', pattern:'solid', fgColor:{argb:SOFT} }; });
+  [2,5,8].forEach(col => totM.getCell(col).numFmt = '$#,##0');
 
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{wch:8},{wch:40},{wch:24},{wch:22},{wch:18},{wch:12},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14},{wch:14},{wch:10}];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, `PLAN ${ctx.mes}`);
-  XLSX.writeFile(wb, `Plan_MKT_${ctx.dist}_${ctx.mes}.xlsx`);
-  mostrarToast("Excel Generado", `Plan_MKT_${ctx.dist}_${ctx.mes}.xlsx`);
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Plan_Ejecutivo_MKT_${ctx.dist}_${ctx.mes}.xlsx`;
+  link.click();
+  mostrarToast("Excel Ejecutivo Generado", `Plan_Ejecutivo_MKT_${ctx.dist}_${ctx.mes}.xlsx`);
 }
 
 // ==========================================
-// PESTAÑA 4: GRÁFICA HISTÓRICA 13 MESES (RESPETA FILTROS GLOBALES)
+// HISTÓRICO ROI
 // ==========================================
 function renderGraficaHistorica() {
-  const base = obtenerProyectosFiltrados(true); // Ignora mes para mostrar los 13 meses
-  const hoy = new Date();
-  const labels = [], dataRoi = [], colors = [], counts = [];
+  const base = obtenerProyectosFiltrados(true);
+  const hoy = new Date(), labels = [], dataRoi = [], colors = [], counts = [];
   const nom = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-
   for (let i = 12; i >= 0; i--) {
     const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     const cerr = base.filter(p => p.estatus_calculado === 'Cerrado' && obtenerMesProy(p) === key);
     const avg = cerr.length ? +(cerr.reduce((a,b) => a + (parseFloat(b.roi_porcentaje)||0), 0) / cerr.length).toFixed(2) : null;
-    labels.push(`${nom[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`);
-    dataRoi.push(avg);
-    counts.push(cerr.length);
+    labels.push(`${nom[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`); dataRoi.push(avg); counts.push(cerr.length);
     colors.push(avg === null ? '#94a3b8' : (avg >= 0 ? '#059669' : '#dc2626'));
   }
-
   const ctx = document.getElementById("canvasRoiTimeline").getContext("2d");
   if (chartRoiInstance) chartRoiInstance.destroy();
   chartRoiInstance = new Chart(ctx, {
     type: 'line',
-    data: { labels, datasets: [{ label: 'ROI Promedio (%)', data: dataRoi, borderColor: '#0b1e42', backgroundColor: 'rgba(37,99,235,0.08)', fill: true, spanGaps: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: colors }] },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y === null ? 'Sin cerrados' : `ROI: ${c.parsed.y}% (${counts[c.dataIndex]} proy.)` } } },
-      scales: { y: { ticks: { callback: v => v + '%' } } }
-    }
+    data: { labels, datasets: [{ label: 'ROI (%)', data: dataRoi, borderColor: '#0b1e42', backgroundColor: 'rgba(37,99,235,0.08)', fill: true, spanGaps: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: colors }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y === null ? 'Sin cerrados' : `ROI: ${c.parsed.y}% (${counts[c.dataIndex]} proy.)` } } }, scales: { y: { ticks: { callback: v => v + '%' } } } }
   });
 }
 
 // ==========================================
-// CIERRE SEEKOP + CUADRÍCULA
+// CIERRE SEEKOP
 // ==========================================
 function clasificarStatusSeekop(s) {
   const st = (s || "").toString().trim().toLowerCase();
@@ -1688,14 +1536,11 @@ function clasificarStatusSeekop(s) {
   if (st === 'rechazo' || st === 'descartado') return 'Rechazo';
   return 'Sin clasificar';
 }
-
 async function abrirCierreSeekop(id) {
-  proyectoCierreActual = proyectosBase.find(p => p.id === id);
-  if (!proyectoCierreActual) return;
-  document.getElementById("cierreTituloProyecto").innerText = `Cierre Seekop: ${proyectoCierreActual.nombre_proyecto}`;
+  proyectoCierreActual = proyectosBase.find(p => p.id === id); if (!proyectoCierreActual) return;
+  document.getElementById("cierreTituloProyecto").innerText = `Cierre Seekop (${proyectoCierreActual.distribuidora}): ${proyectoCierreActual.nombre_proyecto}`;
   document.getElementById("skConclusionesCierre").value = proyectoCierreActual.conclusiones_cierre || "";
   document.getElementById("fileSeekopExcel").value = "";
-
   const { data } = await sb.from('proyectos_ventas_detalle').select('*').eq('proyecto_id', id).order('nombre_cliente', { ascending: true });
   ventasCierreTemp = data || [];
   const res = proyectoCierreActual.resumen_seekop || {};
@@ -1709,7 +1554,6 @@ async function abrirCierreSeekop(id) {
   } else document.getElementById("boxResumenSeekop").classList.add("hidden");
   document.getElementById("modalCierreSeekop").classList.add("open");
 }
-
 function procesarExcelSeekop(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
@@ -1719,15 +1563,11 @@ function procesarExcelSeekop(input) {
     let conteo = { total: 0, venta: 0, prospecto_activo: 0, soli_cred: 0, sin_clasificar: 0, rechazo: 0 };
     const upserts = [];
     rows.forEach(r => {
-      const idP = (r['IdProspecto'] || r['ID'] || "").toString().trim();
-      const st = (r['Status'] || r['Estatus'] || "").toString().trim();
+      const idP = (r['IdProspecto'] || r['ID'] || "").toString().trim(), st = (r['Status'] || r['Estatus'] || "").toString().trim();
       if (!idP && !st || st.toLowerCase().includes('total')) return;
-      conteo.total++;
-      const c = clasificarStatusSeekop(st);
-      if (c === 'Venta') {
-        conteo.venta++;
-        upserts.push({ proyecto_id: proyectoCierreActual.id, id_prospecto: idP || `ROW-${conteo.total}`, nombre_cliente: (r['Nombre'] || 'Cliente').toString().trim(), estatus_seekop: st, ejecutivo: (r['Ejecutivo'] || '').toString().trim(), modelo_cerrado: (r['InteresadoEn'] || '').toString().trim(), version_cerrada: (r['Version'] || '').toString().trim(), anio_cerrado: (r['Modelo'] || '').toString().trim() });
-      } else if (c === 'Prospecto activo') conteo.prospecto_activo++;
+      conteo.total++; const c = clasificarStatusSeekop(st);
+      if (c === 'Venta') { conteo.venta++; upserts.push({ proyecto_id: proyectoCierreActual.id, id_prospecto: idP || `ROW-${conteo.total}`, nombre_cliente: (r['Nombre'] || 'Cliente').toString().trim(), estatus_seekop: st, ejecutivo: (r['Ejecutivo'] || '').toString().trim(), modelo_cerrado: (r['InteresadoEn'] || '').toString().trim(), version_cerrada: (r['Version'] || '').toString().trim(), anio_cerrado: (r['Modelo'] || '').toString().trim() }); }
+      else if (c === 'Prospecto activo') conteo.prospecto_activo++;
       else if (c === 'Soli de cred') conteo.soli_cred++;
       else if (c === 'Rechazo') conteo.rechazo++;
       else conteo.sin_clasificar++;
@@ -1736,137 +1576,52 @@ function procesarExcelSeekop(input) {
     if (upserts.length) await sb.from('proyectos_ventas_detalle').upsert(upserts, { onConflict: 'proyecto_id,id_prospecto' });
     const { data } = await sb.from('proyectos_ventas_detalle').select('*').eq('proyecto_id', proyectoCierreActual.id).order('nombre_cliente', { ascending: true });
     ventasCierreTemp = data || [];
-    document.getElementById("skTotalLeads").innerText = conteo.total;
-    document.getElementById("skVentas").innerText = conteo.venta;
-    document.getElementById("skActivos").innerText = conteo.prospecto_activo;
-    document.getElementById("skSoliCred").innerText = conteo.soli_cred;
+    document.getElementById("skTotalLeads").innerText = conteo.total; document.getElementById("skVentas").innerText = conteo.venta;
+    document.getElementById("skActivos").innerText = conteo.prospecto_activo; document.getElementById("skSoliCred").innerText = conteo.soli_cred;
     document.getElementById("boxResumenSeekop").classList.remove("hidden");
     renderTablaVentasCierre();
     mostrarToast("Seekop Procesado", `${conteo.total} leads / ${conteo.venta} ventas`);
   };
   reader.readAsArrayBuffer(file);
 }
-
 function renderTablaVentasCierre() {
   const tb = document.querySelector("#tblVentasCierre tbody"); tb.innerHTML = "";
   ventasCierreTemp.forEach((v, i) => {
-    tb.innerHTML += `<tr>
-      <td class="readonly-cell"><strong>${v.nombre_cliente}</strong></td><td class="readonly-cell">${v.estatus_seekop}</td><td class="readonly-cell">${v.ejecutivo||'--'}</td>
-      <td><input type="text" class="grid-input" value="${v.modelo_cerrado||''}" onchange="updVenta('${v.id}','modelo_cerrado',this.value,${i})"></td>
-      <td><input type="text" class="grid-input" value="${v.version_cerrada||''}" onchange="updVenta('${v.id}','version_cerrada',this.value,${i})"></td>
-      <td><input type="text" class="grid-input" value="${v.anio_cerrado||''}" onchange="updVenta('${v.id}','anio_cerrado',this.value,${i})"></td>
-      <td><input type="number" class="grid-input" style="text-align:right; font-weight:700;" value="${v.utilidad_bruta||0}" onchange="updVenta('${v.id}','utilidad_bruta',parseFloat(this.value)||0,${i})"></td>
-    </tr>`;
+    tb.innerHTML += `<tr><td class="readonly-cell"><strong>${v.nombre_cliente}</strong></td><td class="readonly-cell">${v.estatus_seekop}</td><td class="readonly-cell">${v.ejecutivo||'--'}</td><td><input type="text" class="grid-input" value="${v.modelo_cerrado||''}" onchange="updVenta('${v.id}','modelo_cerrado',this.value,${i})"></td><td><input type="text" class="grid-input" value="${v.version_cerrada||''}" onchange="updVenta('${v.id}','version_cerrada',this.value,${i})"></td><td><input type="text" class="grid-input" value="${v.anio_cerrado||''}" onchange="updVenta('${v.id}','anio_cerrado',this.value,${i})"></td><td><input type="number" class="grid-input" style="text-align:right; font-weight:700;" value="${v.utilidad_bruta||0}" onchange="updVenta('${v.id}','utilidad_bruta',parseFloat(this.value)||0,${i})"></td></tr>`;
   });
   recalcRoiCierre();
 }
-async function updVenta(id, campo, val, i) {
-  ventasCierreTemp[i][campo] = val;
-  await sb.from('proyectos_ventas_detalle').update({ [campo]: val }).eq('id', id);
-  await recalcRoiCierre(true);
-}
+async function updVenta(id, campo, val, i) { ventasCierreTemp[i][campo] = val; await sb.from('proyectos_ventas_detalle').update({ [campo]: val }).eq('id', id); await recalcRoiCierre(true); }
 async function recalcRoiCierre(save = false) {
-  const inv = parseFloat(proyectoCierreActual.inversion_total) || 0;
-  const util = ventasCierreTemp.reduce((a, b) => a + (parseFloat(b.utilidad_bruta) || 0), 0);
+  const inv = parseFloat(proyectoCierreActual.inversion_total) || 0, util = ventasCierreTemp.reduce((a, b) => a + (parseFloat(b.utilidad_bruta) || 0), 0);
   const roi = inv > 0 ? ((util - inv) / inv) * 100 : (util > 0 ? 100 : 0);
   document.getElementById("skInversionLbl").innerText = `$${inv.toLocaleString('es-MX')}`;
   document.getElementById("skRoiLbl").innerText = `$${util.toLocaleString('es-MX')} (${roi.toFixed(1)}%)`;
   if (save) await sb.from('proyectos_activaciones').update({ utilidad_total: util, roi_porcentaje: +roi.toFixed(2) }).eq('id', proyectoCierreActual.id);
 }
-async function guardarAvanceCierreYSalir() {
-  await recalcRoiCierre(true);
-  await sb.from('proyectos_activaciones').update({ conclusiones_cierre: document.getElementById("skConclusionesCierre").value.trim() }).eq('id', proyectoCierreActual.id);
-  cerrarModal("modalCierreSeekop");
-  await cargarProyectosBD();
-}
-async function marcarProyectoCerradoDefinitivo() {
-  await recalcRoiCierre(true);
-  await sb.from('proyectos_activaciones').update({ cerrado_crm: true, fecha_cierre_crm: new Date().toISOString(), conclusiones_cierre: document.getElementById("skConclusionesCierre").value.trim() }).eq('id', proyectoCierreActual.id);
-  mostrarToast("Proyecto Cerrado", "ROI final guardado.");
-  cerrarModal("modalCierreSeekop");
-  await cargarProyectosBD();
-}
+async function guardarAvanceCierreYSalir() { await recalcRoiCierre(true); await sb.from('proyectos_activaciones').update({ conclusiones_cierre: document.getElementById("skConclusionesCierre").value.trim() }).eq('id', proyectoCierreActual.id); cerrarModal("modalCierreSeekop"); await cargarProyectosBD(); }
+async function marcarProyectoCerradoDefinitivo() { await recalcRoiCierre(true); await sb.from('proyectos_activaciones').update({ cerrado_crm: true, fecha_cierre_crm: new Date().toISOString(), conclusiones_cierre: document.getElementById("skConclusionesCierre").value.trim() }).eq('id', proyectoCierreActual.id); mostrarToast("Proyecto Cerrado", "ROI final guardado."); cerrarModal("modalCierreSeekop"); await cargarProyectosBD(); }
 
 // ==========================================
-// PDF EJECUTIVO DEL MES
+// PADRÓN DE ACCESOS (SOLO ADMIN)
 // ==========================================
-function descargarFichaTecnicaMes() {
-  const proys = obtenerProyectosFiltrados(false);
-  if (proys.length === 0) { alert("No hay proyectos con los filtros actuales."); return; }
-  const mes = document.getElementById("globalMes").value || "Todos los meses";
-  const html = proys.map((p, i) => `
-    <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px; page-break-inside:avoid;">
-      <div style="display:flex; justify-content:space-between; border-bottom:1.5px solid #0b1e42; padding-bottom:4px; margin-bottom:6px;">
-        <strong>#${i+1} ${p.nombre_proyecto} (${p.distribuidora})</strong>
-        <span>${p.estatus_calculado.toUpperCase()}</span>
-      </div>
-      <div style="font-size:11px;"><strong>Sede:</strong> ${p.agencia_o_lugar} | <strong>Fechas:</strong> ${fmtTextoFecha(p).replace(/<[^>]*>/g,'')} | <strong>Inversión:</strong> $${(parseFloat(p.inversion_total)||0).toLocaleString('es-MX')} | <strong>Metas:</strong> ${p.meta_prospectos||0} leads / ${p.meta_ventas||0} vtas</div>
-      <div style="font-size:11px; margin-top:4px;"><strong>Objetivo:</strong> ${p.objetivo || ''}</div>
-      ${p.estatus_calculado==='Cerrado' ? `<div style="margin-top:6px; background:#ecfdf5; padding:6px; font-size:11px;"><strong>Cierre Real:</strong> Utilidad $${(parseFloat(p.utilidad_total)||0).toLocaleString('es-MX')} | ROI: <strong>${p.roi_porcentaje}%</strong> ${p.conclusiones_cierre?`| Notas: ${p.conclusiones_cierre}`:''}</div>` : ''}
-    </div>
-  `).join("");
-  const w = window.open('', '_blank');
-  w.document.write(`<html><head><title>Ficha Ejecutiva ${mes}</title><style>body{font-family:Arial; padding:20px; color:#0f172a;} @media print{.np{display:none;}}</style></head><body><div class="np" style="margin-bottom:14px;"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div><h2>Grupo CER • Ficha Ejecutiva de Activaciones (${mes})</h2>${html}</body></html>`);
-  w.document.close();
-}
-
-// ==========================================
-// PADRÓN DE ACCESOS (EXCLUSIVO ADMIN)
-// ==========================================
-async function abrirModalPadronAccesos() {
-  if (usuarioActual.rol_interfaz !== 'Admin') return;
-  await cargarPadronMemoria();
-  filtrarTablaUsuarios();
-  document.getElementById("modalPadronAccesos").classList.add("open");
-}
+async function abrirModalPadronAccesos() { if (usuarioActual.rol_interfaz !== 'Admin') return; await cargarPadronMemoria(); filtrarTablaUsuarios(); document.getElementById("modalPadronAccesos").classList.add("open"); }
 function filtrarTablaUsuarios() {
-  const fD = document.getElementById("filUsrDist").value;
-  const fT = document.getElementById("filUsrTexto").value.toLowerCase().trim();
+  const fD = document.getElementById("filUsrDist").value, fT = document.getElementById("filUsrTexto").value.toLowerCase().trim();
   const list = usuariosMemoria.filter(u => (fD === 'TODAS' || u.distribuidoras === fD) && (!fT || `${u.nombre_completo} ${u.email_corporativo}`.toLowerCase().includes(fT)));
   const tb = document.querySelector("#tblUsuariosPadron tbody"); tb.innerHTML = "";
-  list.forEach(u => {
-    tb.innerHTML += `<tr><td><strong>${u.nombre_completo}</strong></td><td>${u.email_corporativo}</td><td>${u.area}</td><td>${u.distribuidoras}</td><td><span class="folio-pill">${u.rol_interfaz}</span></td><td style="text-align:center;"><button class="btn-action-icon" onclick="editarUsuario('${u.id}')">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="eliminarUsuario('${u.id}','${u.nombre_completo}')">🗑️</button></td></tr>`;
-  });
+  list.forEach(u => { tb.innerHTML += `<tr><td><strong>${u.nombre_completo}</strong></td><td>${u.email_corporativo}</td><td>${u.area}</td><td>${u.distribuidoras}</td><td><span class="folio-pill">${u.rol_interfaz}</span></td><td style="text-align:center;"><button class="btn-action-icon" onclick="editarUsuario('${u.id}')">✏️</button> <button class="btn-action-icon" style="color:var(--danger);" onclick="eliminarUsuario('${u.id}','${u.nombre_completo}')">🗑️</button></td></tr>`; });
 }
-function abrirFormUsuario() {
-  document.getElementById("usrEditId").value = "";
-  document.getElementById("usrNombre").value = ""; document.getElementById("usrEmail").value = ""; document.getElementById("usrTelefono").value = "";
-  document.getElementById("boxFormUsuario").classList.remove("hidden");
-}
-function editarUsuario(id) {
-  const u = usuariosMemoria.find(x => x.id === id); if (!u) return;
-  document.getElementById("usrEditId").value = u.id;
-  document.getElementById("usrNombre").value = u.nombre_completo;
-  document.getElementById("usrEmail").value = u.email_corporativo;
-  document.getElementById("usrTelefono").value = u.telefono || "";
-  document.getElementById("usrArea").value = u.area;
-  document.getElementById("usrDist").value = u.distribuidoras;
-  document.getElementById("usrRol").value = u.rol_interfaz;
-  document.getElementById("boxFormUsuario").classList.remove("hidden");
-}
+function abrirFormUsuario() { document.getElementById("usrEditId").value = ""; document.getElementById("usrNombre").value = ""; document.getElementById("usrEmail").value = ""; document.getElementById("usrTelefono").value = ""; document.getElementById("boxFormUsuario").classList.remove("hidden"); }
+function editarUsuario(id) { const u = usuariosMemoria.find(x => x.id === id); if (!u) return; document.getElementById("usrEditId").value = u.id; document.getElementById("usrNombre").value = u.nombre_completo; document.getElementById("usrEmail").value = u.email_corporativo; document.getElementById("usrTelefono").value = u.telefono || ""; document.getElementById("usrArea").value = u.area; document.getElementById("usrDist").value = u.distribuidoras; document.getElementById("usrRol").value = u.rol_interfaz; document.getElementById("boxFormUsuario").classList.remove("hidden"); }
 async function guardarUsuarioPadron() {
   const id = document.getElementById("usrEditId").value;
-  const payload = {
-    nombre_completo: document.getElementById("usrNombre").value.trim(),
-    email_corporativo: document.getElementById("usrEmail").value.trim().toLowerCase(),
-    telefono: document.getElementById("usrTelefono").value.trim() || null,
-    area: document.getElementById("usrArea").value,
-    distribuidoras: document.getElementById("usrDist").value,
-    rol_interfaz: document.getElementById("usrRol").value
-  };
+  const payload = { nombre_completo: document.getElementById("usrNombre").value.trim(), email_corporativo: document.getElementById("usrEmail").value.trim().toLowerCase(), telefono: document.getElementById("usrTelefono").value.trim() || null, area: document.getElementById("usrArea").value, distribuidoras: document.getElementById("usrDist").value, rol_interfaz: document.getElementById("usrRol").value };
   const { error } = id ? await sb.from('usuarios_proyectos').update(payload).eq('id', id) : await sb.from('usuarios_proyectos').insert([payload]);
   if (error) { alert(error.message); return; }
-  document.getElementById("boxFormUsuario").classList.add("hidden");
-  await cargarPadronMemoria();
-  filtrarTablaUsuarios();
-  mostrarToast("Padrón Actualizado", payload.nombre_completo);
+  document.getElementById("boxFormUsuario").classList.add("hidden"); await cargarPadronMemoria(); filtrarTablaUsuarios(); mostrarToast("Padrón Actualizado", payload.nombre_completo);
 }
-async function eliminarUsuario(id, nom) {
-  if (!confirm(`¿Revocar acceso a ${nom}?`)) return;
-  await sb.from('usuarios_proyectos').delete().eq('id', id);
-  await cargarPadronMemoria();
-  filtrarTablaUsuarios();
-}
+async function eliminarUsuario(id, nom) { if (!confirm(`¿Revocar acceso a ${nom}?`)) return; await sb.from('usuarios_proyectos').delete().eq('id', id); await cargarPadronMemoria(); filtrarTablaUsuarios(); }
 </script>
 </body>
 </html>
